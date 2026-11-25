@@ -1,10 +1,10 @@
 {
   "status": "ready",
-  "generatedAt": "2026-11-21T19:39:53.949Z",
+  "generatedAt": "2026-11-25T21:55:45.313Z",
   "source": {
     "directoryUrl": "https://arapahoebowl.com/league-options/",
     "leaguePageUrl": "https://arapahoebowl.com/2026/08/22/beer-fall-winter-2026/",
-    "pdfUrl": "https://arapahoebowl.com/wp-content/uploads/2026/08/Beer-Fall-2026-Standings-Wk-12.pdf?abc_pdf_v=1795231188"
+    "pdfUrl": "https://arapahoebowl.com/wp-content/uploads/2026/08/Beer-Fall-2026-Standings-Wk-12-REV.pdf?abc_pdf_v=1795566500"
   },
   "league": {
     "name": "Beer Fall 2026",
@@ -147,6 +147,22 @@
     {
       "division": "Tastes Great!",
       "place": 9,
+      "number": 19,
+      "name": "Dirty Turkeys",
+      "won": 24,
+      "lost": 24,
+      "average": 609,
+      "handicap": 206,
+      "pinsWithHandicap": 29402,
+      "scratchPins": 22220,
+      "highHandicapGame": 921,
+      "highHandicapSeries": 2670,
+      "highScratchGame": 715,
+      "highScratchSeries": 2052
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 10,
       "number": 16,
       "name": "Inconsistently Consistent",
       "won": 23.5,
@@ -162,7 +178,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 10,
+      "place": 11,
       "number": 7,
       "name": "Keep It 100",
       "won": 23,
@@ -178,7 +194,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 11,
+      "place": 12,
       "number": 20,
       "name": "2 Fingers Sometimes 3",
       "won": 23,
@@ -194,7 +210,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 12,
+      "place": 13,
       "number": 5,
       "name": "$h!t A Brick",
       "won": 22.5,
@@ -210,7 +226,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 13,
+      "place": 14,
       "number": 13,
       "name": "Itchy",
       "won": 22.5,
@@ -226,7 +242,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 14,
+      "place": 15,
       "number": 12,
       "name": "Gr8 Balls of Fir",
       "won": 22,
@@ -242,7 +258,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 15,
+      "place": 16,
       "number": 8,
       "name": "Pork Missiles",
       "won": 22,
@@ -258,7 +274,7 @@
     },
     {
       "division": "Tastes Great!",
-      "place": 16,
+      "place": 17,
       "number": 9,
       "name": "Just Split On It",
       "won": 22,
@@ -271,22 +287,6 @@
       "highHandicapSeries": 2639,
       "highScratchGame": 817,
       "highScratchSeries": 2276
-    },
-    {
-      "division": "Tastes Great!",
-      "place": 17,
-      "number": 19,
-      "name": "Dirty Turkeys",
-      "won": 21,
-      "lost": 27,
-      "average": 607,
-      "handicap": 207,
-      "pinsWithHandicap": 26964,
-      "scratchPins": 20403,
-      "highHandicapGame": 921,
-      "highHandicapSeries": 2670,
-      "highScratchGame": 715,
-      "highScratchSeries": 2052
     },
     {
       "division": "Tastes Great!",
@@ -547,6 +547,22 @@
     {
       "division": "Less Filling!",
       "place": 14,
+      "number": 39,
+      "name": "Balls Deep",
+      "won": 21,
+      "lost": 27,
+      "average": 572,
+      "handicap": 239,
+      "pinsWithHandicap": 27286,
+      "scratchPins": 18607,
+      "highHandicapGame": 929,
+      "highHandicapSeries": 2625,
+      "highScratchGame": 663,
+      "highScratchSeries": 1779
+    },
+    {
+      "division": "Less Filling!",
+      "place": 15,
       "number": 24,
       "name": "Pin N Juice",
       "won": 20.5,
@@ -559,22 +575,6 @@
       "highHandicapSeries": 2649,
       "highScratchGame": 731,
       "highScratchSeries": 2070
-    },
-    {
-      "division": "Less Filling!",
-      "place": 15,
-      "number": 39,
-      "name": "Balls Deep",
-      "won": 20,
-      "lost": 28,
-      "average": 571,
-      "handicap": 240,
-      "pinsWithHandicap": 24825,
-      "scratchPins": 16866,
-      "highHandicapGame": 929,
-      "highHandicapSeries": 2625,
-      "highScratchGame": 663,
-      "highScratchSeries": 1779
     },
     {
       "division": "Less Filling!",
@@ -645,8 +645,8 @@
       "place": 20,
       "number": 33,
       "name": "Brutal Poodle",
-      "won": 15,
-      "lost": 33,
+      "won": 14,
+      "lost": 34,
       "average": 483,
       "handicap": 320,
       "pinsWithHandicap": 26615,
@@ -1237,7 +1237,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 12,
+      "place": 13,
       "won": 22.5,
       "lost": 25.5,
       "average": 615,
@@ -1445,7 +1445,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 10,
+      "place": 11,
       "won": 23,
       "lost": 25,
       "average": 662,
@@ -1564,7 +1564,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 15,
+      "place": 16,
       "won": 22,
       "lost": 26,
       "average": 584,
@@ -1683,7 +1683,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 16,
+      "place": 17,
       "won": 22,
       "lost": 26,
       "average": 685,
@@ -2017,7 +2017,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 14,
+      "place": 15,
       "won": 22,
       "lost": 26,
       "average": 566,
@@ -2150,7 +2150,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 13,
+      "place": 14,
       "won": 22.5,
       "lost": 25.5,
       "average": 508,
@@ -2462,7 +2462,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 9,
+      "place": 10,
       "won": 23.5,
       "lost": 24.5,
       "average": 603,
@@ -2666,71 +2666,103 @@
       "players": [
         {
           "name": "Shirlee Jae Illsley",
-          "average": 138,
-          "handicap": 64,
-          "pins": 3752,
-          "games": 27,
+          "average": 136,
+          "handicap": 66,
+          "pins": 4100,
+          "games": 30,
           "highGame": 202,
           "highSeries": 477,
           "highHandicapGame": 257,
           "highHandicapSeries": 687,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "125",
+            "101",
+            "122"
+          ],
+          "weekScores": [
+            125,
+            101,
+            122
+          ],
+          "weekTotal": 348,
+          "weekHandicapTotal": 540
         },
         {
           "name": "Ty Coder",
-          "average": 127,
-          "handicap": 74,
-          "pins": 2296,
-          "games": 18,
-          "highGame": 156,
-          "highSeries": 435,
-          "highHandicapGame": 230,
-          "highHandicapSeries": 657,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "average": 131,
+          "handicap": 71,
+          "pins": 2769,
+          "games": 21,
+          "highGame": 173,
+          "highSeries": 473,
+          "highHandicapGame": 247,
+          "highHandicapSeries": 695,
+          "weekScoresRaw": [
+            "173",
+            "142",
+            "158"
+          ],
+          "weekScores": [
+            173,
+            142,
+            158
+          ],
+          "weekTotal": 473,
+          "weekHandicapTotal": 695
         },
         {
           "name": "Kim Illsey",
-          "average": 153,
-          "handicap": 51,
-          "pins": 1843,
-          "games": 12,
+          "average": 154,
+          "handicap": 50,
+          "pins": 2311,
+          "games": 15,
           "highGame": 193,
           "highSeries": 506,
           "highHandicapGame": 244,
-          "highHandicapSeries": 619,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "highHandicapSeries": 621,
+          "weekScoresRaw": [
+            "184",
+            "155",
+            "129"
+          ],
+          "weekScores": [
+            184,
+            155,
+            129
+          ],
+          "weekTotal": 468,
+          "weekHandicapTotal": 621
         },
         {
           "name": "Harrison Wilds",
-          "average": 189,
-          "handicap": 18,
-          "pins": 6250,
-          "games": 33,
+          "average": 188,
+          "handicap": 19,
+          "pins": 6778,
+          "games": 36,
           "highGame": 258,
           "highSeries": 648,
           "highHandicapGame": 279,
           "highHandicapSeries": 715,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "174",
+            "178",
+            "176"
+          ],
+          "weekScores": [
+            174,
+            178,
+            176
+          ],
+          "weekTotal": 528,
+          "weekHandicapTotal": 582
         }
       ],
       "division": "Tastes Great!",
-      "place": 17,
-      "won": 21,
-      "lost": 27,
-      "average": 607,
-      "handicap": 207
+      "place": 9,
+      "won": 24,
+      "lost": 24,
+      "average": 609,
+      "handicap": 206
     },
     {
       "number": 20,
@@ -2822,7 +2854,7 @@
         }
       ],
       "division": "Tastes Great!",
-      "place": 11,
+      "place": 12,
       "won": 23,
       "lost": 25,
       "average": 692,
@@ -3283,7 +3315,7 @@
         }
       ],
       "division": "Less Filling!",
-      "place": 14,
+      "place": 15,
       "won": 20.5,
       "lost": 27.5,
       "average": 587,
@@ -4242,8 +4274,8 @@
       ],
       "division": "Less Filling!",
       "place": 20,
-      "won": 15,
-      "lost": 33,
+      "won": 14,
+      "lost": 34,
       "average": 483,
       "handicap": 320
     },
@@ -4812,70 +4844,70 @@
           "name": "Dustin Sorensen",
           "average": 167,
           "handicap": 38,
-          "pins": 3509,
-          "games": 21,
+          "pins": 4009,
+          "games": 24,
           "highGame": 258,
           "highSeries": 589,
           "highHandicapGame": 305,
           "highHandicapSeries": 730,
           "weekScoresRaw": [
-            "a167",
-            "a167",
-            "a167"
+            "133",
+            "154",
+            "213"
           ],
           "weekScores": [
-            167,
-            167,
-            167
+            133,
+            154,
+            213
           ],
-          "weekTotal": 501,
-          "weekHandicapTotal": 615
+          "weekTotal": 500,
+          "weekHandicapTotal": 614
         },
         {
           "name": "Michelle Deines",
           "average": 124,
           "handicap": 77,
-          "pins": 3743,
-          "games": 30,
+          "pins": 4114,
+          "games": 33,
           "highGame": 168,
           "highSeries": 445,
           "highHandicapGame": 252,
           "highHandicapSeries": 697,
           "weekScoresRaw": [
-            "a124",
-            "a124",
-            "a124"
+            "106",
+            "131",
+            "134"
           ],
           "weekScores": [
-            124,
-            124,
-            124
+            106,
+            131,
+            134
           ],
-          "weekTotal": 372,
-          "weekHandicapTotal": 603
+          "weekTotal": 371,
+          "weekHandicapTotal": 602
         },
         {
           "name": "Matt Pantaleo",
-          "average": 138,
-          "handicap": 64,
-          "pins": 3329,
-          "games": 24,
+          "average": 139,
+          "handicap": 63,
+          "pins": 3773,
+          "games": 27,
           "highGame": 215,
           "highSeries": 518,
           "highHandicapGame": 292,
           "highHandicapSeries": 749,
           "weekScoresRaw": [
-            "a138",
-            "a138",
-            "a138"
+            "139",
+            "138",
+            "167"
           ],
           "weekScores": [
+            139,
             138,
-            138,
-            138
+            167
           ],
-          "weekTotal": 414,
-          "weekHandicapTotal": 606
+          "weekTotal": 444,
+          "weekHandicapTotal": 636
         },
         {
           "name": "Mandy Deines",
@@ -4917,11 +4949,11 @@
         }
       ],
       "division": "Less Filling!",
-      "place": 15,
-      "won": 20,
-      "lost": 28,
-      "average": 571,
-      "handicap": 240
+      "place": 14,
+      "won": 21,
+      "lost": 27,
+      "average": 572,
+      "handicap": 239
     },
     {
       "number": 40,
