@@ -1,10 +1,10 @@
 {
   "status": "ready",
-  "generatedAt": "2026-11-25T21:55:45.313Z",
+  "generatedAt": "2026-12-02T11:06:59.188Z",
   "source": {
     "directoryUrl": "https://arapahoebowl.com/league-options/",
     "leaguePageUrl": "https://arapahoebowl.com/2026/08/22/beer-fall-winter-2026/",
-    "pdfUrl": "https://arapahoebowl.com/wp-content/uploads/2026/08/Beer-Fall-2026-Standings-Wk-12-REV.pdf?abc_pdf_v=1795566500"
+    "pdfUrl": "https://arapahoebowl.com/wp-content/uploads/2026/08/Beer-Fall-2026-Standings-Wk-12-REV2.pdf?abc_pdf_v=1796168095"
   },
   "league": {
     "name": "Beer Fall 2026",
@@ -295,10 +295,10 @@
       "name": "Lads of Leisure",
       "won": 21,
       "lost": 27,
-      "average": 658,
-      "handicap": 163,
-      "pinsWithHandicap": 26769,
-      "scratchPins": 22209,
+      "average": 656,
+      "handicap": 165,
+      "pinsWithHandicap": 29144,
+      "scratchPins": 24095,
       "highHandicapGame": 976,
       "highHandicapSeries": 2723,
       "highScratchGame": 806,
@@ -768,48 +768,72 @@
       "players": [
         {
           "name": "Maxwell Warner",
-          "average": 182,
-          "handicap": 25,
-          "pins": 5472,
-          "games": 30,
+          "average": 181,
+          "handicap": 26,
+          "pins": 5975,
+          "games": 33,
           "highGame": 257,
           "highSeries": 676,
           "highHandicapGame": 258,
           "highHandicapSeries": 700,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "186",
+            "187",
+            "130"
+          ],
+          "weekScores": [
+            186,
+            187,
+            130
+          ],
+          "weekTotal": 503,
+          "weekHandicapTotal": 578
         },
         {
           "name": "Marc Garrison",
-          "average": 172,
-          "handicap": 34,
-          "pins": 5181,
-          "games": 30,
+          "average": 173,
+          "handicap": 33,
+          "pins": 5711,
+          "games": 33,
           "highGame": 229,
           "highSeries": 613,
           "highHandicapGame": 274,
           "highHandicapSeries": 748,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "188",
+            "151",
+            "191"
+          ],
+          "weekScores": [
+            188,
+            151,
+            191
+          ],
+          "weekTotal": 530,
+          "weekHandicapTotal": 632
         },
         {
           "name": "Devon Anderson",
-          "average": 173,
-          "handicap": 33,
-          "pins": 4684,
-          "games": 27,
+          "average": 171,
+          "handicap": 35,
+          "pins": 5144,
+          "games": 30,
           "highGame": 244,
           "highSeries": 625,
           "highHandicapGame": 278,
           "highHandicapSeries": 697,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "149",
+            "170",
+            "141"
+          ],
+          "weekScores": [
+            149,
+            170,
+            141
+          ],
+          "weekTotal": 460,
+          "weekHandicapTotal": 559
         },
         {
           "name": "Isaiah Warner",
@@ -821,10 +845,18 @@
           "highSeries": 458,
           "highHandicapGame": 250,
           "highHandicapSeries": 668,
-          "weekScoresRaw": [],
-          "weekScores": [],
-          "weekTotal": 0,
-          "weekHandicapTotal": 0
+          "weekScoresRaw": [
+            "a131",
+            "a131",
+            "a131"
+          ],
+          "weekScores": [
+            131,
+            131,
+            131
+          ],
+          "weekTotal": 393,
+          "weekHandicapTotal": 606
         },
         {
           "name": "Lucas Verstegen",
@@ -861,8 +893,8 @@
       "place": 18,
       "won": 21,
       "lost": 27,
-      "average": 658,
-      "handicap": 163
+      "average": 656,
+      "handicap": 165
     },
     {
       "number": 3,
