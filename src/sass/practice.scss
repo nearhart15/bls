@@ -2,9 +2,9 @@
   padding-block: 1.5rem 3rem;
 }
 
-.bls-practice-scores {
+.bls-practice-frames {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: .75rem;
 }
 
@@ -20,4 +20,25 @@
   max-height: 220px;
   border-radius: .5rem;
   object-fit: contain;
+}
+
+.bls-practice-select-photo {
+  max-height: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.bls-practice-frame-history {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(55px, 1fr));
+  gap: .35rem;
+  overflow-x: auto;
+}
+
+.bls-practice-frame-history > div {
+  display: grid;
+  padding: .35rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .35rem;
+  text-align: center;
 }

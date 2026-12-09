@@ -1,8 +1,10 @@
-import {useEffect, useMemo, useRef, useState, type ChangeEvent, type SyntheticEvent} from "react";
+import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
 import {Link, useSearchParams} from "react-router";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {usePlayerIndexData} from "./components/player/use-player-index-data";
-import {ACCEPTED_PHOTO_TYPES, MAX_PHOTO_BYTES, parsePracticeScores, savePracticeSession, type PracticeSource} from "../data/practice/practice-store";
+import {ACCEPTED_PHOTO_TYPES, MAX_PHOTO_BYTES, savePracticeSession, type PracticeSource} from "../data/practice/practice-store";
+import {scorePracticeFrames} from "../data/practice/practice-frames";
+import type {PhotoSelection} from "../data/practice/practice-photo-ocr";
 import PracticeHistory from "./components/practice/practice-history";
 
 const today = () => {
@@ -10,79 +12,159 @@ const today = () => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
+function drawPhoto(canvas: HTMLCanvasElement, bitmap: ImageBitmap, selection: PhotoSelection | null): void {
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (selection) {
+        context.fillStyle = "rgba(13, 110, 253, .2)";
+        context.fillRect(selection.x, selection.y, selection.width, selection.height);
+        context.strokeStyle = "#fff";
+        context.lineWidth = 3;
+        context.strokeRect(selection.x, selection.y, selection.width, selection.height);
+    }
+}
+
 export default function Practice() {
     const [params, setParams] = useSearchParams();
     const source: PracticeSource = params.get("source") === "api" ? "api" : "frame";
     const playerId = params.get("player") ?? "";
     const {data: players, isLoading, error: playerError} = usePlayerIndexData(source);
     const [date, setDate] = useState(today);
-    const [scores, setScores] = useState(["", "", ""]);
+    const [method, setMethod] = useState<"frames" | "photo">("frames");
+    const [frameMarks, setFrameMarks] = useState(() => Array<string>(10).fill(""));
     const [photo, setPhoto] = useState<File | null>(null);
     const previewRef = useRef<HTMLCanvasElement>(null);
+    const bitmapRef = useRef<ImageBitmap | null>(null);
+    const selectionStart = useRef<{x: number; y: number} | null>(null);
+    const [selection, setSelection] = useState<PhotoSelection | null>(null);
+    const [reading, setReading] = useState(false);
+    const [readProgress, setReadProgress] = useState(0);
     const [message, setMessage] = useState("");
     const [saving, setSaving] = useState(false);
     const selectedPlayer = useMemo(() => players?.find(player => player.id === playerId), [players, playerId]);
+    const frameResult = useMemo(() => {
+        if (frameMarks.some(mark => !mark.trim())) return null;
+        try { return scorePracticeFrames(frameMarks); }
+        catch { return null; }
+    }, [frameMarks]);
     useEffect(() => {
         if (!photo || !ACCEPTED_PHOTO_TYPES.has(photo.type) || photo.size > MAX_PHOTO_BYTES) return;
         let active = true;
         void createImageBitmap(photo).then(bitmap => {
             if (active && previewRef.current) {
                 const canvas = previewRef.current;
-                const scale = Math.min(1, 1200 / bitmap.width, 600 / bitmap.height);
+                const scale = Math.min(1, 1200 / bitmap.width, 800 / bitmap.height);
                 canvas.width = Math.max(1, Math.round(bitmap.width * scale));
                 canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-                canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                bitmapRef.current = bitmap;
+                drawPhoto(canvas, bitmap, null);
+            } else {
+                bitmap.close();
             }
-            bitmap.close();
-        }).catch(() => { if (active) setMessage("Could not preview this photo. You can still enter scores manually."); });
-        return () => { active = false; };
+        }).catch(() => { if (active) setMessage("Could not read this photo format. Try a JPEG or PNG, or enter frames manually."); });
+        return () => { active = false; bitmapRef.current?.close(); bitmapRef.current = null; };
     }, [photo]);
+    useEffect(() => {
+        if (previewRef.current && bitmapRef.current) drawPhoto(previewRef.current, bitmapRef.current, selection);
+    }, [selection]);
+
+    function pointOnPhoto(event: PointerEvent<HTMLCanvasElement>) {
+        const canvas = event.currentTarget;
+        const bounds = canvas.getBoundingClientRect();
+        return {x: Math.max(0, Math.min(canvas.width, (event.clientX - bounds.left) * canvas.width / bounds.width)), y: Math.max(0, Math.min(canvas.height, (event.clientY - bounds.top) * canvas.height / bounds.height))};
+    }
+    function startSelection(event: PointerEvent<HTMLCanvasElement>) {
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        selectionStart.current = pointOnPhoto(event);
+        setSelection(null);
+    }
+    function moveSelection(event: PointerEvent<HTMLCanvasElement>) {
+        if (!selectionStart.current) return;
+        event.preventDefault();
+        const start = selectionStart.current;
+        const end = pointOnPhoto(event);
+        setSelection({x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y)});
+    }
+    function endSelection(event: PointerEvent<HTMLCanvasElement>) {
+        moveSelection(event);
+        selectionStart.current = null;
+    }
+
+    async function readSelection() {
+        const bitmap = bitmapRef.current;
+        const canvas = previewRef.current;
+        if (!bitmap || !canvas || !selection || selection.width < 100 || selection.height < 15) { setMessage("Drag across the ten frame marks on one player's row first."); return; }
+        setReading(true);
+        setReadProgress(0);
+        setMessage("");
+        try {
+            const {readPhotoFrameRow} = await import("../data/practice/practice-photo-ocr");
+            const marks = await readPhotoFrameRow(bitmap, canvas.width, canvas.height, selection, setReadProgress);
+            setFrameMarks(marks);
+            setMessage("Review all ten frame marks below and correct any OCR mistakes before saving.");
+        } catch { setMessage("Could not read this line. Select the frame marks more closely or enter them manually."); }
+        finally { setReading(false); }
+    }
 
     function changeSource(next: PracticeSource) { setParams({source: next}); }
     function changePlayer(next: string) { setParams({source, player: next}); }
     function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0] ?? null;
         setPhoto(file);
-        setMessage(file && (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) ? "Choose a JPEG, PNG, or WebP image smaller than 8 MB." : "");
+        setSelection(null);
+        setFrameMarks(Array<string>(10).fill(""));
+        setMessage(file && (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) ? "Choose a supported photo smaller than 20 MB." : "");
     }
     async function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
-        const parsed = parsePracticeScores(scores);
         if (!selectedPlayer) { setMessage("Choose a player."); return; }
-        if (photo && (!ACCEPTED_PHOTO_TYPES.has(photo.type) || photo.size > MAX_PHOTO_BYTES)) { setMessage("Choose a JPEG, PNG, or WebP scoreboard photo smaller than 8 MB."); return; }
-        if (!parsed) { setMessage("Enter at least one whole game score from 0 to 300."); return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T12:00:00`))) { setMessage("Choose a valid practice date."); return; }
+        let result;
+        try { result = scorePracticeFrames(frameMarks); }
+        catch (error) { setMessage(error instanceof Error ? error.message : "Check all ten frames."); return; }
         setSaving(true);
         setMessage("");
         try {
-            await savePracticeSession({id: crypto.randomUUID(), playerId: selectedPlayer.id, playerName: selectedPlayer.name, source, date, scores: parsed, createdAt: Date.now()});
-            setScores(["", "", ""]);
-            setPhoto(null);
-            const input = document.getElementById("practice-photo") as HTMLInputElement | null;
-            if (input) input.value = "";
-            setMessage("Practice session saved. It now appears on this player page in this browser.");
+            await savePracticeSession({id: crypto.randomUUID(), playerId: selectedPlayer.id, playerName: selectedPlayer.name, source, date, scores: [result.score], frames: result.frames, createdAt: Date.now()});
+            setFrameMarks(Array<string>(10).fill(""));
+            setSelection(null);
+            setMessage("Practice game saved. It now appears on this player page in this browser.");
         } catch { setMessage("Could not save this session. Check your browser storage and try again."); }
         finally { setSaving(false); }
     }
 
     return <div className="container-md bls-practice-page">
         <h1>Practice</h1>
-        <p className="text-body-secondary">Take or choose a scoreboard photo to reference while entering scores, then assign the session to a player. The photo is not saved.</p>
-        <Alert variant="info">Practice scores are saved only in this browser. They will not appear on other devices or for other visitors.</Alert>
+        <p className="text-body-secondary">Add one game at a time. Enter all ten frames or choose a scoreboard photo to read its scores.</p>
+        <Alert variant="info">Practice games are saved only in this browser. They will not appear on other devices or for other visitors.</Alert>
         <Card className="bls-profile-card mb-4"><CardBody>
             <Form onSubmit={event => { void submit(event); }}>
                 <div className="row g-3">
                     <Form.Group className="col-md-4" controlId="practice-source"><Form.Label>Player list</Form.Label><Form.Select value={source} onChange={event => { changeSource(event.target.value as PracticeSource); }}><option value="frame">BinBin Data</option><option value="api">A.B.C. Data</option></Form.Select></Form.Group>
                     <Form.Group className="col-md-8" controlId="practice-player"><Form.Label>Player</Form.Label><Form.Select required value={playerId} onChange={event => { changePlayer(event.target.value); }} disabled={isLoading || !players}><option value="">Choose a player</option>{players?.slice().sort((a, b) => a.name.localeCompare(b.name)).map(player => <option key={player.id} value={player.id}>{player.name}</option>)}</Form.Select></Form.Group>
                     <Form.Group className="col-md-4" controlId="practice-date"><Form.Label>Practice date</Form.Label><Form.Control type="date" required value={date} onChange={event => { setDate(event.target.value); }} /></Form.Group>
-                    <Form.Group className="col-md-8" controlId="practice-photo"><Form.Label>Scoreboard photo (optional)</Form.Label><Form.Control type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={choosePhoto} /><Form.Text>View a JPEG, PNG, or WebP photo while entering scores. It is not saved.</Form.Text></Form.Group>
                 </div>
-                {photo && ACCEPTED_PHOTO_TYPES.has(photo.type) && photo.size <= MAX_PHOTO_BYTES && <canvas ref={previewRef} className="bls-practice-photo mt-3" role="img" aria-label="Selected scoreboard to reference while entering scores" />}
-                <div className="mt-3"><Form.Label>Game scores</Form.Label><div className="bls-practice-scores">{scores.map((score, index) => <Form.Group key={index} controlId={`practice-score-${index}`}><Form.Label>Game {index + 1}</Form.Label><Form.Control type="number" min="0" max="300" step="1" inputMode="numeric" value={score} onChange={event => { setScores(current => current.map((item, i) => i === index ? event.target.value : item)); }} /></Form.Group>)}</div></div>
-                <div className="d-flex flex-wrap gap-2 mt-3"><Button type="button" variant="outline-secondary" onClick={() => { setScores(current => [...current, ""]); }}>Add game</Button>{scores.length > 1 && <Button type="button" variant="outline-secondary" onClick={() => { setScores(current => current.slice(0, -1)); }}>Remove last game</Button>}</div>
+                <fieldset className="mt-4"><legend className="h6">Add this game</legend><div className="d-flex flex-wrap gap-2">
+                    <Button type="button" variant={method === "frames" ? "primary" : "outline-primary"} aria-pressed={method === "frames"} onClick={() => { setMethod("frames"); setMessage(""); }}>Enter frames manually</Button>
+                    <Button type="button" variant={method === "photo" ? "primary" : "outline-primary"} aria-pressed={method === "photo"} onClick={() => { setMethod("photo"); setMessage(""); }}>Choose scoreboard photo</Button>
+                </div></fieldset>
+                {method === "photo" && <div className="mt-3"><Form.Group controlId="practice-photo"><Form.Label>Scoreboard photo</Form.Label><Form.Control type="file" accept="image/*" onChange={choosePhoto} /><Form.Text>Choose a photo from your phone’s library. The photo is not saved.</Form.Text></Form.Group>
+                    {photo && ACCEPTED_PHOTO_TYPES.has(photo.type) && photo.size <= MAX_PHOTO_BYTES && <>
+                        <p className="small mt-3 mb-2">Drag across the ten frame marks on one player’s line, from frame 1 through frame 10. Keep the running totals below the marks outside the box. Select another line after saving to add another player from this photo.</p>
+                        <canvas ref={previewRef} className="bls-practice-photo bls-practice-select-photo" role="img" aria-label="Scoreboard photo; drag across one player's ten frame marks" onPointerDown={startSelection} onPointerMove={moveSelection} onPointerUp={endSelection} onPointerCancel={endSelection} />
+                        <div className="mt-2"><Button type="button" variant="outline-primary" disabled={!selection || reading} onClick={() => { void readSelection(); }}>{reading ? `Reading frame ${readProgress} of 10…` : "Read selected line"}</Button></div>
+                    </>}
+                </div>}
+                <div className="mt-3">
+                    <p className="small text-body-secondary mb-2">{method === "photo" ? "Review and correct every frame read from the photo before saving. " : ""}Use X for a strike, / for a spare, - for a miss, and digits for pins. Example: X, 9/, 72. Enter bonus balls in frame 10.</p>
+                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} controlId={`practice-frame-${index}`}><Form.Label>Frame {index + 1}</Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark} onChange={event => { setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} /></Form.Group>)}</div>
+                    {frameResult && <p className="mt-3 mb-0 fw-semibold" aria-live="polite">Game score: {frameResult.score}</p>}
+                </div>
                 {Boolean(playerError) && <Alert variant="danger" className="mt-3">Could not load players. Try again later.</Alert>}
-                {message && <Alert variant={message.startsWith("Practice session saved") ? "success" : "danger"} className="mt-3" role="status">{message}</Alert>}
-                <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><Button type="submit" disabled={saving || isLoading}>{saving ? "Saving…" : "Save practice session"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
+                {message && <Alert variant={message.startsWith("Practice game saved") ? "success" : message.startsWith("Review all") ? "info" : "danger"} className="mt-3" role="status">{message}</Alert>}
+                <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><Button type="submit" disabled={saving || reading || isLoading}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
             </Form>
         </CardBody></Card>
         {selectedPlayer && <PracticeHistory source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} />}
