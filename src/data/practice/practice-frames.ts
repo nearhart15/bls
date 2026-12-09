@@ -15,8 +15,7 @@ export function scorePracticeFrames(values: string[]): PracticeGameScore {
         if (!input || tokens.join("") !== input) throw new Error(`Check frame ${index + 1}. Use X, /, -, F, or pin numbers.`);
         return tokens.map(token => token === "10" ? "X" : token);
     });
-    try { validateFrames(frames); }
-    catch (error) { if (error instanceof Error) throw error; throw new Error("Check the frame marks.", {cause: error}); }
+    validateFrames(frames);
     const score = accumulateFrameScores(buildFrames(frames));
     return {frames, score};
 }
