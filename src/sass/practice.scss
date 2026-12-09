@@ -1,0 +1,23 @@
+.bls-practice-page {
+  padding-block: 1.5rem 3rem;
+}
+
+.bls-practice-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: .75rem;
+}
+
+.bls-practice-session {
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+  padding: 1rem;
+}
+
+.bls-practice-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: .5rem;
+  object-fit: contain;
+}
