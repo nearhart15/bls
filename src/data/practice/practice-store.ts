@@ -2,19 +2,21 @@ export type PracticeSource = "frame" | "api";
 
 export interface PracticeSession {
     id: string;
+    kind?: "practice";
     playerId: string;
     playerName: string;
     source: PracticeSource;
     date: string;
     scores: number[];
+    frames?: string[][];
     createdAt: number;
 }
 
 const DB_NAME = "bls-practice";
 const STORE_NAME = "sessions";
 export const PRACTICE_CHANGED = "bls-practice-changed";
-export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-export const ACCEPTED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+export const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+export const ACCEPTED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 
 function openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -57,7 +59,7 @@ export async function savePracticeSession(session: PracticeSession): Promise<voi
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, "readwrite");
-        transaction.objectStore(STORE_NAME).put(session);
+        transaction.objectStore(STORE_NAME).put({...session, kind: "practice"});
         transaction.oncomplete = () => { db.close(); resolve(); };
         transaction.onerror = () => { db.close(); reject(transaction.error ?? new Error("Could not save practice session.")); };
     });

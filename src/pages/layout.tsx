@@ -85,7 +85,7 @@ const Layout :FC = () => {
                             </NavDropdown>
                         </Nav>
                     </Navbar.Collapse>
-                    {currentSection && <div className="bls-header-section d-lg-none">{currentSection}</div>}
+                    {currentSection && !navigationExpanded && <div className="bls-header-section d-lg-none">{currentSection}</div>}
                     {showDataSourceToggle && (
                         <div className="bls-header-sources" role="group" aria-label="Stats data source">
                             {!isApiLockedTeamCompare && (

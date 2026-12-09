@@ -39,10 +39,11 @@ const PracticeSessionCard: FC<{session: PracticeSession; onDelete: () => void}> 
     const total = session.scores.reduce((sum, score) => sum + score, 0);
     return <div className="bls-practice-session">
         <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
-            <div><strong>{new Date(`${session.date}T12:00:00`).toLocaleDateString()}</strong><div className="small text-body-secondary">{session.scores.length} game{session.scores.length === 1 ? "" : "s"} · {total} pins · {Math.round(total / session.scores.length * 10) / 10} average</div></div>
+            <div><strong>Practice · {new Date(`${session.date}T12:00:00`).toLocaleDateString()}</strong><div className="small text-body-secondary">{session.scores.length} game{session.scores.length === 1 ? "" : "s"} · {total} pins · {Math.round(total / session.scores.length * 10) / 10} average</div></div>
             <Button size="sm" variant="outline-danger" onClick={onDelete}>Delete</Button>
         </div>
         <div className="d-flex flex-wrap gap-2 my-2">{session.scores.map((score, index) => <span className="badge text-bg-secondary" key={index}>Game {index + 1}: {score}</span>)}</div>
+        {session.frames && <div className="bls-practice-frame-history" aria-label="Frame by frame score">{session.frames.map((frame, index) => <div key={index}><span className="small text-body-secondary">{index + 1}</span><strong>{frame.join("")}</strong></div>)}</div>}
     </div>;
 };
 
