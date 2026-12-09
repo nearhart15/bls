@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState, type ChangeEvent, type SyntheticEvent} from "react";
+import {useEffect, useMemo, useRef, useState, type ChangeEvent, type SyntheticEvent} from "react";
 import {Link, useSearchParams} from "react-router";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {usePlayerIndexData} from "./components/player/use-player-index-data";
@@ -18,24 +18,30 @@ export default function Practice() {
     const [date, setDate] = useState(today);
     const [scores, setScores] = useState(["", "", ""]);
     const [photo, setPhoto] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState("");
+    const previewRef = useRef<HTMLCanvasElement>(null);
     const [message, setMessage] = useState("");
     const [saving, setSaving] = useState(false);
     const selectedPlayer = useMemo(() => players?.find(player => player.id === playerId), [players, playerId]);
     useEffect(() => {
         if (!photo || !ACCEPTED_PHOTO_TYPES.has(photo.type) || photo.size > MAX_PHOTO_BYTES) return;
-        const url = URL.createObjectURL(photo);
-        // Preview only; the image is never passed to the storage layer.
-        // eslint-disable-next-line react-x/set-state-in-effect
-        setPreviewUrl(url);
-        return () => { URL.revokeObjectURL(url); };
+        let active = true;
+        void createImageBitmap(photo).then(bitmap => {
+            if (active && previewRef.current) {
+                const canvas = previewRef.current;
+                const scale = Math.min(1, 1200 / bitmap.width, 600 / bitmap.height);
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            }
+            bitmap.close();
+        }).catch(() => { if (active) setMessage("Could not preview this photo. You can still enter scores manually."); });
+        return () => { active = false; };
     }, [photo]);
 
     function changeSource(next: PracticeSource) { setParams({source: next}); }
     function changePlayer(next: string) { setParams({source, player: next}); }
     function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0] ?? null;
-        setPreviewUrl("");
         setPhoto(file);
         setMessage(file && (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) ? "Choose a JPEG, PNG, or WebP image smaller than 8 MB." : "");
     }
@@ -52,7 +58,6 @@ export default function Practice() {
             await savePracticeSession({id: crypto.randomUUID(), playerId: selectedPlayer.id, playerName: selectedPlayer.name, source, date, scores: parsed, createdAt: Date.now()});
             setScores(["", "", ""]);
             setPhoto(null);
-            setPreviewUrl("");
             const input = document.getElementById("practice-photo") as HTMLInputElement | null;
             if (input) input.value = "";
             setMessage("Practice session saved. It now appears on this player page in this browser.");
@@ -72,7 +77,7 @@ export default function Practice() {
                     <Form.Group className="col-md-4" controlId="practice-date"><Form.Label>Practice date</Form.Label><Form.Control type="date" required value={date} onChange={event => { setDate(event.target.value); }} /></Form.Group>
                     <Form.Group className="col-md-8" controlId="practice-photo"><Form.Label>Scoreboard photo (optional)</Form.Label><Form.Control type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={choosePhoto} /><Form.Text>View a JPEG, PNG, or WebP photo while entering scores. It is not saved.</Form.Text></Form.Group>
                 </div>
-                {previewUrl && <img className="bls-practice-photo mt-3" src={previewUrl} alt="Selected scoreboard to reference while entering scores" />}
+                {photo && ACCEPTED_PHOTO_TYPES.has(photo.type) && photo.size <= MAX_PHOTO_BYTES && <canvas ref={previewRef} className="bls-practice-photo mt-3" role="img" aria-label="Selected scoreboard to reference while entering scores" />}
                 <div className="mt-3"><Form.Label>Game scores</Form.Label><div className="bls-practice-scores">{scores.map((score, index) => <Form.Group key={index} controlId={`practice-score-${index}`}><Form.Label>Game {index + 1}</Form.Label><Form.Control type="number" min="0" max="300" step="1" inputMode="numeric" value={score} onChange={event => { setScores(current => current.map((item, i) => i === index ? event.target.value : item)); }} /></Form.Group>)}</div></div>
                 <div className="d-flex flex-wrap gap-2 mt-3"><Button type="button" variant="outline-secondary" onClick={() => { setScores(current => [...current, ""]); }}>Add game</Button>{scores.length > 1 && <Button type="button" variant="outline-secondary" onClick={() => { setScores(current => current.slice(0, -1)); }}>Remove last game</Button>}</div>
                 {Boolean(playerError) && <Alert variant="danger" className="mt-3">Could not load players. Try again later.</Alert>}
