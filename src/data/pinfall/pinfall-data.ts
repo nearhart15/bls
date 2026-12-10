@@ -3,6 +3,7 @@ import {fetchJson} from "../utils/fetch-json";
 import {scorePracticeFrames} from "../practice/practice-frames";
 
 export type PinNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export const FIRST_PINFALL_LEAGUE_ID = "2627-winter-beer";
 export type PinState = 0 | 1 | 2; // down on first ball, left standing, picked up on second ball
 export type PinDeck = PinState[];
 
@@ -72,6 +73,20 @@ export function pinfallNightIsOpen(date: string, now = new Date()): boolean {
     return date >= cutoffDate;
 }
 
+function beerLeagueOrder(id: string): number | null {
+    const match = /^(\d{2})(\d{2})-(fall|winter|summer)-beer$/.exec(id);
+    if (!match || (Number(match[1]) + 1) % 100 !== Number(match[2])) return null;
+    const term = {fall: 0, winter: 1, summer: 2}[match[3] as "fall" | "winter" | "summer"];
+    return Number(match[1]) * 3 + term;
+}
+
+/** Keep the older beer leagues out of the input once a starting league is selected. */
+export function pinfallLeagueIsOnOrAfter(leagueId: string | undefined, firstLeagueId: string): boolean {
+    const order = beerLeagueOrder(leagueId ?? "");
+    const firstOrder = beerLeagueOrder(firstLeagueId);
+    return order !== null && firstOrder !== null && order >= firstOrder;
+}
+
 export function preferredPinfallScores(entries: PinfallEntry[], playerId: string, binBinDate?: string): {entry: PinfallEntry; scores: number[]} | null {
     const entry = entries.filter(item => item.playerId === playerId).sort((a, b) => b.date.localeCompare(a.date))[0];
     if (!entry || (binBinDate && entry.date < binBinDate)) return null;
@@ -83,6 +98,7 @@ export function appendPinfallEntries(published: PinfallFile, entries: PinfallEnt
     validatePinfallFile(published);
     const existing = new Set(published.entries.map(pinfallKey));
     for (const entry of entries) {
+        if (!pinfallLeagueIsOnOrAfter(entry.leagueId, FIRST_PINFALL_LEAGUE_ID)) throw new Error("Pinfall input begins with the Winter 2026–27 beer league.");
         if (existing.has(pinfallKey(entry))) throw new Error(`${entry.playerName} already has published pin leaves for week ${entry.week}. Existing data cannot be overwritten.`);
     }
     const file: PinfallFile = {version: 1, entries: [...published.entries, ...entries].sort((a, b) => a.date.localeCompare(b.date) || a.teamId.localeCompare(b.teamId) || a.playerId.localeCompare(b.playerId))};

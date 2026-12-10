@@ -6,7 +6,7 @@ import type {LeagueDetails} from "../data/league/league-details";
 import type {LeagueMatchup} from "../data/league/league-matchup";
 import {LeagueTeamPlayerScore, TeamPlayerGameScore} from "../data/league/league-matchup";
 import {scorePracticeFrames} from "../data/practice/practice-frames";
-import {deckIssue, EMPTY_DECK, entryFromDecks, pinfallKey, pinfallNightIsOpen, publishedPinfall, type PinDeck, type PinfallEntry, type PinState} from "../data/pinfall/pinfall-data";
+import {deckIssue, EMPTY_DECK, entryFromDecks, FIRST_PINFALL_LEAGUE_ID, pinfallKey, pinfallLeagueIsOnOrAfter, pinfallNightIsOpen, publishedPinfall, type PinDeck, type PinfallEntry, type PinState} from "../data/pinfall/pinfall-data";
 import {savePinfallEntries, verifyPinfallToken} from "../data/pinfall/pinfall-github";
 import {PIN_POINTS, readPinfallPhoto, suggestedRegions, type PinfallRegion} from "../data/pinfall/pinfall-photo";
 
@@ -64,6 +64,7 @@ function PinDeckEditor({deck, rolls, onChange}: {deck: PinDeck; rolls: string[];
 
 function PinfallInputForm({token}: {token: string}) {
     const [leagues, setLeagues] = useState<LeagueInfo[]>([]);
+    const [leagueStatus, setLeagueStatus] = useState<"loading" | "ready" | "error">("loading");
     const [leagueId, setLeagueId] = useState("");
     const [details, setDetails] = useState<LeagueDetails | null>(null);
     const [teamId, setTeamId] = useState("");
@@ -82,10 +83,11 @@ function PinfallInputForm({token}: {token: string}) {
         let active = true;
         void leagueInfoListFetcher().then(index => {
             if (!active) return;
-            const choices = index.seasons.flatMap(season => season.leagues).filter(league => league.hasData() && league.teams.some(team => isFocusTeam(team.name)));
+            const choices = index.seasons.flatMap(season => season.leagues).filter(league => league.hasData() && pinfallLeagueIsOnOrAfter(league.id, FIRST_PINFALL_LEAGUE_ID) && league.teams.some(team => isFocusTeam(team.name)));
             setLeagues(choices);
+            setLeagueStatus("ready");
             setLeagueId(choices.find(league => league.ongoing)?.id ?? choices[0]?.id ?? "");
-        }).catch(() => { if (active) setMessage("Could not load BinBin leagues."); });
+        }).catch(() => { if (active) { setLeagueStatus("error"); setMessage("Could not load BinBin leagues."); } });
         return () => { active = false; };
     }, []);
     useEffect(() => {
@@ -229,11 +231,13 @@ function PinfallInputForm({token}: {token: string}) {
 
     return <div className="container-md bls-pinfall-page">
         <h1>Pinfall Data Input</h1>
-        <p>Add frame scores and pins left after each first ball for Pins Go Boom! or Hookers &amp; Bowl. Existing BinBin results and opponent data are left intact.</p>
+        <p>Starting with the Winter 2026–27 league, add frame scores and pins left after each first ball for Pins Go Boom! or Hookers &amp; Bowl. Existing BinBin results and opponent data are left intact.</p>
+        {leagueStatus === "loading" && <Alert variant="info">Loading BinBin leagues…</Alert>}
+        {leagueStatus === "ready" && !leagues.length && <Alert variant="info">The next beer league is not yet available in BinBin. This form will show it when Bindul publishes it.</Alert>}
         <Alert variant="info">Images stay on this device while you work. Reviewed data is saved to BLS GitHub; photos are not saved.</Alert>
         <Card className="bls-profile-card mb-4"><CardBody>
             <div className="row g-3">
-                <Form.Group className="col-md-6"><Form.Label>League</Form.Label><Form.Select value={leagueId} onChange={event => { setDetails(null); setLeagueId(event.target.value); setTeamId(""); setWeek(0); setPlayerId(""); setDrafts({}); }}>{leagues.map(league => <option value={league.id} key={league.id}>{league.name}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6"><Form.Label>League</Form.Label><Form.Select value={leagueId} disabled={!leagues.length} onChange={event => { setDetails(null); setLeagueId(event.target.value); setTeamId(""); setWeek(0); setPlayerId(""); setDrafts({}); }}>{!leagues.length && <option value="">Awaiting next season</option>}{leagues.map(league => <option value={league.id} key={league.id}>{league.name}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>Team</Form.Label><Form.Select value={teamId} onChange={event => { setTeamId(event.target.value); setWeek(0); setPlayerId(""); setDrafts({}); }}><option value="">Choose a team</option>{details?.teams.filter(item => isFocusTeam(item.name)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(""); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>Bowler</Form.Label><Form.Select value={playerId} disabled={busy} onChange={event => { setPlayerId(event.target.value); setActiveGame(0); }}><option value="">Choose a bowler</option>{playerChoices.map(item => <option value={item.id} key={item.id}>{item.name ?? item.id}{drafts[item.id ?? ""]?.confirmed ? " ✓" : ""}</option>)}</Form.Select></Form.Group>
