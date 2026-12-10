@@ -49,3 +49,9 @@ When rolling this branch out, synchronize the preview branch's workflow changes 
 ## Original data tooling
 
 The upstream frame data is maintained separately with [BLS Data Management](https://github.com/bindul/bls-dm). Historical review findings are retained in [CHANGES.md](CHANGES.md).
+
+## Pinfall Data Input
+
+The `/pinfall-input` utility uses BinBin's published league, team, week, player, and frame marks for Pins Go Boom! and Hookers & Bowl. One scorecard image covers one bowler's three games; up to four bowlers can be reviewed for a night. The browser reads outlined pins as standing after the first ball and green pins as hit on the second ball. Each detected deck must match the corresponding BinBin rolls before it can be marked reviewed. Images remain in browser memory and are not exported.
+
+The utility downloads a merged `pinfall-leaves.json` file. To publish reviewed records for everyone, replace `public/data/pinfall-leaves.json` in this repository with that file, review the diff, and merge through the normal pull request checks and Pages deployment. This separate file enriches player pages without changing BinBin's official scores, league statistics, or upstream repository. The file keys records by league ID, team ID, week, and player ID, and includes the BinBin frame marks beside each pin leave for audit.

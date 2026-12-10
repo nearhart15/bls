@@ -22,7 +22,7 @@ const Layout :FC = () => {
     const navigate = useNavigate();
     const isPlayerCompare = location.pathname === "/player/compare";
     const linkedSource = new URLSearchParams(location.search).get("source");
-    const isScoreLab = location.pathname === "/score-utils" || location.pathname === "/practice";
+    const isScoreLab = location.pathname === "/score-utils" || location.pathname === "/practice" || location.pathname === "/pinfall-input";
     const isFullLeagueInfo = location.pathname === "/beer-league" || location.pathname.startsWith("/beer-league/");
     const isTeamLeagueData = location.pathname === "/league" || location.pathname.startsWith("/league/");
     const isFrameOnlyStatsPage = location.pathname === "/player/handicap";
@@ -80,6 +80,7 @@ const Layout :FC = () => {
                             <NavDropdown title="Utilities" active={isScoreLab} id="utilities-nav">
                                 <NavDropdown.Item as={Link} eventKey="/score-utils" to="/score-utils">Series Chase</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
+                                <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
                                 <NavDropdown.Divider />
                                 <ThemeToggle />
                             </NavDropdown>
