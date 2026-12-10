@@ -4,7 +4,7 @@ const load = require('./load-source.cjs');
 const {savePinfallEntries} = load('src/data/pinfall/pinfall-github.ts');
 
 const entry = {
-    leagueId: 'league', teamId: 'team', week: 3, date: '2026-12-09', playerId: 'nick', playerName: 'Nick',
+    leagueId: '2627-winter-beer', teamId: 'team', week: 3, date: '2027-01-21', playerId: 'nick', playerName: 'Nick',
     games: Array.from({length: 3}, () => ({frames: Array.from({length: 10}, () => ({rolls: ['X'], standing: [], converted: []}))})),
 };
 
