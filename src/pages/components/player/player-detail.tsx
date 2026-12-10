@@ -4,7 +4,7 @@ import {radarOptions} from "../charts/radar-options";
  * Player profile dashboard
  */
 
-import {type FC, useState} from "react";
+import {type FC, useEffect, useState} from "react";
 import PlayerScorecard from "./player-scorecard";
 import Chart from "../charts/safe-chart";
 import type {ApexOptions} from "apexcharts";
@@ -26,6 +26,7 @@ import {AllStatsPanel} from "./player-all-stats";
 import {InsightsPanel} from "./player-insights";
 import PracticeHistory from "../practice/practice-history";
 import PinfallHistory from "../pinfall/pinfall-history";
+import {preferredPinfallScores, publishedPinfall, type PinfallEntry} from "../../../data/pinfall/pinfall-data";
 
 const numberFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 1});
 const intFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 0});
@@ -167,16 +168,29 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     const displayName = player.name ?? player.id;
     const hasGames = stats.gameStats.count > 0;
     const [tab, setTab] = useState<"overview" | "all" | "insights">("overview");
+    const [pinfallLatest, setPinfallLatest] = useState<{playerId: string; entry: PinfallEntry | null} | null>(null);
+    useEffect(() => {
+        let active = true;
+        void publishedPinfall().then(file => {
+            if (!active) return;
+            const entry = file.entries.filter(item => item.playerId === player.id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+            setPinfallLatest({playerId: player.id, entry});
+        }).catch(() => { if (active) setPinfallLatest({playerId: player.id, entry: null}); });
+        return () => { active = false; };
+    }, [player.id]);
     const latestSession = [...(data.performanceSessions ?? [])]
         .filter(session => session.stats.gameStats.count > 0 && Number.isFinite(Date.parse(session.date)))
         .sort((a, b) => b.date.localeCompare(a.date) || a.leagueName.localeCompare(b.leagueName))[0];
     const latestDate = latestSession ? new Date(latestSession.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
+    const preferred = pinfallLatest?.playerId === player.id && pinfallLatest.entry ? preferredPinfallScores([pinfallLatest.entry], player.id, latestSession?.date) : null;
+    const blsLatest = preferred?.entry;
+    const blsScores = preferred?.scores;
     return (
         <div className="bls-player-profile">
             <div className="bls-player-profile-main">
                 <PlayerScorecard
                     name={displayName}
-                    source="BinBin Data"
+                    source={blsScores ? "BLS pinfall data" : "BinBin Data"}
                     context="Your game, across every recorded league and season."
                     rivalryPath={buildRivalryPath("frame", player.id, undefined, {mode: "career"})}
                     recordsLabel="Career records"
@@ -186,7 +200,13 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                         {label: "High game", value: hasGames ? intFormat.format(stats.gameStats.max) : "—"},
                         {label: "High series", value: stats.seriesStats.count > 0 ? intFormat.format(stats.seriesStats.max) : "—"},
                     ]}
-                    latest={latestSession ? {
+                    latest={blsScores && blsLatest ? {
+                        label: "Latest recorded outing",
+                        context: new Date(blsLatest.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) + " · Week " + blsLatest.week,
+                        games: blsScores.map((score, i) => ({label: "Game " + (i + 1), score})),
+                        total: blsScores.reduce((sum, score) => sum + score, 0),
+                        average: blsScores.reduce((sum, score) => sum + score, 0) / blsScores.length,
+                    } : latestSession ? {
                         label: "Latest recorded outing",
                         context: latestDate + " · " + latestSession.leagueName,
                         games: latestSession.stats.gameAverages.map((score, i) => ({
