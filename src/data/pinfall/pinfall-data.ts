@@ -63,6 +63,24 @@ export function pinfallKey(entry: Pick<PinfallEntry, "leagueId" | "teamId" | "we
     return `${entry.leagueId}/${entry.teamId}/${entry.week}/${entry.playerId}`;
 }
 
+/** A night remains open through seven local calendar days after it was bowled. */
+export function pinfallNightIsOpen(date: string, now = new Date()): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    const cutoffDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+    return date >= cutoffDate;
+}
+
+export function appendPinfallEntries(published: PinfallFile, entries: PinfallEntry[]): PinfallFile {
+    validatePinfallFile(published);
+    const existing = new Set(published.entries.map(pinfallKey));
+    for (const entry of entries) {
+        if (existing.has(pinfallKey(entry))) throw new Error(`${entry.playerName} already has published pin leaves for week ${entry.week}. Existing data cannot be overwritten.`);
+    }
+    const file: PinfallFile = {version: 1, entries: [...published.entries, ...entries].sort((a, b) => a.date.localeCompare(b.date) || a.teamId.localeCompare(b.teamId) || a.playerId.localeCompare(b.playerId))};
+    return validatePinfallFile(file);
+}
+
 export function validatePinfallFile(value: unknown): PinfallFile {
     const file = value as PinfallFile;
     if (!file || file.version !== 1 || !Array.isArray(file.entries) || file.entries.length > 2000) throw new Error("Published pin leaves are invalid.");
