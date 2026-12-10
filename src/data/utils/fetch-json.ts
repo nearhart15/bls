@@ -134,3 +134,21 @@ export async function fetchJson(url: string, options?: {validateFrameScores?: bo
         clearTimeout(timer);
     }
 }
+
+/** The only authenticated browser requests are fixed GitHub endpoints for pinfall publishing. */
+export async function githubPinfallRequest(endpoint: "user" | "repository" | "pinfall", token: string, method: "GET" | "PUT" = "GET", body?: string): Promise<Response> {
+    const paths = {
+        user: "/user",
+        repository: "/repos/nearhart15/bls",
+        pinfall: "/repos/nearhart15/bls/contents/public/data/pinfall-leaves.json",
+    };
+    if (method === "PUT" && endpoint !== "pinfall") throw new Error("This GitHub endpoint is read only.");
+    const controller = new AbortController();
+    const timer = setTimeout(() => { controller.abort(); }, REQUEST_TIMEOUT_MS);
+    try {
+        return await fetch(`https://api.github.com${paths[endpoint]}${endpoint === "pinfall" && method === "GET" ? "?ref=main" : ""}`, {
+            method, headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(body ? {"Content-Type": "application/json"} : {})},
+            body, signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error",
+        });
+    } finally { clearTimeout(timer); }
+}

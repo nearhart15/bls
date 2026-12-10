@@ -1,7 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = require('./load-source.cjs');
-const {deckIssue, entryFromDecks, expectedPinCounts, pinfallKey, validatePinfallFile} = load('src/data/pinfall/pinfall-data.ts');
+const {appendPinfallEntries, deckIssue, entryFromDecks, expectedPinCounts, pinfallKey, pinfallNightIsOpen, validatePinfallFile} = load('src/data/pinfall/pinfall-data.ts');
+
+test('only the past seven days and future nights are open', () => {
+    const now = new Date(2026, 11, 9, 14);
+    assert.equal(pinfallNightIsOpen('2026-12-02', now), true);
+    assert.equal(pinfallNightIsOpen('2026-12-01', now), false);
+    assert.equal(pinfallNightIsOpen('2026-12-16', now), true);
+});
 
 test('first-ball pin leaves and second-ball conversions follow recorded marks', () => {
     assert.deepEqual(expectedPinCounts(['9', '-']), {standing: 1, converted: 0});
@@ -22,6 +29,8 @@ test('export matches a bowler and rejects incomplete pin decks', () => {
     assert.equal(pinfallKey(entry), '2627-fall-beer/2627-fall-beer-18/12/ne1');
     assert.equal(validatePinfallFile({version:1, entries:[entry]}).entries.length, 1);
     assert.throws(() => validatePinfallFile({version:1, entries:[entry,entry]}), /Duplicate/);
+    assert.throws(() => appendPinfallEntries({version:1, entries:[entry]}, [entry]), /cannot be overwritten/);
+    assert.equal(appendPinfallEntries({version:1, entries:[]}, [entry]).entries.length, 1);
     decks[1][9] = Array(10).fill(0);
     assert.throws(() => entryFromDecks(identity, player, decks), /Game 2, frame 10/);
 });
