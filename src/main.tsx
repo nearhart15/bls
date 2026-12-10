@@ -26,6 +26,7 @@ import './sass/rivalry-studio.scss';
 import './sass/series-chase.scss';
 import './sass/league-standings.scss';
 import './sass/practice.scss';
+import './sass/pinfall.scss';
 
 import {StrictMode, lazy} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -45,6 +46,7 @@ const NoPage = lazy(() => import("./pages/nopage"));
 const ScoreUtils = lazy(() => import("./pages/score-utils"));
 const BeerLeague = lazy(() => import("./pages/beer-league"));
 const Practice = lazy(() => import("./pages/practice"));
+const PinfallInput = lazy(() => import("./pages/pinfall-input"));
 
 export default function App() {
     return (
@@ -56,6 +58,7 @@ export default function App() {
                 <Route path="/team/compare" element={<TeamCompare/>}/>
                 <Route path="/score-utils" element={<ScoreUtils/>}/>
                 <Route path="/practice" element={<Practice/>}/>
+                <Route path="/pinfall-input" element={<PinfallInput/>}/>
                 <Route path="/beer-league" element={<BeerLeague/>}/>
                 <Route path="*" element={<NoPage/>}/>
             </Route>

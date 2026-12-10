@@ -136,6 +136,7 @@ src/sass/*.css
 # Project Excludes
 /.idea/
 /public/data/*.json
+!/public/data/pinfall-leaves.json
 
 # Combined Pages artifact
 _site/

@@ -25,6 +25,7 @@ import {
 import {AllStatsPanel} from "./player-all-stats";
 import {InsightsPanel} from "./player-insights";
 import PracticeHistory from "../practice/practice-history";
+import PinfallHistory from "../pinfall/pinfall-history";
 
 const numberFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 1});
 const intFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 0});
@@ -197,6 +198,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     } : null}
                 />
                 <PracticeHistory source="frame" playerId={player.id} playerName={displayName} />
+                <PinfallHistory playerId={player.id} />
                 <div className="bls-profile-hero">
                     <div className="bls-scope-pills mt-3" role="tablist" aria-label="Player views">
                         <button type="button" role="tab" aria-selected={tab === "overview"} className={`bls-scope-pill${tab === "overview" ? " is-active" : ""}`} onClick={() => { setTab("overview"); }}>

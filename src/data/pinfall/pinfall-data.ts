@@ -1,0 +1,98 @@
+import type {LeagueTeamPlayerScore} from "../league/league-matchup";
+import {fetchJson} from "../utils/fetch-json";
+
+export type PinNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type PinState = 0 | 1 | 2; // down on first ball, left standing, picked up on second ball
+export type PinDeck = PinState[];
+
+export interface PinfallEntry {
+    leagueId: string;
+    teamId: string;
+    week: number;
+    date: string;
+    playerId: string;
+    playerName: string;
+    games: {frames: {rolls: string[]; standing: PinNumber[]; converted: PinNumber[]}[]}[];
+}
+
+export interface PinfallFile {version: 1; entries: PinfallEntry[]}
+
+export const EMPTY_DECK = (): PinDeck => Array<PinState>(10).fill(0);
+
+function rollPins(mark: string | undefined, first = 0): number | null {
+    if (!mark) return null;
+    if (mark === "X") return 10;
+    if (mark === "/") return 10 - first;
+    if (mark === "-" || mark === "F") return 0;
+    const value = Number(mark.replace(/S$/, ""));
+    return Number.isInteger(value) && value >= 0 && value <= 10 ? value : null;
+}
+
+export function expectedPinCounts(rolls: string[]): {standing: number; converted: number | null} | null {
+    const first = rollPins(rolls[0]);
+    if (first === null) return null;
+    if (first === 10) return {standing: 0, converted: 0};
+    return {standing: 10 - first, converted: rollPins(rolls[1], first)};
+}
+
+export function deckIssue(deck: PinDeck, rolls: string[]): string | null {
+    const expected = expectedPinCounts(rolls);
+    if (!expected || deck.length !== 10 || deck.some(value => value !== 0 && value !== 1 && value !== 2)) return "Frame data is unavailable.";
+    const standing = deck.filter(value => value > 0).length;
+    const converted = deck.filter(value => value === 2).length;
+    if (standing !== expected.standing) return `Mark ${expected.standing} pin${expected.standing === 1 ? "" : "s"} left after the first ball.`;
+    if (expected.converted !== null && converted !== expected.converted) return `Mark ${expected.converted} pin${expected.converted === 1 ? "" : "s"} hit on the second ball.`;
+    return null;
+}
+
+export function entryFromDecks(identity: Omit<PinfallEntry, "games">, player: LeagueTeamPlayerScore, decks: PinDeck[][]): PinfallEntry {
+    if (player.player !== identity.playerId || player.games.length !== 3 || decks.length !== 3) throw new Error("Select a matching three-game bowler.");
+    const games = player.games.map((game, gameIndex) => {
+        if (game.inFrames.length !== 10 || decks[gameIndex]?.length !== 10) throw new Error(`Game ${gameIndex + 1} needs ten frames.`);
+        return {frames: game.inFrames.map((rolls, frameIndex) => {
+            const deck = decks[gameIndex][frameIndex];
+            const issue = deckIssue(deck, rolls);
+            if (issue) throw new Error(`Game ${gameIndex + 1}, frame ${frameIndex + 1}: ${issue}`);
+            return {rolls: [...rolls], standing: deck.flatMap((state, index) => state > 0 ? [(index + 1) as PinNumber] : []), converted: deck.flatMap((state, index) => state === 2 ? [(index + 1) as PinNumber] : [])};
+        })};
+    });
+    return {...identity, games};
+}
+
+export function pinfallKey(entry: Pick<PinfallEntry, "leagueId" | "teamId" | "week" | "playerId">): string {
+    return `${entry.leagueId}/${entry.teamId}/${entry.week}/${entry.playerId}`;
+}
+
+export function validatePinfallFile(value: unknown): PinfallFile {
+    const file = value as PinfallFile;
+    if (!file || file.version !== 1 || !Array.isArray(file.entries) || file.entries.length > 2000) throw new Error("Published pin leaves are invalid.");
+    const keys = new Set<string>();
+    for (const entry of file.entries) {
+        if (!entry || typeof entry.leagueId !== "string" || typeof entry.teamId !== "string" || !Number.isInteger(entry.week) || entry.week < 1 || typeof entry.playerId !== "string" || typeof entry.playerName !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) || entry.games?.length !== 3) throw new Error("Pin leave entry identity is invalid.");
+        const key = pinfallKey(entry);
+        if (keys.has(key)) throw new Error("Duplicate pin leave entry: " + key);
+        keys.add(key);
+        for (const game of entry.games) {
+            if (!Array.isArray(game.frames) || game.frames.length !== 10) throw new Error("Pin leave game needs ten frames.");
+            for (const frame of game.frames) {
+                if (!Array.isArray(frame.rolls) || !Array.isArray(frame.standing) || !Array.isArray(frame.converted)) throw new Error("Pin leave frame is invalid.");
+                const deck = EMPTY_DECK();
+                for (const pin of frame.standing) {
+                    if (!Number.isInteger(pin) || pin < 1 || pin > 10 || deck[pin - 1] !== 0) throw new Error("Invalid standing pin.");
+                    deck[pin - 1] = 1;
+                }
+                for (const pin of frame.converted) {
+                    if (!Number.isInteger(pin) || pin < 1 || pin > 10 || deck[pin - 1] !== 1) throw new Error("Invalid converted pin.");
+                    deck[pin - 1] = 2;
+                }
+                const issue = deckIssue(deck, frame.rolls);
+                if (issue) throw new Error("Pin leave frame conflicts with BinBin rolls: " + issue);
+            }
+        }
+    }
+    return file;
+}
+
+export async function publishedPinfall(): Promise<PinfallFile> {
+    return validatePinfallFile(await fetchJson(`${import.meta.env.BASE_URL}data/pinfall-leaves.json`, {validateFrameScores: false}));
+}
