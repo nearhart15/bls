@@ -1,5 +1,6 @@
 import type {LeagueTeamPlayerScore} from "../league/league-matchup";
 import {fetchJson} from "../utils/fetch-json";
+import {scorePracticeFrames} from "../practice/practice-frames";
 
 export type PinNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type PinState = 0 | 1 | 2; // down on first ball, left standing, picked up on second ball
@@ -69,6 +70,13 @@ export function pinfallNightIsOpen(date: string, now = new Date()): boolean {
     const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
     const cutoffDate = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
     return date >= cutoffDate;
+}
+
+export function preferredPinfallScores(entries: PinfallEntry[], playerId: string, binBinDate?: string): {entry: PinfallEntry; scores: number[]} | null {
+    const entry = entries.filter(item => item.playerId === playerId).sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (!entry || (binBinDate && entry.date < binBinDate)) return null;
+    try { return {entry, scores: entry.games.map(game => scorePracticeFrames(game.frames.map(frame => frame.rolls.join(""))).score)}; }
+    catch { return null; }
 }
 
 export function appendPinfallEntries(published: PinfallFile, entries: PinfallEntry[]): PinfallFile {
