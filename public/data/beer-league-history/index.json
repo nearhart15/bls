@@ -116,6 +116,15 @@
       "json": "fall-winter-2026-27/week-12-r3.json",
       "pdf": "fall-winter-2026-27/week-12-r3.pdf",
       "pdfSha256": "a6a02bb2c058e1610d70e88571ca9e27ea15b6cca42f8e74018c479196244238"
+    },
+    {
+      "season": "Fall / Winter 2026–27",
+      "week": 13,
+      "revision": 1,
+      "date": "12/03/2026",
+      "json": "fall-winter-2026-27/week-13.json",
+      "pdf": "fall-winter-2026-27/week-13.pdf",
+      "pdfSha256": "b41de0b017dc38fe0a95bfabc19f36fea7c5da4ab91e662fa16e1883ff69987a"
     }
   ]
 }
