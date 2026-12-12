@@ -25,7 +25,7 @@ export function copyRuntimeAssets(source = "public", destination = "dist"): void
             const key = snapshot.season + ":" + snapshot.week;
             if (!latest.has(key) || latest.get(key)!.revision < snapshot.revision) latest.set(key, snapshot);
         }
-        type Score = {name: string; games: number; pins: number; weekScores: (number | null)[]; weekScoresRaw: string[]};
+        interface Score {name: string; games: number; pins: number; weekScores: (number | null)[]; weekScoresRaw: string[]}
         const project = ({name, games, pins, weekScores, weekScoresRaw}: Score) => ({name, games, pins, weekScores, weekScoresRaw});
         const sheets = [...latest.values()].map(snapshot => {
             const sheet = JSON.parse(readFileSync(resolve(historyRoot, snapshot.json), "utf8")) as {
