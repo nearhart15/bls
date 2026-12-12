@@ -112,3 +112,19 @@ test('import HTML entities decode once without recursively unescaping nested ent
     assert.equal(decodeHtml('&amp;lt; &lt; &amp;quot; &quot; &#39;'), '&lt; < &quot; " '+"'");
     assert.equal(readTextIfPresent(path.join(os.tmpdir(), 'bls-missing-'+process.pid, 'absent.txt')),null);
 });
+
+test('production packaging publishes only the latest compact sandbagger scratch-score projection', t => {
+    const dir = tempWorkspace(t), source = path.join(dir,'public'), destination = path.join(dir,'dist');
+    const history = path.join(source,'data','beer-league-history');
+    fs.mkdirSync(path.join(history,'fall'),{recursive:true});
+    const snapshot = (revision,json) => ({season:'Fall',week:2,revision,json});
+    fs.writeFileSync(path.join(history,'index.json'),JSON.stringify({snapshots:[snapshot(1,'fall/week-02.json'),snapshot(2,'fall/week-02-r2.json')]}));
+    for (const [file,pins] of [['week-02.json',800],['week-02-r2.json',900]]) {
+        fs.writeFileSync(path.join(history,'fall',file),JSON.stringify({status:'ready',league:{season:'Fall',week:2},teams:[{players:[{name:'Pat',games:6,pins,weekScores:[150,150,150],weekScoresRaw:['150','150','150'],handicap:25}]}]}));
+    }
+    load('scripts/public-assets.ts').copyRuntimeAssets(source,destination);
+    const compact = JSON.parse(fs.readFileSync(path.join(destination,'data','beer-sandbagger-history.json'),'utf8'));
+    assert.equal(compact.sheets.length,1);
+    assert.deepEqual(compact.sheets[0].teams[0].players,[{name:'Pat',games:6,pins:900,weekScores:[150,150,150],weekScoresRaw:['150','150','150']}]);
+    assert.equal(fs.existsSync(path.join(destination,'data','beer-league-history')),false);
+});

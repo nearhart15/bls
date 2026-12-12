@@ -27,7 +27,14 @@ export async function sandbaggerHistoryFetcher(current: BeerLeagueData): Promise
     const season = current.league?.season;
     const week = current.league?.week;
     if (!season || week == null) return [];
-    const base = (import.meta.env.BASE_URL || "/") + "data/beer-league-history/";
+    const dataBase = (import.meta.env.BASE_URL || "/") + "data/";
+    if (!import.meta.env.DEV) {
+        const compact = await fetchJson(dataBase + "beer-sandbagger-history.json") as unknown as {sheets: BeerLeagueData[]};
+        if (!Array.isArray(compact.sheets)) throw new Error("Invalid sandbagger history.");
+        return compact.sheets.filter(sheet => sheet.status === "ready" && sheet.league?.season === season
+            && sheet.league?.week != null && sheet.league.week < week && Array.isArray(sheet.teams));
+    }
+    const base = dataBase + "beer-league-history/";
     const index = await fetchJson(base + "index.json") as unknown as {snapshots: Snapshot[]};
     if (!Array.isArray(index.snapshots)) throw new Error("Invalid league history index.");
     return Promise.all(latestSandbaggerSnapshots(index.snapshots, season, week).map(async snapshot => {
