@@ -1,3 +1,4 @@
+import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowLeftRight, ArrowRight, Check2, Copy, LightningChargeFill} from "react-bootstrap-icons";
 import {useSearchParams} from "react-router";

@@ -29,12 +29,12 @@ export function copyRuntimeAssets(source = "public", destination = "dist"): void
         const project = ({name, games, pins, weekScores, weekScoresRaw}: Score) => ({name, games, pins, weekScores, weekScoresRaw});
         const sheets = [...latest.values()].map(snapshot => {
             const sheet = JSON.parse(readFileSync(resolve(historyRoot, snapshot.json), "utf8")) as {
-                status: string; league: {season: string; week: number}; teams: {players: Score[]}[]; substitutes?: Score[]
+                status: string; league: {season: string; week: number; date: string}; teams: {number: number; players: Score[]}[]; substitutes?: Score[]
             };
             if (sheet.status !== "ready" || sheet.league.season !== snapshot.season || sheet.league.week !== snapshot.week)
                 throw new Error("Invalid sandbagger history snapshot: " + snapshot.json);
-            return {status: sheet.status, league: {season: sheet.league.season, week: sheet.league.week},
-                teams: [{players: sheet.teams.flatMap(team => team.players.map(project))}],
+            return {status: sheet.status, league: {season: sheet.league.season, week: sheet.league.week, date: sheet.league.date},
+                teams: sheet.teams.map(team => ({number: team.number, players: team.players.map(project)})),
                 substitutes: (sheet.substitutes ?? []).map(project)};
         });
         const output = resolve(destination, "data/beer-sandbagger-history.json");

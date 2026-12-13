@@ -21,9 +21,9 @@ function count200s(p: PlayerDayData): number {
 }
 
 const TeamPlayerStatGraph: FC<TeamPlayerStatGraphProps> = ({playerData}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
-    const base = baseChartOptions(theme, "Player Averages");
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
+    const base = baseChartOptions(theme, "Player Averages", design);
 
     const minAvg =
         playerData.length > 0
@@ -82,7 +82,7 @@ const TeamPlayerStatGraph: FC<TeamPlayerStatGraphProps> = ({playerData}) => {
                 size: 7,
             },
         },
-        xaxis: datetimeAxis(theme),
+        xaxis: datetimeAxis(theme, design),
         yaxis: [
             {
                 seriesName: ["Weekly Avg", "Running Avg"],
@@ -147,7 +147,7 @@ const TeamPlayerStatGraph: FC<TeamPlayerStatGraphProps> = ({playerData}) => {
     return (
         <div className="bls-chart">
             <Chart
-                key={`player-chart-${theme}-${playerData.length}`}
+                key={`player-chart-${design}-${theme}-${playerData.length}`}
                 options={options}
                 series={series}
                 type="line"

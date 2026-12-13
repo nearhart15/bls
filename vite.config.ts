@@ -38,6 +38,8 @@ export default defineConfig(({command}) => ({
           groups: [
             {
               name: "apexcharts",
+              // Keep shared React out of the chart chunk so the home page can skip it.
+              includeDependenciesRecursively: false,
               test: /node_modules\/(react-apexcharts|apexcharts)/,
             },
           ],

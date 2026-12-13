@@ -18,15 +18,8 @@
 import './sass/bls.scss';
 import './sass/matchup-alignment.scss';
 import './sass/player-list-responsive.scss';
-import './sass/frame-data-responsive.scss';
 import './sass/consistency.scss';
 import './sass/controls.scss';
-import './sass/bowler-launchpad.scss';
-import './sass/rivalry-studio.scss';
-import './sass/series-chase.scss';
-import './sass/league-standings.scss';
-import './sass/practice.scss';
-import './sass/pinfall.scss';
 
 import {StrictMode, lazy} from 'react'
 import {createRoot} from 'react-dom/client'

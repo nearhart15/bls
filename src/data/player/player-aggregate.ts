@@ -51,6 +51,9 @@ export interface PlayerSliceStats {
 export interface PlayerPerformanceSession {
     season?: string;
     date: string;
+    week?: number;
+    teamName?: string;
+    games?: TeamPlayerGameScore[];
     leagueId: string;
     leagueName: string;
     stats: PlayerStats;
@@ -130,6 +133,7 @@ interface RatingSample {
 interface RosterScanResult {
     warnings: string[];
     dates: Map<TeamPlayerGameScore[], string>;
+    weeks: Map<TeamPlayerGameScore[], number>;
     playerMap: Map<string, {name: string; lastBowled?: Moment}>;
     seriesByPlayerSeason: Map<string, Map<string, TeamPlayerGameScore[][]>>;
     seriesByPlayer: Map<string, TeamPlayerGameScore[][]>;
@@ -161,6 +165,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
     const [players, leagues] = await Promise.all([playerListFetcher(), leagueInfoListFetcher()]);
     const dependencies: object[] = [players, leagues];
     const dates = new Map<TeamPlayerGameScore[], string>();
+    const weeks = new Map<TeamPlayerGameScore[], number>();
     const failures: string[] = [];
     let loadedLeagues = 0;
     const seen = new Set<string>();
@@ -186,6 +191,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
         if (seen.has(recordKey)) throw new Error("Duplicate player matchup: " + recordKey);
         seen.add(recordKey);
         dates.set(games, date);
+        weeks.set(games, week);
         getOrCreate(seriesByPlayer, playerId, () => []).push(games);
         const bySeason = getOrCreate(seriesByPlayerSeason, playerId, () => new Map());
         getOrCreate(bySeason, season, () => []).push(games);
@@ -282,6 +288,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
     return inheritDataExpiry({
         warnings: failures,
         dates,
+        weeks,
         playerMap,
         seriesByPlayerSeason,
         seriesByPlayer,
@@ -460,7 +467,10 @@ export async function aggregatePlayerData(playerId: string): Promise<AggregatedP
             series = byLeague?.get(key) ?? [];
         for (const games of series) {
             const date = scan.dates.get(games);
-            if (date && Number.isFinite(Date.parse(date))) performanceSessions.push({season: ap.season, date: date.slice(0, 10), leagueId: ap.leagueId, leagueName: ap.leagueName, stats: statsFromSeries([games])});
+            if (date && Number.isFinite(Date.parse(date))) performanceSessions.push({
+                season: ap.season, date: date.slice(0, 10), leagueId: ap.leagueId, leagueName: ap.leagueName,
+                teamName: ap.teamName, week: scan.weeks.get(games), games, stats: statsFromSeries([games]),
+            });
         }
         appearanceSlicesFull.push({
             season: ap.season,

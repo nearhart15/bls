@@ -1,4 +1,5 @@
 import PlayerScorecard from "./player-scorecard";
+import {useRecentSeries} from "./use-recent-series";
 import PracticeHistory from "../practice/practice-history";
 import {buildRivalryPath} from "../comparison/rivalry-data";
 import {LeaderboardPodium} from "./leaderboard-podium";
@@ -63,6 +64,7 @@ function scopedMetricValue(player:PlayerListEntry,metric:DetailMetric,timeframe:
 export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
     const{data,isLoading,error}=usePlayerIndexData("api");
     const p=data?.find(c=>c.id===playerId);
+    const recent = useRecentSeries(p);
     const currentTeamName=p?.appearanceSlices[0]?.teamName;
     const[timeframe,setTimeframe]=useState<ApiPlayerTimeframe>("career");
 
@@ -100,6 +102,12 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
     if(!p)return <ErrorDisplay message={`Player not found in API data: ${playerId}`}/>;
 
     const a=p.appearanceSlices[0],d=apiStats(p),players=data??[];
+    const slots = d?.latestSlots ?? d?.latestGames ?? [];
+    const sheetDate = d?.sheet?.league?.date;
+    const prior = d && !d.latestGames.length ? recent[0] : undefined;
+    const absent = slots.length > 0 && slots.every(score => score === "Absent");
+    const lastPlayedDate = prior ? new Date(prior.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
+    const priorTotal = prior?.scores.reduce((sum, score) => sum + score, 0);
     const timeframeLabel=API_PLAYER_TIMEFRAME_OPTIONS.find(option=>option.value===timeframe)?.label??"Career";
     const archiveStatus=indexLoading||historyLoading
         ?"Loading historical archive…"
@@ -123,10 +131,20 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
                 {label: "High game", value: p.highGame > 0 ? p.highGame.toLocaleString() : "—"},
                 {label: "High series", value: p.highSeries > 0 ? p.highSeries.toLocaleString() : "—"},
             ]}
-            latest={d && d.latestGames.length > 0 ? {
+            latest={prior && priorTotal != null ? {
+                label: "Last series bowled",
+                context: lastPlayedDate + " · Week " + prior.week + (absent ? " · Absent " + (sheetDate ?? "on current sheet") : ""),
+                games: prior.scores.map((score, i) => ({label: "Game " + (i + 1), score})),
+                total: priorTotal,
+                average: priorTotal / prior.scores.length,
+            } : d && slots.length > 0 ? {
                 label: "Latest on the sheet",
-                context: "Current published league sheet",
-                games: d.latestGames.map((score, i) => ({label: "Score " + (i + 1), score})),
+                context: sheetDate ?? "Current published league sheet",
+                games: slots.map((score, i) => ({
+                    label: "Game " + (i + 1),
+                    score: typeof score === "number" ? score : null,
+                    status: typeof score === "string" ? score : undefined,
+                })),
                 total: d.latestSeries,
                 average: d.latestAverage,
                 handicapTotal: d.latestHandicapSeries,

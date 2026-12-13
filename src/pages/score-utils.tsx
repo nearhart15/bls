@@ -16,6 +16,7 @@
 
 import {lazy, Suspense, useState, type FC} from "react";
 import {Container} from "react-bootstrap";
+import "../sass/series-chase.scss";
 import SeriesChase from "./components/score/series-chase";
 import Loader from "./components/loader";
 const ScoreConverter = lazy(() => import("./components/score/converter"));

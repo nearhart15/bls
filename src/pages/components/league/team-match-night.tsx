@@ -1,10 +1,13 @@
 import {type FC, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
-import {beerSheetFetcher} from "../../../data/league/beer-sheet";
+import {beerSheetFetcher, type BeerLeagueData} from "../../../data/league/beer-sheet";
+import {useDesign} from "../theme";
+import TeamSheetRoster from "./team-sheet-roster";
 import {useCachedFetcher} from "../cache/data-loader";
 import type {TrackedLeagueTeam} from "../../../data/league/league-team-details";
 import type {LeagueDetails} from "../../../data/league/league-details";
+import type {LeagueMatchup} from "../../../data/league/league-matchup";
 import {opponentDisplay} from "../../../data/league/opponent-display";
 import {matchupComparisonUrl, normalizedTeamName} from "../../../data/league/league-comparison";
 import {matchupSchedule} from "./league-matchup-schedule";
@@ -21,21 +24,65 @@ interface TeamMatchNightProps {
     children?: ReactNode;
 }
 
-function PublishedTeamRank({team}: {team: TrackedLeagueTeam}) {
-    const {data} = useCachedFetcher(beerSheetFetcher, "beer-sheet");
+function teamSnapshot(team: TrackedLeagueTeam, data: BeerLeagueData) {
     const date = moment(data?.league?.date ?? "", ["MM/DD/YYYY", "YYYY-MM-DD"], true);
     const teamName = normalizedTeamName(team.name);
     const standing = date.isValid() && teamName && team.matchups.some(matchup => matchup.scheduledDate?.isSame(date, "day"))
         ? data?.standings.find(row => row.number === team.number && normalizedTeamName(row.name) === teamName)
         : undefined;
-    if (!standing || !Number.isSafeInteger(standing.place) || standing.place < 1) return <>—</>;
-    return <span>
-        {standing.place}
-        <span className="visually-hidden">{standing.division ? ` in ${standing.division} division` : ""} as of {date.format("MMM D, YYYY")}</span>
-    </span>;
+    if (!standing || !Number.isSafeInteger(standing.place) || standing.place < 1) return undefined;
+    const players = data.teams?.find(row => row.number === team.number && normalizedTeamName(row.name) === teamName)?.players;
+    const topSeries = standing.division && standing.highHandicapSeries > 0 &&
+        data.standings.every(row => row.division !== standing.division || row.highHandicapSeries <= standing.highHandicapSeries);
+    return {date, standing, players, topSeries, leagueName: data.league?.name};
 }
 
-const TeamMatchNight: FC<TeamMatchNightProps> = ({team, league, leagueOngoing, children}) => {
+function MatchGames({match, team, opponent}: {match: LeagueMatchup; team: string; opponent: string}) {
+    const home = match.scores;
+    const away = match.opponent?.scores;
+    if (!home?.games.length || !away || away.games.length !== home.games.length ||
+        match.opponent?.absent || match.opponent?.vacant || match.resultsUnavailable) return null;
+    const games = home.games.map((game, i) => [game, away.games[i]]);
+    const scores = [...games, [home.series, away.series]];
+    const winIndex = games.findIndex(([a, b]) => a.pointsWon > b.pointsWon && a.hdcpScore > b.hdcpScore);
+    const margin = winIndex >= 0 ? home.games[winIndex].hdcpScore - away.games[winIndex].hdcpScore : 0;
+    return <div className="bb-match-games">
+        <div className="table-responsive">
+            <table aria-label="Team scores with handicap">
+                <thead><tr><th scope="col">With handicap</th>
+                    {games.map((_, i) => <th scope="col" key={i}>G{i + 1}</th>)}<th scope="col">Series</th>
+                </tr></thead>
+                <tbody>{[team, opponent].map((name, side) => <tr key={side}>
+                    <th scope="row">{name}</th>
+                    {scores.map((pair, i) => <td key={i}>
+                        {pair[side].pointsWon > pair[1 - side].pointsWon
+                            ? <strong>{statValue(pair[side].hdcpScore)}<span className="visually-hidden"> won</span></strong>
+                            : statValue(pair[side].hdcpScore)}
+                    </td>)}
+                </tr>)}</tbody>
+            </table>
+        </div>
+        {margin > 0 && <p>{team} took Game {winIndex + 1} by {statValue(margin)} {margin === 1 ? "pin" : "pins"}.</p>}
+    </div>;
+}
+
+interface BriefingProps extends TeamMatchNightProps {
+    snapshot?: ReturnType<typeof teamSnapshot>;
+    custom: boolean;
+}
+
+function PublishedBriefing(props: BriefingProps) {
+    const {data} = useCachedFetcher(beerSheetFetcher, "beer-sheet");
+    return <TeamBriefing {...props} snapshot={data ? teamSnapshot(props.team, data) : undefined}/>;
+}
+
+const TeamMatchNight: FC<TeamMatchNightProps> = props => {
+    const custom = useDesign() !== "classic";
+    const needsSheet = props.leagueOngoing && (custom || !/^[1-9]\d*$/.test(props.team.currentRank.trim()));
+    return needsSheet ? <PublishedBriefing {...props} custom={custom}/> : <TeamBriefing {...props} custom={custom}/>;
+};
+
+function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps) {
     const titleId = useId();
     const [detailsOpen, setDetailsOpen] = useState(false);
     const {nextMatchup, lastMatchup, pendingMatchups} = matchupSchedule(team.matchups);
@@ -55,6 +102,19 @@ const TeamMatchNight: FC<TeamMatchNightProps> = ({team, league, leagueOngoing, c
     const hasLastPoints = hasLastScores && Boolean(lastMatchup?.opponent?.scores?.games.length || lastMatchup?.opponent?.absent || lastMatchup?.opponent?.vacant);
     const hasSchedule = team.matchups.some(matchup => matchup.scheduledDate?.isValid());
     const currentRank = team.currentRank.trim();
+    const standing = snapshot?.standing;
+    const rank = /^[1-9]\d*$/.test(currentRank) ? currentRank : snapshot ? <span>
+        {snapshot.standing.place}
+        <span className="visually-hidden">{snapshot.standing.division ? ` in ${snapshot.standing.division} division` : ""} as of {snapshot.date.format("MMM D, YYYY")}</span>
+    </span> : "—";
+    const jump = hasSchedule && <button type="button" className="bls-match-night-jump" onClick={() => {
+        const scoreboard = document.getElementById("bls-current-week");
+        if (scoreboard instanceof HTMLDetailsElement) scoreboard.open = true;
+        scoreboard?.focus({preventScroll: true});
+        scoreboard?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    }}>
+        Jump to current week <span aria-hidden="true">↓</span>
+    </button>;
     const seasonStats = [
         ["Starting average", team.teamStats?.average],
         ["Starting handicap", team.teamStats?.handicap],
@@ -67,19 +127,25 @@ const TeamMatchNight: FC<TeamMatchNightProps> = ({team, league, leagueOngoing, c
     return <section className="bls-match-night" aria-labelledby={titleId}>
         <header className="bls-match-night-heading">
             <div>
-                <p className="bls-match-night-kicker">Team briefing · #{team.number}</p>
+                <p className="bls-match-night-kicker">{custom ? [`Team ${team.number}`, standing?.division, snapshot?.leagueName ?? league?.name].filter(Boolean).join("  /  ") : `Team briefing · #${team.number}`}</p>
                 <h2 id={titleId}>{team.name ?? "Your team"}</h2>
-                <p className="bls-match-night-context">{[league?.season, league?.name, league?.center].filter(Boolean).join(" · ")}</p>
+                {!custom && <p className="bls-match-night-context">{[league?.season, league?.name, league?.center].filter(Boolean).join(" · ")}</p>}
             </div>
-            {hasSchedule && <button type="button" className="bls-match-night-jump" onClick={() => {
-                const scoreboard = document.getElementById("bls-current-week");
-                if (scoreboard instanceof HTMLDetailsElement) scoreboard.open = true;
-                scoreboard?.focus({preventScroll: true});
-                scoreboard?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-            }}>
-                Jump to current week <span aria-hidden="true">↓</span>
-            </button>}
+            {custom ? <>
+                <span className="bb-match-art" aria-hidden="true"/>
+                <dl className="bb-team-stats">
+                    <div><dt>Place</dt><dd>{standing ? "#" + standing.place : rank}</dd></div>
+                    <div><dt>Points</dt><dd>{statValue(standing?.won ?? team.pointsWonLost[0])}–{statValue(standing?.lost ?? team.pointsWonLost[1])}</dd></div>
+                    <div><dt>{standing ? "Team avg" : "High game"}</dt><dd>{statValue(standing?.average ?? team.teamStats?.highGame)}</dd></div>
+                    <div><dt>High series</dt><dd>{statValue(standing?.highScratchSeries ?? team.teamStats?.highSeries)}</dd></div>
+                </dl>
+            </> : jump}
         </header>
+        {custom && <div className="bb-match-source">
+            <span>{snapshot ? "A.B.C. league sheet · " + snapshot.date.format("MMM D, YYYY") : ["BinBin", league?.season, league?.center].filter(Boolean).join(" · ")}</span>
+            {snapshot && <Link to="/beer-league">Division standings <span aria-hidden="true">→</span></Link>}
+            {jump}
+        </div>}
         <div className="bls-match-night-grid">
             <article className="bls-match-night-fixture">
                 <div className="bls-match-night-fixture-top">
@@ -105,7 +171,7 @@ const TeamMatchNight: FC<TeamMatchNightProps> = ({team, league, leagueOngoing, c
                 </> : <p className="bls-match-night-no-data">{pendingMatchups.length > 0 ? "No upcoming matchups scheduled. Earlier matchups are awaiting results." : "No matchups are posted yet. The team’s schedule will appear here when available."}</p>}
             </article>
             <article className="bls-match-night-result">
-                <h3>Last recorded result</h3>
+                <h3>{custom ? "Latest BinBin result" : "Last recorded result"}</h3>
                 {lastMatchup ? <>
                     <p className="bls-match-night-result-date">{lastDate?.format("MMM D, YYYY")} · {league?.bowlingDays?.durationUnit === "WK" ? "Week " : "Matchup "}{lastMatchup.week}</p>
                     <p className="bls-match-night-result-opponent">vs {lastOpponent.name}</p>
@@ -114,31 +180,41 @@ const TeamMatchNight: FC<TeamMatchNightProps> = ({team, league, leagueOngoing, c
                             {hasLastPoints ? <><strong>{statValue(lastMatchup.pointsWonLost[0])}<span> / </span>{statValue(lastMatchup.pointsWonLost[1])}</strong><span>Points won / lost</span></> : <p>Points not yet available</p>}
                         </div>
                     ) : <p className="bls-match-night-no-data">Team totals are not available.</p>}
+                    {custom && <MatchGames match={lastMatchup} team={team.name ?? "Your team"} opponent={lastOpponent.name}/>}
                 </> : <p className="bls-match-night-no-data">No results recorded yet.</p>}
             </article>
         </div>
         {pendingMatchups.length > 0 && <p className="bls-match-night-pending" role="status">
-            <strong>{pendingMatchups.length} {pendingMatchups.length === 1 ? "matchup awaiting results" : "matchups awaiting results"}</strong>
+            <strong>{custom && "BinBin · "}{pendingMatchups.length} {pendingMatchups.length === 1 ? "matchup awaiting results" : "matchups awaiting results"}</strong>
             <span>{pendingMatchups[0].scheduledDate?.format("MMM D")}{pendingMatchups.length > 1 ? " – " + pendingMatchups[pendingMatchups.length - 1].scheduledDate?.format("MMM D, YYYY") : ", " + pendingMatchups[0].scheduledDate?.format("YYYY")}</span>
         </p>}
-        <dl className="bls-match-night-standing">
+        {custom && snapshot?.topSeries && <p className="bb-division-highlight">
+            <span>Division high series with handicap</span> <strong>{statValue(snapshot.standing.highHandicapSeries)}</strong>
+            <span>{team.name} · A.B.C. · {snapshot.date.format("MMM D")}</span>
+        </p>}
+        {custom && snapshot?.players && snapshot.players.length > 0 && <TeamSheetRoster number={team.number} players={snapshot.players} heading="A.B.C. season roster"/>}
+        {!custom && <dl className="bls-match-night-standing">
             <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
-            <div><dt>Current rank</dt><dd>{/^[1-9]\d*$/.test(currentRank)
-                ? currentRank
-                : leagueOngoing ? <PublishedTeamRank team={team}/> : "—"}</dd></div>
+            <div><dt>Current rank</dt><dd>{rank}</dd></div>
             <div><dt>Season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
             <div><dt>Season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
-        </dl>
+        </dl>}
         <details className="bls-match-night-details" onToggle={event => { setDetailsOpen(event.currentTarget.open); }}>
-            <summary>Season numbers &amp; trend</summary>
+            <summary>{custom && "BinBin · "}Season numbers &amp; trend</summary>
             {detailsOpen && <div className="bls-match-night-details-body">
                 <dl className="bls-match-night-season-stats">
+                    {custom && <>
+                        <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
+                        <div><dt>Current rank</dt><dd>{/^[1-9]\d*$/.test(currentRank) ? currentRank : "—"}</dd></div>
+                        <div><dt>Season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
+                        <div><dt>Season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
+                    </>}
                     {seasonStats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{statValue(value)}</dd></div>)}
                 </dl>
                 {children}
             </div>}
         </details>
     </section>;
-};
+}
 
 export default TeamMatchNight;

@@ -33,7 +33,7 @@ function firstBallPct(n: number): number {
 
 
 const ConversionRadar: FC<{stats: PlayerStats}> = ({stats}) => {
-    const {theme} = useTheme();
+    const {theme, design} = useTheme();
     const narrow = useIsNarrow();
     const strike = pct(stats.strikes);
     const spare = pct(stats.spares);
@@ -51,7 +51,7 @@ const ConversionRadar: FC<{stats: PlayerStats}> = ({stats}) => {
     const categories = narrow
         ? labels
         : labels.map((label, i) => `${displayVals[i]} ${label}`);
-    const options = radarOptions(theme, narrow, categories, displayVals, 0.22);
+    const options = radarOptions(theme, narrow, categories, displayVals, 0.22, design);
     return (
         <div className="bls-allstats-group">
             <div className="bls-allstats-group-head">Conversion</div>
@@ -63,28 +63,32 @@ const ConversionRadar: FC<{stats: PlayerStats}> = ({stats}) => {
 };
 
 const FramePinfallChart: FC<{stats: PlayerStats}> = ({stats}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
     const narrow = useIsNarrow();
     const values = (stats.framePinfallAvg ?? []).slice(0, 10);
     if (values.every((v) => !v)) return null;
     const scored = values.filter((v) => v > 0);
     const minVal = Math.min(...scored);
     const maxVal = Math.max(...scored);
+    const classic = design === "classic";
+    const best = classic ? "#30d158" : palette.isDark ? "#6fdfad" : "#046954";
+    const worst = classic ? "#ff453a" : palette.isDark ? "#ff8b94" : "#a52743";
     const colors = values.map((v) => {
-        if (maxVal > minVal && v === maxVal) return "#30d158";
-        if (maxVal > minVal && v === minVal) return "#ff453a";
-        return "#ffd60a";
+        if (maxVal > minVal && v === maxVal) return best;
+        if (maxVal > minVal && v === minVal) return worst;
+        return palette.radar;
     });
     const options: ApexOptions = {
         chart: {type: "bar", background: "transparent", toolbar: {show: false}, fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'},
         theme: {mode: theme},
         plotOptions: {bar: {columnWidth: "55%", borderRadius: 6, distributed: true}},
         colors,
+        ...(!classic && {fill: {opacity: 1}}),
         dataLabels: {
             enabled: true,
             formatter: (v) => Number(v).toFixed(1),
-            style: {fontSize: narrow ? "10px" : "11px", colors: [theme === "dark" ? "#fff" : "#111"]},
+            style: {fontSize: narrow ? "10px" : "11px", colors: [classic ? palette.isDark ? "#fff" : "#111" : palette.tooltipBg]},
         },
         legend: {show: false},
         grid: {borderColor: palette.grid, strokeDashArray: 3},

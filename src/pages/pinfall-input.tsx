@@ -1,3 +1,4 @@
+import "../sass/pinfall.scss";
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {leagueDetailsFetcher, leagueInfoListFetcher} from "../data/league/league-api";

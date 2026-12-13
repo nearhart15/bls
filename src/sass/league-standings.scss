@@ -314,3 +314,213 @@
     .bls-standing-layout { grid-template-columns: minmax(0, 1fr); }
     .bls-standing-controls { width: 100%; }
 }
+
+// Themed league views keep the source, team and division close to the figures.
+html[data-design] .bls-beer-league {
+    --league-header-tint: var(--bb-tint);
+    --league-header-divider: var(--bb-line);
+    color: var(--bb-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+
+    .bb-sheet-heading {
+        display: grid;
+        isolation: isolate;
+        background: var(--bb-bg);
+        grid-template-columns: minmax(0, 1fr) 30%;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: .65rem;
+        padding-block: clamp(.85rem, 2vw, 1.4rem);
+        h1 {
+            color: inherit;
+            font: 800 clamp(2rem, 5vw, 4rem)/1 var(--bb-display);
+            letter-spacing: -.04em;
+            margin: .5rem 0;
+        }
+        p { margin: 0; color: var(--bb-accent); font-size: .8rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em; }
+        p span { margin-inline: .5rem; }
+    }
+    .bb-sheet-art { align-self: stretch; background: var(--bb-art) right center / contain no-repeat; }
+    .bb-sheet-source {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .3rem .8rem;
+        color: var(--bb-muted);
+        font-size: .85rem;
+        a { color: var(--bb-accent); font-weight: 700; text-decoration: none; }
+        details[open] { flex-basis: 100%; }
+        summary { cursor: pointer; font-weight: 600; }
+        :is(a, summary):hover { text-decoration: underline; }
+    }
+    .bls-beer-league-toolbar { margin-bottom: .5rem; }
+    .nav-tabs {
+        gap: .25rem;
+        border: 0;
+        .nav-link {
+            background: transparent;
+            border: 0;
+            color: var(--bb-muted);
+            font-weight: 650;
+            padding: .55rem .85rem;
+            min-height: 44px;
+            border-radius: var(--bls-radius-sm);
+            &:hover, &.active { color: var(--bb-accent); background: var(--bb-tint); }
+            &:focus-visible { outline-color: var(--bb-accent); }
+        }
+    }
+    .accordion-button:not(.collapsed), .card-header {
+        color: var(--bb-text);
+        background: var(--bb-panel) !important;
+        border-color: var(--bb-line) !important;
+        .text-body-secondary { color: var(--bb-muted) !important; }
+        &::after { filter: none; }
+    }
+    .bb-division-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem 1.25rem;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--bb-line);
+        padding-block: .7rem;
+        h2 { flex: 1 1 15rem; color: var(--bb-muted); font: 500 .9rem/1.5 var(--bls-font); letter-spacing: normal; text-transform: none; margin: 0; }
+        strong { display: block; color: var(--bb-text); }
+        .bls-standing-controls { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+        label { color: var(--bb-muted); }
+        select { font-weight: 650; font-size: .95rem; }
+    }
+    .bb-division-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2.18fr) minmax(15.5rem, 1fr);
+        align-items: start;
+        gap: clamp(1rem, 3vw, 2.5rem);
+    }
+    .bb-division-table {
+        width: 100%;
+        font-size: clamp(.85rem, 1.35vw, 1rem);
+        border-block: 2px solid var(--bb-text);
+        color: var(--bb-text);
+        th, td { padding: 0 clamp(.35rem, .7vw, .65rem); text-align: right; border-bottom: 1px solid var(--bb-line); }
+        thead th:nth-child(2), tbody th { text-align: left; }
+        thead th {
+            padding-block: .7rem;
+            border-bottom-color: var(--bb-text);
+            font-size: .7rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--bb-muted);
+        }
+        tbody th { width: 35%; }
+        tbody td { white-space: nowrap; }
+        button {
+            width: 100%;
+            padding: .5rem 0;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font-weight: 600;
+            min-height: 46px;
+            &:hover { text-decoration: underline; }
+        }
+        .bb-selected {
+            background: var(--bb-tint);
+            color: var(--bb-accent);
+            font-weight: 750;
+            > :first-child { box-shadow: inset 4px 0 var(--bb-accent); }
+            button { font-weight: 750; }
+        }
+    }
+    .bb-division-foot {
+        display: flex;
+        gap: .25rem .8rem;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        min-height: 44px;
+        font-size: .82rem;
+        color: var(--bb-muted);
+        button { border: 0; padding: 0; min-height: 44px; color: var(--bb-accent); background: transparent; font-weight: 700; }
+        button:hover { text-decoration: underline; }
+    }
+    .bb-division-compare {
+        border-top: 2px solid var(--bb-text);
+        padding-top: 1rem;
+        font-size: .9rem;
+        > p { color: var(--bb-accent); font-size: .75rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+        h2 { font: 800 clamp(1.7rem, 3vw, 2.2rem)/1.1 var(--bb-display); margin: .7rem 0 1rem; }
+        > a {
+            display: block;
+            border-top: 1px solid var(--bb-text);
+            margin-top: 1rem;
+            padding: .8rem 0;
+            color: var(--bb-accent);
+            font-weight: 700;
+            text-decoration: none;
+            text-align: right;
+            &:hover { text-decoration: underline; }
+        }
+    }
+    .bb-compare-key {
+        display: flex;
+        align-items: baseline;
+        gap: .5rem;
+        margin-bottom: .5rem;
+        &::before { content: ""; display: inline-block; width: .65rem; height: .65rem; flex: none; background: currentColor; border-radius: 50%; }
+        &:first-of-type { color: var(--bb-accent); }
+        span { margin-left: auto; color: var(--bb-muted); }
+    }
+    .bb-compare-metric {
+        margin-top: 1rem;
+        > strong { display: block; margin-bottom: .3rem; }
+        > div {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 4.5rem;
+            align-items: center;
+            text-align: right;
+            font-weight: 600;
+            &:first-of-type { color: var(--bb-accent); }
+        }
+    }
+    .bb-compare-bar { height: .5rem; background: currentColor; border-radius: .1rem; }
+    @media (max-width: 59rem) {
+        .bb-division-layout { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+        .bb-division-compare { border-top-color: var(--bb-line); }
+    }
+    @media (max-width: 40rem) {
+        .bb-sheet-heading {
+            column-gap: .5rem;
+            h1 { font-size: clamp(1.85rem, 8vw, 2.8rem); }
+            p { font-size: .7rem; letter-spacing: .06em; }
+            p span { margin-inline: .1rem; }
+        }
+        .bb-sheet-source { font-size: .75rem; gap: .3rem .55rem; }
+        .nav-tabs .nav-link { flex: 1 1 auto; padding-inline: .25rem; font-size: .8rem; }
+        .bb-division-controls select { padding-left: .5rem; font-size: .85rem; }
+        .bb-division-table {
+            .bb-sheet-extra { display: none; }
+            tbody th { width: 48%; }
+            th, td { padding-inline: .3rem; }
+            td:first-child { padding-left: .55rem; }
+        }
+        .bb-division-foot { padding-top: .5rem; font-size: .75rem; }
+    }
+}
+
+html[data-design="league-sheet"] .bls-beer-league {
+    .bb-sheet-art { mix-blend-mode: multiply; }
+    .bb-sheet-heading p, .bb-division-table thead, .bb-division-compare > p { font-family: var(--bs-font-monospace); }
+    .nav-tabs .nav-link { border-radius: 0; }
+    .nav-tabs .nav-link.active { background: transparent; box-shadow: inset 0 -2px var(--bb-accent); }
+}
+html:is([data-design="blue-lane"], [data-design="scoreboard"]) .bb-sheet-heading .bb-sheet-art {
+    border-radius: var(--bls-radius);
+    background-size: cover;
+    background-position: 65% center;
+    mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+html[data-design="league-sheet"][data-bs-theme="dark"] .bb-sheet-heading .bb-sheet-art { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+html[data-design="clubhouse"] .bb-sheet-heading .bb-sheet-art { background-color: #08392e; border-radius: 1rem; aspect-ratio: 1; max-height: 9rem; justify-self: end; max-width: 100%; background-position: center; }

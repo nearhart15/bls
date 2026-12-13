@@ -159,7 +159,7 @@ export default function Practice() {
                 </div>}
                 <div className="mt-3">
                     <p className="small text-body-secondary mb-2">{method === "photo" ? "Review and correct every frame read from the photo before saving. " : ""}Use X for a strike, / for a spare, - for a miss, and digits for pins. Example: X, 9/, 72. Enter bonus balls in frame 10.</p>
-                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} controlId={`practice-frame-${index}`}><Form.Label>Frame {index + 1}</Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark} onChange={event => { setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} /></Form.Group>)}</div>
+                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} controlId={`practice-frame-${index}`}><Form.Label>Frame <span>{index + 1}</span></Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark} onChange={event => { setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} /></Form.Group>)}</div>
                     {frameResult && <p className="mt-3 mb-0 fw-semibold" aria-live="polite">Game score: {frameResult.score}</p>}
                 </div>
                 {Boolean(playerError) && <Alert variant="danger" className="mt-3">Could not load players. Try again later.</Alert>}

@@ -1,3 +1,4 @@
+import "../../../sass/practice.scss";
 import {useEffect, useState, type FC} from "react";
 import {Link} from "react-router";
 import {Button, Card, CardBody} from "react-bootstrap";

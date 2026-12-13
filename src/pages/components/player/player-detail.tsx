@@ -6,6 +6,7 @@ import {radarOptions} from "../charts/radar-options";
 
 import {type FC, useEffect, useState} from "react";
 import PlayerScorecard from "./player-scorecard";
+import {FrameLegend, FrameStrip} from "../league/frame-data";
 import Chart from "../charts/safe-chart";
 import type {ApexOptions} from "apexcharts";
 import {Card, CardBody} from "react-bootstrap";
@@ -13,7 +14,9 @@ import {Card, CardBody} from "react-bootstrap";
 import type {
     AggregatedPlayerData,
     PlayerLeagueAppearance,
+    PlayerPerformanceSession,
 } from "../../../data/player/player-aggregate";
+import type {TeamPlayerGameScore} from "../../../data/league/league-matchup";
 import type {PlayerStats} from "../../../data/player/player-stats";
 import {useTheme} from "../theme";
 import {chartPalette} from "../charts/chart-theme";
@@ -53,15 +56,15 @@ interface RadialProps {
 }
 
 const RadialStat: FC<RadialProps> = ({label, value, display, color}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
     const pctVal = Math.min(100, value);
     const options: ApexOptions = {
         chart: {type: "radialBar", sparkline: {enabled: true}, background: "transparent"},
         plotOptions: {
             radialBar: {
                 startAngle: -135, endAngle: 135, hollow: {size: "62%"},
-                track: {background: theme === "dark" ? "#1a1a1a" : "#e8e8ed", strokeWidth: "100%"},
+                track: {background: palette.track, strokeWidth: "100%"},
                 dataLabels: {
                     name: {show: false},
                     value: {show: true, fontSize: "1.05rem", fontWeight: 700, color: palette.textStrong, offsetY: 6, formatter: () => display},
@@ -81,7 +84,7 @@ const RadialStat: FC<RadialProps> = ({label, value, display, color}) => {
 };
 
 const CareerRadar: FC<{stats: PlayerStats}> = ({stats}) => {
-    const {theme} = useTheme();
+    const {theme, design} = useTheme();
     const narrow = useIsNarrow();
     const games = Math.max(1, stats.gameStats.count);
     const displayVals = [
@@ -111,7 +114,7 @@ const CareerRadar: FC<{stats: PlayerStats}> = ({stats}) => {
         countScore(stats.games200, games),
     ];
     const chartHeight = narrow ? 280 : 360;
-    const options = radarOptions(theme, narrow, categories, displayVals);
+    const options = radarOptions(theme, narrow, categories, displayVals, 0.2, design);
     return (
         <div className="bls-radar-wrap">
             <Chart key={narrow ? "radar-sm-v3" : "radar-lg-v3"} options={options} series={[{name: "Career", data: seriesVals}]} type="radar" height={chartHeight} width="100%" />
@@ -128,8 +131,8 @@ const CareerRadar: FC<{stats: PlayerStats}> = ({stats}) => {
 };
 
 const LeagueTrendChart: FC<{appearances: PlayerLeagueAppearance[]}> = ({appearances}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
     const ordered = [...appearances]
         .filter((a) => (a.stats?.gameStats.count ?? 0) > 0)
         .sort((a, b) => a.season.localeCompare(b.season) || a.leagueName.localeCompare(b.leagueName));
@@ -161,9 +164,73 @@ const LeagueTrendChart: FC<{appearances: PlayerLeagueAppearance[]}> = ({appearan
     );
 };
 
+const dateFormat = Intl.DateTimeFormat("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
+
+function hasFrames(game: TeamPlayerGameScore) {
+    return !game.blind && !game.vacant && game.frames.length === 10;
+}
+
+function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number}) {
+    const [choice, setSelected] = useState(0);
+    const first = games.findIndex(hasFrames);
+    const selected = games[choice] && hasFrames(games[choice]) ? choice : first;
+    const next = games.findIndex((game, index) => index > selected && hasFrames(game));
+    const target = next < 0 ? first : next;
+    return <>
+        <div className="bb-game-picker" role="group" aria-label="Select game">
+            {games.map((game, i) => <button key={i} type="button" aria-pressed={i === selected}
+                disabled={!hasFrames(game)} onClick={() => { setSelected(i); }}>
+                Game {i + 1}
+                <strong>{game.blind ? "Absent" : game.vacant ? "Vacant" : game.hasRecordedScore || hasFrames(game) ? game.scratchScore : "—"}</strong>
+            </button>)}
+        </div>
+        {games.map((game, i) => <div key={i} className="bb-frame-game" data-selected={i === selected}
+            data-high={game.scratchScore === high} role="group" aria-label={"Game " + (i + 1)}>
+            <div className="bb-frame-heading">
+                <span>Game {i + 1}</span>
+                {!game.blind && !game.vacant && (game.hasRecordedScore || hasFrames(game)) && <strong>{game.scratchScore}</strong>}
+            </div>
+            {hasFrames(game) ? <FrameStrip frames={game.frames}/>
+                : <span>{game.blind ? "Absent" : game.vacant ? "Vacant" : "No frame details recorded."}</span>}
+        </div>)}
+        <FrameLegend/>
+        <div className="bb-frame-controls">
+            <span aria-live="polite">Game {selected + 1} of {games.length} · <strong>{games[selected].scratchScore}</strong></span>
+            {target !== selected && <button type="button" className="btn btn-primary"
+                onClick={() => { setSelected(target); }}>{next < 0 ? "First game" : "Next game"} <span aria-hidden="true">→</span></button>}
+        </div>
+    </>;
+}
+
+/** Browse the same dated records that feed the player's career statistics. */
+export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSession[]}) {
+    const [selected, setSelected] = useState(0);
+    const available = sessions.filter(session => session.games?.some(hasFrames));
+    const session = available[selected] ?? available[0];
+    if (!session?.games) return null;
+    return <section className="bb-frame-history" aria-label="BinBin scorecards">
+        <header>
+            <h2>Scorecard</h2>
+            <select className="form-select" aria-label="BinBin series" value={available.indexOf(session)}
+                onChange={event => { setSelected(Number(event.target.value)); }}>
+                {available.map((item, i) => <option key={i} value={i}>
+                    {dateFormat.format(new Date(item.date))} · {item.leagueName}{item.week ? " · Week " + item.week : ""}{item.teamName ? " · " + item.teamName : ""}
+                </option>)}
+            </select>
+        </header>
+        <div className="bb-frame-summary">
+            <span>BinBin · Scratch scores · Running total below each frame</span>
+            <span>Average <strong>{numberFormat.format(session.stats.gameStats.average)}</strong></span>
+            <span>High <strong>{session.stats.gameStats.max}</strong></span>
+            <span>{session.stats.seriesStats.count ? "Series" : "Pins bowled"} <strong>{numberFormat.format(session.stats.pinfall)}</strong></span>
+        </div>
+        <SeriesFrames key={session.date + "-" + selected} games={session.games} high={session.stats.gameStats.max}/>
+    </section>;
+}
+
 const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
     const {player, careerStats: stats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
     const displayName = player.name ?? player.id;
     const hasGames = stats.gameStats.count > 0;
@@ -178,9 +245,10 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
         }).catch(() => { if (active) setPinfallLatest({playerId: player.id, entry: null}); });
         return () => { active = false; };
     }, [player.id]);
-    const latestSession = [...(data.performanceSessions ?? [])]
+    const sessions = (data.performanceSessions ?? [])
         .filter(session => session.stats.gameStats.count > 0 && Number.isFinite(Date.parse(session.date)))
-        .sort((a, b) => b.date.localeCompare(a.date) || a.leagueName.localeCompare(b.leagueName))[0];
+        .sort((a, b) => b.date.localeCompare(a.date) || a.leagueName.localeCompare(b.leagueName));
+    const latestSession = sessions[0];
     const latestDate = latestSession ? new Date(latestSession.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
     const preferred = pinfallLatest?.playerId === player.id && pinfallLatest.entry ? preferredPinfallScores([pinfallLatest.entry], player.id, latestSession?.date) : null;
     const blsLatest = preferred?.entry;
@@ -217,6 +285,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                         average: latestSession.stats.gameStats.average,
                     } : null}
                 />
+                {design !== "classic" && <PlayerFrameHistory key={player.id} sessions={sessions}/>}
                 <PracticeHistory source="frame" playerId={player.id} playerName={displayName} />
                 <PinfallHistory playerId={player.id} />
                 <div className="bls-profile-hero">
@@ -284,7 +353,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     </div>
                     <div className="col-lg-5">
                         <Card className="bls-profile-card h-100">
-                            <div className="bls-profile-card-head">Season snapshot</div>
+                            <div className="bls-profile-card-head">Career snapshot</div>
                             <CardBody>
                                 <div className="bls-radial-grid">
                                     <RadialStat label="Strike %" value={pct(stats.strikes)} display={`${pct(stats.strikes)}%`} color={palette.series[0]} />

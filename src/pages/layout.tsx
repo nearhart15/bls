@@ -3,19 +3,24 @@ import DataQualityNotice from "./components/data-quality-notice";
  * Layout - glass nav + OLED shell (c) 2026
  */
 
-import {Suspense, useState, type FC} from "react";
+import {lazy, Suspense, useState, type FC} from "react";
 import {Link, Outlet, useLocation, useNavigate} from "react-router";
 import {Nav, Navbar, NavDropdown} from "react-bootstrap";
 import {ArrowClockwise} from "react-bootstrap-icons";
 
 import "../sass/masthead.scss";
-import {ThemeToggle} from "./components/theme";
+import "../sass/appearance.scss";
+import {useDesign} from "./components/theme";
 import {type DataSource, useDataSource} from "./components/data-source";
 import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
+const ThemeSelector = lazy(() => import("./components/theme-selector"));
+const QuickLinks = lazy(() => import("./components/quick-links"));
+
 const Layout :FC = () => {
+    const themed = useDesign() !== "classic";
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
     const location = useLocation();
@@ -68,8 +73,9 @@ const Layout :FC = () => {
                     </div>
                     <Navbar.Collapse id="bls-nav">
                         <Nav className="bls-header-links">
-                            <Nav.Link as={Link} eventKey="/league" to="/league" active={isTeamLeagueData} aria-current={isTeamLeagueData ? "page" : undefined}>Team League Data</Nav.Link>
-                            <Nav.Link as={Link} eventKey="/beer-league" to="/beer-league" active={isFullLeagueInfo} aria-current={isFullLeagueInfo ? "page" : undefined}>Full League Info</Nav.Link>
+                            {themed && <Nav.Link as={Link} eventKey="/" to="/" active={location.pathname === "/"}>Home</Nav.Link>}
+                            <Nav.Link as={Link} eventKey="/league" to="/league" active={isTeamLeagueData} aria-current={isTeamLeagueData ? "page" : undefined}>{themed ? "Teams" : "Team League Data"}</Nav.Link>
+                            <Nav.Link as={Link} eventKey="/beer-league" to="/beer-league" active={isFullLeagueInfo} aria-current={isFullLeagueInfo ? "page" : undefined}>{themed ? "Standings" : "Full League Info"}</Nav.Link>
                             <NavDropdown title="Stats" active={isStats} id="players-nav">
                                 <NavDropdown.Item as={Link} eventKey="/player" to="/player">Players</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/leaderboard" to="/player/leaderboard">Leaderboard</NavDropdown.Item>
@@ -77,18 +83,22 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/team/compare" to="/team/compare">Team Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/handicap" to="/player/handicap">Handicap Guide</NavDropdown.Item>
                             </NavDropdown>
-                            <NavDropdown title="Utilities" active={isScoreLab} id="utilities-nav">
+                            {themed && <Nav.Link as={Link} eventKey="/practice" to="/practice" active={location.pathname === "/practice"}>Practice</Nav.Link>}
+                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab && (!themed || location.pathname !== "/practice")} id="utilities-nav">
                                 <NavDropdown.Item as={Link} eventKey="/score-utils" to="/score-utils">Series Chase</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
                                 <NavDropdown.Divider />
-                                <ThemeToggle />
+                                <Suspense fallback={<span role="status">Loading themes…</span>}>
+                                    <ThemeSelector />
+                                </Suspense>
                             </NavDropdown>
                         </Nav>
                     </Navbar.Collapse>
-                    {currentSection && !navigationExpanded && <div className="bls-header-section d-lg-none">{currentSection}</div>}
+                    {!themed && currentSection && !navigationExpanded && <div className="bls-header-section d-lg-none">{currentSection}</div>}
                     {showDataSourceToggle && (
                         <div className="bls-header-sources" role="group" aria-label="Stats data source">
+                            {themed && <DataSourceStatus source={displayedSource}/>}
                             {!isApiLockedTeamCompare && (
                                 <button type="button" onClick={() => { changeDataSource("frame"); }} aria-pressed={displayedSource === "frame"} title="Use stats calculated from BLS frame files">
                                     BinBin Data
@@ -101,7 +111,7 @@ const Layout :FC = () => {
                     )}
                 </Navbar>
 
-                {showDataSourceToggle && <DataSourceStatus source={displayedSource}/>}
+                {!themed && showDataSourceToggle && <DataSourceStatus source={displayedSource}/>}
                 {isApiOnlyPlayer && <DataSourceStatus source="api"/>}
                 {isFrameOnlyStatsPage && <DataSourceStatus source="frame"/>}
 
@@ -113,6 +123,12 @@ const Layout :FC = () => {
                         <Suspense fallback={<Loader/>}><Outlet/></Suspense>
                     </PageErrorBoundary>
                 </main>
+                {themed && <Suspense fallback={null}>
+                    <QuickLinks onNavigate={() => {
+                        setNavigationExpanded(false);
+                        window.scrollTo({top: 0, behavior: "instant"});
+                    }}/>
+                </Suspense>}
                 <footer className="bls-footer">
                     <p className="mb-1">Contains fun data, empowers bragging rights, enables the nerds, and justifies adult money (well) spent at the Pro Shop.</p>
                 </footer>

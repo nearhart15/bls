@@ -16,9 +16,9 @@ interface TeamStatGraphProps {
 }
 
 const TeamStatGraph: FC<TeamStatGraphProps> = ({teamPosScores}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
-    const base = baseChartOptions(theme, "Team Scores & Rank");
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
+    const base = baseChartOptions(theme, "Team Scores & Rank", design);
 
     const series: NonNullable<ApexOptions["series"]> = [
         {
@@ -62,7 +62,7 @@ const TeamStatGraph: FC<TeamStatGraphProps> = ({teamPosScores}) => {
                 size: 5,
             },
         },
-        xaxis: datetimeAxis(theme),
+        xaxis: datetimeAxis(theme, design),
         yaxis: [
             {
                 seriesName: "Scratch Series",
@@ -127,7 +127,7 @@ const TeamStatGraph: FC<TeamStatGraphProps> = ({teamPosScores}) => {
     return (
         <div className="bls-chart">
             <Chart
-                key={`team-chart-${theme}-${teamPosScores.length}`}
+                key={`team-chart-${design}-${theme}-${teamPosScores.length}`}
                 options={options}
                 series={series}
                 type="line"

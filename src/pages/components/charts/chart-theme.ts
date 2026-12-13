@@ -3,12 +3,41 @@
  */
 
 import type {ApexOptions} from "apexcharts";
-import type {ThemeMode} from "../theme";
+import type {Design, ThemeMode} from "../theme";
 
-export function chartPalette(theme: ThemeMode) {
+// ApexCharts needs literal colors for SVG gradients and opacity calculations.
+// Match the surface, panel, text, muted, line and accent in appearance.scss.
+function tones(surface: string, panel: string, textStrong: string, text: string, grid: string, series: string[]) {
+    return {tooltipBg: surface, polygons: [surface, panel], textStrong, text, grid, series, track: grid, radar: series[0]};
+}
+
+const chartThemes = {
+    "blue-lane": {
+        light: tones("#ffffff", "#f3f8fc", "#102842", "#475e73", "#cbdbe9", ["#005ea5", "#006858", "#965016", "#874189", "#af2546"]),
+        dark: tones("#101f30", "#0b1725", "#f6faff", "#a6bace", "#2c4158", ["#66caff", "#6ee6bc", "#ffd499", "#dcb2ff", "#ff919e"]),
+    },
+    "league-sheet": {
+        light: tones("#fffdf7", "#f3efe5", "#201f1c", "#625c54", "#cdc4b3", ["#a4331e", "#11645e", "#735613", "#274f86", "#6e407c"]),
+        dark: tones("#23211d", "#2b2923", "#fff8e9", "#cdc4b3", "#514b40", ["#ff9c80", "#76d9ce", "#f1cc71", "#90c7ff", "#e2bcf5"]),
+    },
+    clubhouse: {
+        light: tones("#fffdf5", "#f1eedf", "#113f34", "#4b6a5e", "#c9d2bf", ["#a54117", "#11604c", "#264d92", "#7c356f", "#735513"]),
+        dark: tones("#0a3c31", "#124838", "#fff2d7", "#c0d8ca", "#386758", ["#ff9e5d", "#7becbd", "#a8cfff", "#fdb3df", "#fbe285"]),
+    },
+    scoreboard: {
+        light: tones("#ffffff", "#f5f7f1", "#16181b", "#545c55", "#cdd5c5", ["#456400", "#604189", "#006479", "#a52748", "#80511c"]),
+        dark: tones("#201e29", "#18171e", "#fffdfc", "#c3bfd0", "#45434f", ["#ddfb44", "#c9affe", "#78e0ed", "#ff8b9d", "#ffcb83"]),
+    },
+};
+
+export function chartPalette(theme: ThemeMode, design: Design = "classic") {
     const isDark = theme === "dark";
+    if (design !== "classic") return {isDark, ...chartThemes[design][theme]};
     return {
         isDark,
+        radar: "#ffd60a",
+        polygons: isDark ? ["#0a0a0a", "#111111"] : ["#ffffff", "#f5f5f7"],
+        track: isDark ? "#1a1a1a" : "#e8e8ed",
         text: isDark ? "#a1a1a6" : "#6e6e73",
         textStrong: isDark ? "#f5f5f7" : "#1d1d1f",
         grid: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
@@ -48,8 +77,8 @@ export const chartToolbarTools: NonNullable<
 };
 
 /** Base options shared by all BLS charts */
-export function baseChartOptions(theme: ThemeMode, title: string): ApexOptions {
-    const p = chartPalette(theme);
+export function baseChartOptions(theme: ThemeMode, title: string, design?: Design): ApexOptions {
+    const p = chartPalette(theme, design);
 
     return {
         chart: {
@@ -201,8 +230,8 @@ export function baseChartOptions(theme: ThemeMode, title: string): ApexOptions {
     };
 }
 
-export function datetimeAxis(theme: ThemeMode): ApexOptions["xaxis"] {
-    const palette = chartPalette(theme);
+export function datetimeAxis(theme: ThemeMode, design?: Design): ApexOptions["xaxis"] {
+    const palette = chartPalette(theme, design);
     return {
             type: "datetime",
             labels: {

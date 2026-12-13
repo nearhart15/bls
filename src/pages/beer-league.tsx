@@ -1,4 +1,6 @@
 import LeagueStandings from "./components/league/league-standings";
+import "../sass/league-standings.scss";
+import {useDesign} from "./components/theme";
 import {SandbaggerLeaderboard} from "./components/league/sandbagger-leaderboard";
 import {RankingTable} from "./components/player/ranking-table";
 import {beerSheetFetcher as beerLeagueFetcher, apiPlayerId, normalizePlayerName as normalizeName, type BeerLeagueData, type BeerPlayer} from "../data/league/beer-sheet";
@@ -19,6 +21,7 @@ const BEER_LEAGUE_CACHE_CATEGORY = "beer-league-import-v1";
 function errorMessage(error:unknown){return error instanceof Error?error.message:typeof error==="string"?error:"Unknown error";}
 
 const BeerLeague:FC=()=>{
+ const design = useDesign();
  const [activeTab, setActiveTab] = useState("overview");
  const[playerSearch,setPlayerSearch]=useState("");
  const[playerSort,setPlayerSort]=useState<{key:PlayerSortKey;direction:"asc"|"desc"}>({key:"games",direction:"desc"});
@@ -37,7 +40,7 @@ const BeerLeague:FC=()=>{
  const leaderTable=(players:LeaguePlayerRow[],value:(p:LeaguePlayerRow)=>number,label:string)=><RankingTable compact rows={players} rowKey={p=>`${label}-${p.teamNumber}-${p.name}`} renderName={renderPlayerName} teamName={p=>p.teamName} value={p=>value(p).toLocaleString()} valueLabel={label}/>;
  const sourcePdf = safeArapahoeLink(data.source?.pdfUrl ?? undefined);
  return <div className="bls-beer-league">
-  <header className="bls-beer-league-header d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+  {design === "classic" ? <header className="bls-beer-league-header d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
    <div>
     <p className="bls-beer-league-meta text-uppercase small fw-semibold mb-1">Arapahoe Bowling Center</p>
     <h1 className="mb-1">{data.league?.name ?? "Beer League"}</h1>
@@ -48,11 +51,25 @@ const BeerLeague:FC=()=>{
     {data.generatedAt && <div>Imported: {new Date(data.generatedAt).toLocaleString()}</div>}
     {sourcePdf && <a href={sourcePdf} target="_blank" rel="noopener noreferrer">Open source PDF</a>}
    </div>
-  </header>
+  </header> : <header className="bb-sheet-heading">
+   <div>
+    <p>{data.league?.name ?? "Beer League"}{data.league?.week != null && <> <span aria-hidden="true"> / </span> Week {data.league.week}{data.league.totalWeeks ? ` of ${data.league.totalWeeks}` : ""}</>}</p>
+    <h1>{activeTab === "overview" ? "Division standings" : activeTab === "teams" ? "Team rosters" : activeTab === "players" ? "League players" : "League leaders"}</h1>
+    <div className="bb-sheet-source">
+     {sourcePdf ? <a href={sourcePdf} target="_blank" rel="noopener noreferrer">A.B.C. league sheet <span aria-hidden="true">↗</span></a> : "A.B.C. league sheet"}
+     {data.league?.date && <span>{data.league.date}</span>}
+     <details><summary>League info</summary>
+      <div>Arapahoe Bowling Center · {data.league?.season} · {data.league?.day} {data.league?.time}</div>
+      {data.generatedAt && <div>Imported {new Date(data.generatedAt).toLocaleString()}</div>}
+     </details>
+    </div>
+   </div>
+   <span className="bb-sheet-art" aria-hidden="true"/>
+  </header>}
   <Tab.Container id="beer-league-tabs" activeKey={activeTab} onSelect={key => { if (key !== null) setActiveTab(key); }} mountOnEnter unmountOnExit>
    <div className="bls-beer-league-toolbar">
     <Nav variant="tabs" role="tablist" aria-label="League sections">
-     <Nav.Link as="button" type="button" eventKey="overview">Overview</Nav.Link>
+     <Nav.Link as="button" type="button" eventKey="overview">{design === "classic" ? "Overview" : "Standings"}</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="teams">Teams</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="players">Players</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="leaders">Leaders</Nav.Link>
