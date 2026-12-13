@@ -1,4 +1,4 @@
-import {Check2, CircleHalf, MoonStarsFill, SunFill} from "react-bootstrap-icons";
+import {Check2, ChevronDown, CircleHalf, MoonStarsFill, SunFill} from "react-bootstrap-icons";
 import {designIds, designs, useTheme} from "./theme";
 
 const modes = [
@@ -10,9 +10,14 @@ const modes = [
 export default function ThemeSelector() {
     const {design, preference, chooseDesign, chooseMode} = useTheme();
     return (
-        <div className="bls-appearance">
+        <details className="bls-appearance">
+            <summary className="dropdown-item">
+                Theme
+                <span className="bls-theme-current">{designs[design]} · {modes.find(mode => mode.value === preference)?.label}</span>
+                <ChevronDown size={14} aria-hidden="true"/>
+            </summary>
             <fieldset>
-                <legend>Theme</legend>
+                <legend className="visually-hidden">Theme</legend>
                 {designIds.map(id => (
                     <label key={id} className="bls-design-choice">
                         <input className="visually-hidden" type="radio" name="bls-design" value={id}
@@ -36,6 +41,6 @@ export default function ThemeSelector() {
                     ))}
                 </div>
             </fieldset>
-        </div>
+        </details>
     );
 }

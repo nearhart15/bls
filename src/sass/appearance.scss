@@ -1,7 +1,7 @@
 // Accessible native radio groups stay open so a visitor can set both choices.
 html:has(.bls-utilities .dropdown-menu.show) { overflow-anchor: none; }
 
-.bls-nav .bls-utilities .dropdown-menu {
+.bls-nav .bls-header-links .dropdown-menu {
   width: min(18rem, 100%);
   min-width: min(16.5rem, 100%);
   padding: .5rem;
@@ -31,7 +31,25 @@ html:has(.bls-utilities .dropdown-menu.show) { overflow-anchor: none; }
 }
 
 .bls-appearance {
-  padding: 0 .25rem .25rem;
+  summary.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    list-style: none;
+    min-height: 44px;
+    cursor: pointer;
+    &::-webkit-details-marker { display: none; }
+    svg { flex: none; }
+  }
+  .bls-theme-current {
+    margin-left: auto;
+    font-size: .78rem;
+    color: var(--bls-text-muted);
+    white-space: normal;
+    text-align: right;
+  }
+  &[open] summary svg { transform: rotate(180deg); }
+  fieldset { padding: .25rem; }
   legend {
     float: none;
     margin: .65rem 0 .4rem;
@@ -223,7 +241,6 @@ html[data-design] {
     border-width: 0 0 1px;
     border-radius: 0;
     padding-inline: .9rem;
-    z-index: 10;
     .navbar-brand { gap: .55rem; font-size: clamp(1.05rem, 2vw, 1.5rem); }
     .navbar-brand svg { height: 1.8rem; color: var(--bb-accent); width: 1.25rem; }
     .nav-link { color: var(--bb-muted); min-height: 44px; border-radius: 0; }
@@ -249,18 +266,19 @@ html[data-design] {
     .bls-nav.navbar {
       grid-template-columns: auto minmax(0, 1fr) auto;
       .navbar-collapse { grid-area: 1 / 2; align-self: stretch; }
-      .bls-header-links { display: flex; gap: clamp(0rem, .8vw, .8rem); justify-content: center; height: 100%; }
+      .bls-header-links { gap: clamp(0rem, 4vw - 2.5rem, .8rem); justify-content: center; height: 100%; }
       .nav-link { height: 100%; padding-inline: .6rem; }
     }
     .bls-nav-actions { grid-area: 1 / 3; }
+  }
+  @media (min-width: 992px) and (max-width: 1150px) {
+    .bls-nav.navbar .nav-link { padding-inline: .4rem; }
+    .bls-header-refresh span { display: none !important; }
   }
   @media (max-width: 991.98px) {
     scroll-padding-bottom: 6rem;
     .bls-shell { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
     .bls-nav.navbar { padding-inline: .3rem; }
-    // Links in the bottom bar are already visible when the menu is open.
-    .bls-nav.navbar .bls-header-links > a.nav-link { display: none; }
-    .bls-nav.navbar .nav-link { padding-inline: .35rem; }
     .bls-header-sources {
       padding-block: .18rem;
       button { padding-inline: clamp(.3rem,1.5vw,.75rem); font-size: .76rem; }

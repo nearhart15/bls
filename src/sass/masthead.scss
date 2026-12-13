@@ -2,6 +2,7 @@
   --masthead-accent: #62baf7;
   --masthead-action-text: #a5dfff;
   display: grid;
+  z-index: 10;
   grid-template-columns: minmax(0, 1fr) auto;
   padding: 0;
   margin-bottom: .75rem;
@@ -129,9 +130,9 @@
 @media (min-width: 992px) {
   .bls-nav.navbar .navbar-collapse { grid-area: 2 / 1; }
   .bls-header-links {
-    display: grid;
+    display: flex;
     flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1.1fr)) repeat(2, minmax(0, .9fr));
+    justify-content: space-evenly;
 
     .nav-link {
       display: flex;
@@ -162,6 +163,23 @@
 }
 
 @media (max-width: 991.98px) {
+  .bls-nav.navbar .bls-header-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: .25rem;
+
+    > .dropdown { grid-column: 1 / -1; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: .5rem;
+      border-radius: .4rem;
+      font-size: clamp(.8rem, 3.6vw, .9rem);
+    }
+    .dropdown-toggle::after { margin-left: auto; }
+  }
+
   .bls-masthead {
     min-height: clamp(5rem, 17vw, 7rem);
     padding-inline-end: 7rem;
