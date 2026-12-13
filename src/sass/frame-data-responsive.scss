@@ -398,3 +398,192 @@ button.bls-frame.has-attributes:active {
     font-size: clamp(.78rem, 33cqw, 1.3rem);
   }
 }
+
+// Reuse the same ten-frame grid on player and matchup pages. Its own width
+// determines the breakpoint so a narrow card also gets two lines on a tablet.
+.bb-frame-history, .bb-matchup-frames {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--bb-text);
+  font-variant-numeric: tabular-nums;
+}
+.bb-frame-history {
+  margin-bottom: 1.25rem;
+  > header, .bb-frame-summary {
+    display: flex;
+    align-items: center;
+    gap: .6rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: .8rem;
+  }
+  h2 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); }
+  .form-select { width: min(100%, 32rem); margin-left: auto; font-size: .92rem; min-height: 44px; }
+  .bb-frame-summary {
+    color: var(--bb-muted);
+    font-size: .9rem;
+    > span:first-child { margin-right: auto; }
+    strong { color: var(--bb-text); margin-left: .25rem; }
+  }
+}
+.bb-frame-game {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: .7rem;
+  padding: clamp(.7rem, 1.4cqw, 1.1rem);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bls-radius);
+  background: var(--bb-panel);
+  .bb-frame-heading {
+    display: grid;
+    gap: .35rem;
+    text-align: center;
+    color: var(--bb-muted);
+    font-size: .86rem;
+    font-weight: 650;
+    border-right: 1px solid var(--bb-line);
+    strong {
+      font: var(--bb-weight, 800) 2.45rem/1 var(--bb-display);
+      color: var(--bb-text);
+    }
+  }
+  &[data-high="true"] strong { color: var(--bb-accent); }
+}
+.bb-matchup-frames {
+  margin-block: .75rem;
+  .bb-frame-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem;
+    padding-bottom: .4rem;
+    overflow-wrap: anywhere;
+    span { color: var(--bb-accent); font-weight: 700; }
+  }
+}
+.bb-frame-strip {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr)) minmax(0, 1.18fr);
+  gap: clamp(.2rem, .65cqw, .5rem);
+  min-width: 0;
+  align-items: stretch;
+}
+.bb-frame-strip, .bb-frame-legend {
+  --bb-spare: #146773;
+  [data-mark="X"] { color: var(--bb-accent); }
+  [data-mark="/"] { color: var(--bb-spare); }
+  [data-mark="S"] {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35em;
+    aspect-ratio: 1;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: .83em;
+  }
+}
+[data-bs-theme="dark"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #88e6cf; }
+[data-design="blue-lane"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #965016; }
+[data-design="blue-lane"][data-bs-theme="dark"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #ffd499; }
+[data-design="scoreboard"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #604189; }
+[data-design="scoreboard"][data-bs-theme="dark"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #c9affe; }
+[data-design="scoreboard"] .bb-frame-game .bb-frame-heading strong { font-style: italic; font-size: 3rem; }
+
+.bb-frame-cell {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  align-items: center;
+  gap: .2rem;
+  min-width: 0;
+  padding: .45rem .1rem .5rem;
+  border: 1px solid var(--bb-line);
+  background: var(--bb-surface);
+  border-radius: var(--bls-radius-sm);
+  text-align: center;
+  color: var(--bb-text);
+  line-height: 1.1;
+  &[data-kind="strike"] { background: var(--bb-tint); }
+  &[data-kind="spare"] { background: color-mix(in srgb, var(--bb-spare) 11%, var(--bb-surface)); }
+  &.has-attributes::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--bls-frame-outline);
+    pointer-events: none;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+.bb-frame-number { color: var(--bb-muted); font-size: .75rem; }
+.bb-frame-marks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .15em;
+  font-size: clamp(.85rem, 31cqw, 1.36rem);
+  min-height: 1.65em;
+  font-weight: 750;
+  [data-mark="X"]:only-child { font-size: 1.28em; }
+}
+.bb-frame-cell:nth-child(10) .bb-frame-marks { font-size: clamp(.68rem, 26cqw, 1.3rem); }
+.bb-frame-total {
+  font-size: clamp(.85rem, 32cqw, 1.35rem);
+  margin-inline: 8%;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding-top: .35rem;
+  font-weight: 700;
+}
+.bb-frame-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 1.2rem;
+  padding: .5rem 0;
+  font-size: .82rem;
+  color: var(--bb-muted);
+  span { display: inline-flex; align-items: center; gap: .35rem; }
+  b { font-size: 1.15rem; color: var(--bb-text); }
+}
+.bb-game-picker, .bb-frame-controls { display: none; }
+@container (max-width: 45rem) {
+  .bb-frame-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.18rem, 1.25cqw, .45rem); }
+  .bb-frame-history .bb-frame-summary > span:first-child { flex-basis: 100%; }
+  .bb-frame-game { display: block; padding: 0; border: 0; background: transparent; }
+  .bb-frame-game .bb-frame-heading, .bb-frame-game[data-selected="false"] { display: none; }
+  .bb-frame-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .35rem;
+    padding-block: .75rem;
+    border-top: 1px solid var(--bb-line);
+    color: var(--bb-muted);
+    font-size: .9rem;
+    strong { color: var(--bb-accent); font-size: 1.24rem; }
+    button { min-height: 44px; }
+  }
+  .bb-game-picker {
+    display: flex;
+    gap: .45rem;
+    margin-bottom: .8rem;
+    button {
+      flex: 1;
+      min-width: 0;
+      padding: .6rem 0;
+      color: var(--bb-text);
+      background: var(--bb-panel);
+      border: 1px solid var(--bb-line);
+      border-radius: var(--bls-radius-sm);
+      font-size: .8rem;
+      strong { display: block; font-size: 1.45rem; }
+      &:disabled { color: var(--bb-muted); strong { font-size: .95rem; } }
+      &[aria-pressed="true"] { background: var(--bb-accent); color: var(--bb-on-accent); }
+    }
+  }
+}

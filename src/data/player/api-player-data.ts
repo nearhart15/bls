@@ -1,11 +1,15 @@
 import {beerSheetFetcher, apiPlayerId, type BeerPlayer as ApiPlayer, type BeerTeam as ApiTeam, type BeerLeagueData as ApiLeagueData} from "../league/beer-sheet";
 import type {PlayerAppearanceSlice, PlayerListEntry, PlayerListSeasonSlice} from "./player-aggregate";
 
+export type SheetScore = number | "Absent" | "Vacant" | "Adjusted" | null;
+
 export interface ApiDerivedStats {
     handicap: number;
     highHandicapGame: number;
     highHandicapSeries: number;
     latestGames: number[];
+    latestSlots?: SheetScore[];
+    sheet?: {teamNumber: number | null; league: ApiLeagueData["league"]; generatedAt: string | null};
     latestSeries: number | null;
     latestHandicapSeries: number | null;
     latestAverage: number | null;
@@ -25,18 +29,32 @@ export function apiStats(player: PlayerListEntry): ApiDerivedStats | undefined {
 function seasonLabel(data: ApiLeagueData): string { return data.league?.season?.trim() || data.league?.date?.slice(-4) || String(new Date().getFullYear()); }
 function calendarYear(data: ApiLeagueData): string { const match = data.league?.date?.match(/(\d{4})$/); return match?.[1] ?? String(new Date().getFullYear()); }
 
+// Prefixes carry team credits. Keep their slots for display, but never treat
+// the number following a prefix as a scratch score the player bowled.
+export function sheetScores(player: ApiPlayer): SheetScore[] {
+    return (player.weekScores ?? []).map((score, index) => {
+        const raw = player.weekScoresRaw?.[index]?.trim();
+        if (raw && /^a/i.test(raw)) return "Absent";
+        if (raw && /^v/i.test(raw)) return "Vacant";
+        if (raw && !/^\d+$/.test(raw)) return "Adjusted";
+        return score != null && Number.isInteger(score) && score >= 0 && score <= 300 ? score : null;
+    });
+}
+
 function derived(player: ApiPlayer): ApiDerivedStats {
-    const latestGames = (player.weekScores ?? []).filter((score): score is number => score != null && Number.isFinite(score) && score >= 0);
-    const latestSeries = player.weekTotal ?? (latestGames.length > 0 ? latestGames.reduce((sum, score) => sum + score, 0) : null);
+    const latestSlots = sheetScores(player);
+    const latestGames = latestSlots.filter((score): score is number => typeof score === "number");
+    const latestSeries = latestGames.length ? latestGames.reduce((sum, score) => sum + score, 0) : null;
     const completeSeries = Math.floor(player.games / 3);
     return {
         handicap: player.handicap ?? 0,
         highHandicapGame: player.highHandicapGame ?? 0,
         highHandicapSeries: player.highHandicapSeries ?? 0,
         latestGames,
+        latestSlots,
         latestSeries,
-        latestHandicapSeries: player.weekHandicapTotal ?? null,
-        latestAverage: latestGames.length > 0 ? latestGames.reduce((sum, score) => sum + score, 0) / latestGames.length : null,
+        latestHandicapSeries: latestGames.length > 0 && latestSlots.length === latestGames.length ? player.weekHandicapTotal ?? null : null,
+        latestAverage: latestSeries != null ? latestSeries / latestGames.length : null,
         latestHighGame: latestGames.length > 0 ? Math.max(...latestGames) : null,
         latestLowGame: latestGames.length > 0 ? Math.min(...latestGames) : null,
         seriesCount: completeSeries,
@@ -55,6 +73,7 @@ function slice(player: ApiPlayer, season: string, d: ApiDerivedStats): PlayerLis
 
 function entry(player: ApiPlayer, team: ApiTeam | null, data: ApiLeagueData, index: number): ApiPlayerListEntry {
     const season=seasonLabel(data), year=calendarYear(data), leagueId="beer-league-api", teamId=team?`beer-team-${team.number}`:"beer-subs", teamName=team?.name??"Substitutes", d=derived(player), seasonSlice=slice(player,season,d), calendarSlice={...seasonSlice,season:year};
+    d.sheet = {teamNumber: team?.number ?? null, league: data.league, generatedAt: data.generatedAt};
     const appearance:PlayerAppearanceSlice={...seasonSlice,season,leagueId,leagueName:data.league?.name??"Beer League",teamId,teamName,calendarSlices:[{...calendarSlice,season:year,leagueId,leagueName:data.league?.name??"Beer League",teamId,teamName}]};
     return {id:apiPlayerId(team?.number??null,player.name,index),name:player.name,average:player.games>0?player.average:null,games:player.games,pinfall:player.pins,highGame:player.highGame,highSeries:player.highSeries,games200:d.known200Games,seasonSlices:[seasonSlice],calendarSlices:[calendarSlice],appearanceSlices:[appearance],ratingDelta:null,ratingGameCount:0,weekAverages:d.latestAverage!=null?[d.latestAverage]:undefined,weekSeries:d.latestSeries!=null?[d.latestSeries]:undefined,apiStats:d};
 }

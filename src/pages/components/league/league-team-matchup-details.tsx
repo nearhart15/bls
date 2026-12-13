@@ -33,6 +33,8 @@ import {Frame, type FrameAttributes, type LeagueMatchup, type ScoreLabel, TeamPl
 import {TrackedLeagueTeam} from "../../../data/league/league-team-details";
 import {type Breakpoint, BS_BP_SM, BS_BP_XS, isBreakpointSmallerThan} from "../ui-utils";
 import {CollapsibleContainer} from "../collapsible-container";
+import {useDesign} from "../theme";
+import {FrameLegend, FrameStrip} from "./frame-data";
 
 const iconMap = {
     Dash,
@@ -119,6 +121,7 @@ interface MatchupDetailsDisplayProps { matchup: LeagueMatchup; teamDetails: Trac
 interface TeamIndSeriesGameFramesProps { matchup: LeagueMatchup; teamDetails: TrackedLeagueTeam; gameIdx: number; }
 
 const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, teamDetails, gameIdx}) => {
+    const design = useDesign();
     const {setActive} = use(FrameAttrHintContext);
     const playerNames = useMemo(() => matchup.scores?.playerScores.map(ps => findPlayer(teamDetails, ps.player)), [matchup, teamDetails]);
     const games = useMemo(() => matchup.scores?.playerScores.map(ps => ps.games[gameIdx]), [matchup, gameIdx]);
@@ -137,6 +140,27 @@ const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, t
         return {"--bls-frame-outline": outline} as CSSProperties;
     };
     const keyPrefix = `fd-wk-${matchup.week}-${gameIdx}-`;
+    if (design !== "classic") return <>
+        {games?.map((game, i) => {
+            const status = game?.blind ? "Absent" : game?.vacant ? "Vacant" : null;
+            return <div key={keyPrefix + i} className="bb-matchup-frames">
+                <div className="bb-frame-heading">
+                    <strong>{playerNames?.[i]}</strong>
+                    <span>{status ?? (game?.frames.length ? game.scratchScore : "Frame scores not recorded.")}</span>
+                </div>
+                {!status && game?.frames.length > 0 && <FrameStrip frames={game.frames} eventFor={frame => {
+                    const attributes = attributeInfo(frame);
+                    if (!attributes.length) return undefined;
+                    return {
+                        description: attributes.map(info => info.description).join(", "),
+                        onClick: () => { setActive(attributes); },
+                        style: outlineStyle(attributes),
+                    };
+                }}/>}
+            </div>;
+        })}
+        <FrameLegend />
+    </>;
     return <>{playerNames && games && playerNames.map((pn, pi) => <div key={keyPrefix + pi} className="bls-player-frame-row mb-2">
         <div className="bls-player-name bls-frame-player-heading">{pn}</div>
         {games[pi]?.frames.length || games[pi]?.blind || games[pi]?.vacant ? <Row className="g-1 align-items-center">
@@ -157,7 +181,7 @@ const TeamIndSeriesGameScoresSummary: FC<MatchupDetailsDisplayProps> = ({matchup
     const blindOrVacant = (g: TeamPlayerGameScore) => g.blind || g.vacant ? <Badge bg="dark" className="float-start">{g.blind ? "B" : "V"}</Badge> : null;
     return <Table size="sm" bordered striped responsive={true} className={`bls-score-table p-0 lh-1 my-1 text-end ${isBreakpointSmallerThan(currentBreakpoint, BS_BP_XS) ? "fs-xs" : ""}`}>
         <thead><tr><th>Player</th><th scope="col">Ent Avg</th><th scope="col">Gm 1</th><th scope="col">Gm 2</th><th scope="col">Gm 3</th><th scope="col">SS</th><th scope="col">+ Hdcp</th></tr></thead>
-        <tbody>{matchup.scores?.playerScores.map(ps => <tr key={String(ps.player) + keyPrefix}><th scope="row text-truncate">{findPlayer(teamDetails, ps.player)}</th><td className="text-body-tertiary text-end">{ps.enteringAverage}</td>{ps.games.map((g, i) => <td className="text-end" key={`scratch-${String(ps.player)}-${keyPrefix}-${i}`}>{blindOrVacant(g)}{g.effectiveScratchScore}</td>)}<td className="text-body-emphasis text-end">{ps.series.effectiveScratchScore}</td><td className="text-body-emphasis text-end">{ps.series.hdcpScore}</td></tr>)}
+        <tbody>{matchup.scores?.playerScores.map(ps => <tr key={String(ps.player) + keyPrefix}><th scope="row" className="text-truncate">{findPlayer(teamDetails, ps.player)}</th><td className="text-body-tertiary text-end">{ps.enteringAverage}</td>{ps.games.map((g, i) => <td className="text-end" key={`scratch-${String(ps.player)}-${keyPrefix}-${i}`}>{blindOrVacant(g)}{g.effectiveScratchScore}</td>)}<td className="text-body-emphasis text-end">{ps.series.effectiveScratchScore}</td><td className="text-body-emphasis text-end">{ps.series.hdcpScore}</td></tr>)}
             <tr><th scope="row" colSpan={2}>Team Gm</th>{matchup.scores?.games.map((g, i) => <td className="text-body-emphasis text-end" key={`scratch-${keyPrefix}-${i}`}>{g.effectiveScratchScore}</td>)}<td className="text-end">{matchup.scores?.series.effectiveScratchScore}</td><td></td></tr>
             <tr><th scope="row" colSpan={2}>+ HDCP</th>{matchup.scores?.games.map((g, i) => <td className="text-primary-emphasis text-end" key={`hdcp-${keyPrefix}-${i}`}>{g.hdcpScore}</td>)}<td className="text-primary-emphasis text-end">{matchup.scores?.series.hdcpScore}</td><td></td></tr>
             {((matchup.opponent?.vacant || matchup.opponent?.absent) && (matchup.scores?.absentVacantHdcpGameTarget ?? 0) > 0) && <tr><th scope="row" colSpan={2}>Target</th>{matchup.scores?.games.map((_, i) => <td className="text-secondary text-end" key={`tgt-${keyPrefix}-${i}`}>{matchup.scores?.absentVacantHdcpGameTarget}</td>)}<td className="text-secondary text-end">{matchup.scores?.absentVacantHdcpSeriesTarget}</td><td></td></tr>}

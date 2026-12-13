@@ -1,111 +1,90 @@
+import {createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FC, type PropsWithChildren} from "react";
 import {readStorage, writeStorage} from "./safe-storage";
-/*
- * Theme provider + modern toggle © 2026
- */
 
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-    useRef,
-    type FC,
-    type ReactNode,
-} from "react";
-import {NavDropdown} from "react-bootstrap";
-import {MoonStarsFill, SunFill} from "react-bootstrap-icons";
-
+export const designs = {
+    classic: "Classic",
+    "blue-lane": "Blue Lane",
+    "league-sheet": "League Sheet",
+    clubhouse: "Clubhouse",
+    scoreboard: "Scoreboard",
+} as const;
+export type Design = keyof typeof designs;
 export type ThemeMode = "light" | "dark";
+type Preference = ThemeMode | "system";
 
-const STORAGE_KEY = "bls-theme";
+export const designIds = Object.keys(designs) as Design[];
+const DESIGN_KEY = "bls-design";
+const systemQuery = "(prefers-color-scheme: dark)";
+
+// Retain the existing preference for Classic. Mirror these keys in public/theme-init.js.
+const modeKey = (design: Design) => design === "classic" ? "bls-theme" : "bls-theme." + design;
+function readPreference(design: Design): Preference {
+    const saved = readStorage(modeKey(design));
+    return saved === "light" || saved === "dark" ? saved : "system";
+}
+function readDesign(): Design {
+    const saved = readStorage(DESIGN_KEY);
+    return designIds.find(id => id === saved) ?? "classic";
+}
+function subscribeToSystem(update: () => void) {
+    const media = window.matchMedia(systemQuery);
+    media.addEventListener("change", update);
+    return () => { media.removeEventListener("change", update); };
+}
+const prefersDark = () => window.matchMedia(systemQuery).matches;
 
 interface ThemeContextValue {
+    design: Design;
     theme: ThemeMode;
-    toggleTheme: () => void;
+    preference: Preference;
+    chooseDesign: (next: Design) => void;
+    chooseMode: (next: Preference) => void;
 }
-
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getPreferredTheme(): ThemeMode {
-    const stored = readStorage(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
-        return stored;
-    }
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        return "dark";
-    }
-    return "light";
-}
-
-function applyTheme(mode: ThemeMode) {
-    document.documentElement.setAttribute("data-bs-theme", mode);
-}
-
-export const ThemeProvider: FC<{children: ReactNode}> = ({children}) => {
-    const explicitPreference = useRef(readStorage(STORAGE_KEY) !== null);
-    const [theme, setThemeState] = useState<ThemeMode>(() => {
-        const initial = getPreferredTheme();
-        applyTheme(initial);
-        return initial;
-    });
-
-    useEffect(() => {
-        applyTheme(theme);
-        if (explicitPreference.current) writeStorage(STORAGE_KEY, theme);
-    }, [theme]);
-
-    useEffect(() => {
-        const media = window.matchMedia("(prefers-color-scheme: dark)");
-        const handler = (e: MediaQueryListEvent) => {
-            if (!explicitPreference.current) {
-                setThemeState(e.matches ? "dark" : "light");
-            }
-        };
-        media.addEventListener("change", handler);
-        return () => { media.removeEventListener("change", handler); };
-    }, []);
-
-    const toggleTheme = useCallback(() => {
-        explicitPreference.current = true;
-        setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
-    }, []);
-
-    const value = useMemo(
-        () => ({theme, toggleTheme}),
-        [theme, toggleTheme]
+export const ThemeProvider: FC<PropsWithChildren> = ({children}) => {
+    const [design, setDesign] = useState(readDesign);
+    // Retain settings for the session even if the browser blocks local storage.
+    const [preferences, setPreferences] = useState(() =>
+        Object.fromEntries(designIds.map(id => [id, readPreference(id)])) as Record<Design, Preference>
     );
+    const dark = useSyncExternalStore(subscribeToSystem, prefersDark, () => false);
+    const preference = preferences[design];
+    const theme = preference === "system" ? (dark ? "dark" : "light") : preference;
 
+    useLayoutEffect(() => {
+        const root = document.documentElement;
+        if (design === "classic") root.removeAttribute("data-design");
+        else root.dataset.design = design;
+        root.dataset.bsTheme = theme;
+        root.style.colorScheme = theme;
+        const background = window.getComputedStyle(root).getPropertyValue("--bls-page-bg").trim();
+        if (background) document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+            meta.setAttribute("content", background);
+        });
+    }, [design, theme]);
+
+    const chooseDesign = useCallback((id: Design) => {
+        setDesign(id);
+        writeStorage(DESIGN_KEY, id);
+    }, []);
+    const chooseMode = useCallback((mode: Preference) => {
+        setPreferences(current => ({...current, [design]: mode}));
+        writeStorage(modeKey(design), mode === "system" ? null : mode);
+    }, [design]);
+    const value = useMemo(
+        () => ({theme, design, preference, chooseDesign, chooseMode}),
+        [theme, design, preference, chooseDesign, chooseMode]
+    );
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export function useTheme(): ThemeContextValue {
     const ctx = useContext(ThemeContext);
-    if (!ctx) {
-        throw new Error("useTheme must be used within a ThemeProvider");
-    }
+    if (!ctx) throw new Error("useTheme must be used within a ThemeProvider");
     return ctx;
 }
 
-export const ThemeToggle: FC = () => {
-    const {theme, toggleTheme} = useTheme();
-    const isDark = theme === "dark";
-    const label = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
-    const icon = isDark ? <SunFill size={14} /> : <MoonStarsFill size={14} />;
-
-    return (
-        <NavDropdown.Item
-            as="button"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={label}
-            title={label}
-        >
-            <span className="d-inline-flex align-items-center gap-2">
-                {icon}
-                <span>{label}</span>
-            </span>
-        </NavDropdown.Item>
-    );
-};
+export function useDesign(): Design {
+    return useContext(ThemeContext)?.design ?? "classic";
+}

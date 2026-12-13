@@ -126,8 +126,8 @@ const FifaBar: FC<{
     return <ComparisonBar label={label} valueA={valueA} valueB={valueB} format={format} lowerIsBetter={lowerIsBetter}/>;
 };
 const DualRadar: FC<{bagA: StatBag; bagB: StatBag; nameA: string; nameB: string}> = ({bagA, bagB, nameA, nameB}) => {
-    const {theme} = useTheme();
-    const palette = chartPalette(theme);
+    const {theme, design} = useTheme();
+    const palette = chartPalette(theme, design);
     const clampPct = (v: number | null | undefined) => Math.max(0, Math.min(100, num(v)));
     const firstBallPct = (v: number | null | undefined) => clampPct(num(v) * 10);
     const cats = ["Strike %", "Spare %", "Single-pin %", "1st ball %"];
@@ -143,12 +143,13 @@ const DualRadar: FC<{bagA: StatBag; bagB: StatBag; nameA: string; nameB: string}
         clampPct(bagB.singlePinPct),
         firstBallPct(bagB.firstBall),
     ];
-    const base = radarOptions(theme, false, cats, []);
+    const base = radarOptions(theme, false, cats, [], 0.2, design);
     const options: ApexOptions = {
         ...base,
         chart: {type: "radar", background: "transparent", toolbar: {show: false}, fontFamily: "Inter, sans-serif"},
         theme: {mode: theme},
-        colors: [COLOR_A, COLOR_B],
+        // Match the two player labels in the comparison cards.
+        colors: design === "classic" ? [COLOR_A, COLOR_B] : palette.isDark ? ["#ff6488", "#00d4ff"] : ["#c91843", "#00788c"],
         fill: {opacity: 0.18},
         stroke: {width: 2},
         markers: {size: 3, strokeWidth: 0},

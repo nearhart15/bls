@@ -2,6 +2,10 @@
 
 The Boom Board shows team, player, matchup and historical statistics for Pins Go Boom! and its leagues. The original application was created by Bindul Bhowmik; this fork adds full-league imports and historical views. See LICENSE for the Apache 2.0 terms.
 
+## Appearance
+
+Open **Utilities → Theme** to choose Blue Lane, League Sheet, Clubhouse, Scoreboard or the original Classic layout. Select **Light**, **Dark** or **System** underneath. The browser remembers the mode separately for each design. System follows the device setting. Classic is the default and keeps your existing light or dark preference.
+
 ## Local development
 
 Use Node from .nvmrc and npm from the packageManager field in package.json.

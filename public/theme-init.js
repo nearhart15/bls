@@ -1,9 +1,17 @@
-      (function () {
-        try {
-          var stored = localStorage.getItem('bls-theme');
-          var theme = stored === 'light' || stored === 'dark'
-            ? stored
-            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-bs-theme', theme);
-        } catch (e) {}
-      })();
+// Apply both choices before the first paint, including when storage is unavailable.
+(function () {
+  var root = document.documentElement;
+  var design, mode;
+  try {
+    design = localStorage.getItem('bls-design');
+    if (['blue-lane', 'league-sheet', 'clubhouse', 'scoreboard'].includes(design)) {
+      root.dataset.design = design;
+    }
+    mode = localStorage.getItem(root.dataset.design ? 'bls-theme.' + design : 'bls-theme');
+  } catch (_) { /* Use the device preference. */ }
+  if (mode !== 'light' && mode !== 'dark') {
+    mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  root.dataset.bsTheme = mode;
+  root.style.colorScheme = mode;
+})();

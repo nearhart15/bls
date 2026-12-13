@@ -36,7 +36,7 @@ function dateValue(date: string): number {
 }
 
 const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe, onTimeframeChange}) => {
-    const {theme} = useTheme();
+    const {theme, design} = useTheme();
     const [metric, setMetric] = useState<ApiPlayerProgressMetric>("average");
     const points = useMemo(
         () => pointsForApiPlayerTimeframe(historical.history, timeframe),
@@ -62,11 +62,11 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
     );
     if (points.length < 2) return null;
 
-    const palette = chartPalette(theme);
+    const palette = chartPalette(theme, design);
     const timeframeLabel = API_PLAYER_TIMEFRAME_OPTIONS.find(option => option.value === timeframe)?.label ?? "Career";
     const metricOption = API_PLAYER_PROGRESS_OPTIONS.find(option => option.value === metric) ?? API_PLAYER_PROGRESS_OPTIONS[0];
     const hasValues = progress.some(point => point.value != null);
-    const chartBase = baseChartOptions(theme, `${metricOption.label} over time`);
+    const chartBase = baseChartOptions(theme, `${metricOption.label} over time`, design);
 
     const leagueSeries = {
         name: "League Avg",
@@ -196,7 +196,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
                 {hasValues ? (
                     <div className="bls-chart pb-3">
                         <Chart
-                            key={`progress-${theme}-${historical.sourcePlayerId}-${timeframe}-${metric}-${points.length}`}
+                            key={`progress-${design}-${theme}-${historical.sourcePlayerId}-${timeframe}-${metric}-${points.length}`}
                             options={chartOptions}
                             series={chartSeries}
                             type="line"

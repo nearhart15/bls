@@ -1,0 +1,64 @@
+.bb-sheet-roster {
+  padding: clamp(.75rem, 2vw, 1.3rem);
+  color: var(--bb-text);
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bls-radius);
+  margin-top: 1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .35rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: .5rem;
+    h2 { margin: 0; font: 750 clamp(1.25rem, 2vw, 1.7rem)/1.1 var(--bb-display); }
+    a { font-weight: 700; font-size: .85rem; color: var(--bb-accent); padding-block: .65rem; }
+  }
+
+  a { text-decoration: none; }
+  a:is(:hover, :focus-visible) { text-decoration: underline; }
+  table { width: 100%; color: inherit; }
+  th, td {
+    text-align: right;
+    padding: .6rem .45rem;
+    border-bottom: 1px solid var(--bb-line);
+    &:first-child { text-align: left; padding-left: 0; }
+    &:last-child { padding-right: 0; }
+  }
+  thead th { font-size: .8rem; color: var(--bb-muted); }
+  tbody tr:last-child > * { border-bottom: 0; padding-bottom: 0; }
+  tbody th {
+    div { display: flex; gap: .55rem; align-items: center; }
+    a { color: var(--bb-text); }
+    div > span {
+      background: var(--bb-tint);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 1.9rem;
+      aspect-ratio: 1;
+      font-size: .7rem;
+    }
+  }
+  .bb-roster-short { display: none; }
+  @media (max-width: 40rem) {
+    font-size: .85rem;
+    th, td { padding-inline: .25rem; }
+    tbody th div { gap: .35rem; }
+    .bb-roster-extra, .bb-roster-long { display: none; }
+    .bb-roster-short { display: inline; }
+  }
+}
+
+html[data-design="clubhouse"] .bb-sheet-roster {
+  tbody th div > span { color: #113f34; }
+  tbody tr:nth-child(4n+1) th div > span { background: #d5ead8; }
+  tbody tr:nth-child(4n+2) th div > span { background: #ffdeba; }
+  tbody tr:nth-child(4n+3) th div > span { background: #e9e8c9; }
+  tbody tr:nth-child(4n) th div > span { background: #f4d3bf; }
+}

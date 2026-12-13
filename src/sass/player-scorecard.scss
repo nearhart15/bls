@@ -296,3 +296,95 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.bls-player-scorecard-status {
+  display: block;
+  font-size: clamp(.72rem, 2vw, .9rem);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-design] .bls-player-scorecard {
+  --scorecard-ink: var(--bb-panel);
+  --scorecard-paper: var(--bb-text);
+  --scorecard-accent: var(--bb-accent);
+  color: var(--bb-text);
+  background: var(--bb-surface);
+  border-color: var(--bb-line);
+  border-radius: var(--bls-radius);
+  box-shadow: none;
+  margin-bottom: 1.1rem;
+
+  .bls-player-scorecard-main {
+    padding: clamp(.9rem, 2vw, 1.5rem);
+    gap: 1rem;
+    align-items: center;
+  }
+  .bls-player-scorecard-identity {
+    padding: 0;
+    h1 { font-size: clamp(1.9rem, 4vw, 3.6rem); line-height: 1.05; margin: .35rem 0; }
+    > p { color: var(--bb-muted); }
+  }
+  .bb-player-source {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--bb-accent);
+  }
+  .bls-player-scorecard-actions {
+    margin-top: .8rem;
+    .bls-player-scorecard-rival {
+      background: var(--bb-accent);
+      color: var(--bb-on-accent);
+      padding: .45rem .8rem;
+      span { color: inherit; }
+    }
+  }
+  .bls-player-scorecard-board {
+    background: var(--bb-panel);
+    color: var(--bb-text);
+    padding: .85rem 1rem;
+    border-radius: var(--bls-radius-sm);
+    border-top-width: 0;
+    h2 { color: var(--bb-text); font-size: 1.1rem; text-transform: none; }
+  }
+  .bls-player-scorecard-board-context, .bls-player-scorecard-board-footer,
+  .bls-player-scorecard-empty, .bls-player-scorecard-total > span,
+  .bls-player-scorecard-games dt, .bls-player-scorecard-records dt {
+    color: var(--bb-muted);
+    font-size: .77rem;
+    letter-spacing: 0;
+  }
+  .bls-player-scorecard-board-footer { margin-top: .4rem; }
+  .bls-player-scorecard-total {
+    padding: .45rem 0 .7rem;
+    strong { font: var(--bb-weight, 800) clamp(2.25rem, 3.5vw, 3.5rem)/1 var(--bb-display); letter-spacing: -.03em; }
+  }
+  .bls-player-scorecard-games {
+    border-color: var(--bb-line);
+    > div { padding-block: .4rem; border-color: var(--bb-line); }
+    dd { font-size: 1.35rem; }
+  }
+  .bls-player-scorecard-records {
+    border-color: var(--bb-line);
+    background: var(--bb-surface);
+    padding: .9rem clamp(.9rem, 2vw, 1.5rem);
+    > p { color: var(--bb-muted); font-size: .75rem; margin-bottom: .4rem; }
+    dd { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+  }
+}
+
+html[data-design="scoreboard"] .bls-player-scorecard {
+  .bls-player-scorecard-board h2 { text-transform: uppercase; }
+  @media (min-width: 400px) {
+    .bls-player-scorecard-board:has(.bls-player-scorecard-total) {
+      background-image: linear-gradient(90deg, var(--bb-panel) 64%, transparent 92%),
+        linear-gradient(0deg, var(--bb-panel) 15%, transparent 65%), var(--bb-art);
+      background-size: 100% 7.25rem, 100% 7.25rem, auto 7.25rem;
+      background-position: top right;
+      background-repeat: no-repeat;
+      .bls-player-scorecard-board-heading, .bls-player-scorecard-board-context { max-width: 63%; }
+    }
+  }
+}

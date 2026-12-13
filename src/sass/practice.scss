@@ -42,3 +42,45 @@
   border-radius: .35rem;
   text-align: center;
 }
+
+html[data-design] {
+  .bls-practice-page .alert {
+    color: var(--bs-alert-color);
+    background: var(--bs-alert-bg);
+    border: 1px solid var(--bs-alert-border-color);
+  }
+  .bls-practice-page .alert-info {
+    color: var(--bb-text);
+    background: var(--bb-tint);
+    border-color: var(--bb-line);
+  }
+
+  // History appears on player profiles as well as the full practice page.
+  .bls-practice-page form, .bls-practice-session { container-type: inline-size; }
+  .bls-practice-frames, .bls-practice-frame-history {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: .35rem;
+    text-align: center;
+    @container (max-width: 44rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .bls-practice-frames {
+    .form-label { color: var(--bb-muted); font-size: .8rem; font-weight: 600; }
+    .form-control {
+      padding-inline: .125rem;
+      min-height: 44px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    @container (max-width: 22rem) {
+      .form-label span { display: block; }
+    }
+  }
+  .bls-practice-frame-history > div {
+    padding-inline: .125rem;
+    background: var(--bb-panel);
+    overflow-wrap: anywhere;
+  }
+}

@@ -11,6 +11,10 @@
   min-width: 0;
 }
 
+html[data-design] .bls-player-profile {
+  --bls-highlight: var(--bb-accent);
+}
+
 .bls-profile-hero {
   margin-bottom: 1rem;
 }
@@ -46,7 +50,7 @@
   font-size: clamp(2.25rem, 6vw, 3.25rem);
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #ffd60a;
+  color: var(--bb-accent, #ffd60a);
   line-height: 1;
 }
 
@@ -139,7 +143,7 @@
 .bls-radar-callouts strong {
   display: block;
   font-size: 1.05rem;
-  color: #ffd60a;
+  color: var(--bb-accent, #ffd60a);
   font-variant-numeric: tabular-nums;
 }
 

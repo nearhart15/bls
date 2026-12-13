@@ -2,6 +2,8 @@ import {useId, useState, type ReactNode} from "react";
 import {Card, Table} from "react-bootstrap";
 import {Link} from "react-router";
 import {normalizePlayerName, type BeerPlayer, type BeerStanding, type BeerTeam} from "../../../data/league/beer-sheet";
+import {useDesign} from "../theme";
+import TeamSheetRoster from "./team-sheet-roster";
 
 interface StandingsProps {
     standings: BeerStanding[];
@@ -13,8 +15,70 @@ interface StandingsProps {
 const points = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
 const divisionName = (division: string | null) => division || "No division listed";
 
+interface TableProps {
+    rows: BeerStanding[];
+    selected: BeerStanding;
+    choose: (number: number) => void;
+}
+
+function DivisionTable({rows, selected, choose}: TableProps) {
+    const [expanded, setExpanded] = useState(false);
+    const tableId = useId();
+    const preview = rows.slice(0, 8);
+    const outside = !preview.includes(selected);
+    const visible = expanded ? rows : outside ? [...preview, selected] : preview;
+    return <div>
+        <table id={tableId} className="bb-division-table" aria-label={divisionName(selected.division) + " standings"}>
+            <thead><tr>
+                <th scope="col" aria-label="Place">#</th><th scope="col">Team</th>
+                <th scope="col" aria-label="Points won">W</th><th scope="col" aria-label="Points lost">L</th>
+                <th scope="col" aria-label="Team average">Avg</th>
+                <th scope="col" className="bb-sheet-extra" aria-label="Handicap">Hdcp</th>
+                <th scope="col" className="bb-sheet-extra" aria-label="High scratch game">High gm</th>
+                <th scope="col" className="bb-sheet-extra" aria-label="High scratch series">High ser</th>
+            </tr></thead>
+            <tbody>{visible.map(row => <tr key={row.number} className={row === selected ? "bb-selected" : undefined}>
+                <td>{row.place}</td>
+                <th scope="row"><button type="button" aria-pressed={row === selected} onClick={() => { choose(row.number); }}>{row.name}</button></th>
+                <td>{points.format(row.won)}</td><td>{points.format(row.lost)}</td><td>{points.format(row.average)}</td>
+                <td className="bb-sheet-extra">{points.format(row.handicap)}</td>
+                <td className="bb-sheet-extra">{points.format(row.highScratchGame)}</td>
+                <td className="bb-sheet-extra">{points.format(row.highScratchSeries)}</td>
+            </tr>)}</tbody>
+        </table>
+        <div className="bb-division-foot">
+            <span>Rank follows the published league sheet.</span>
+            {rows.length > 8 && <button type="button" aria-controls={tableId} aria-expanded={expanded}
+                onClick={() => { setExpanded(!expanded); }}>{expanded ? "Show fewer" : `View all ${rows.length} teams`} <span aria-hidden="true">{expanded ? "↑" : "↓"}</span></button>}
+        </div>
+    </div>;
+}
+
+const metrics = [["Team average", "average"], ["High game", "highScratchGame"], ["High series", "highScratchSeries"]] as const;
+function DivisionComparison({selected, opponent, comparison}: {selected: BeerStanding; opponent: BeerStanding; comparison: string | null}) {
+    const pair = [selected, opponent];
+    return <aside className="bb-division-compare" aria-label="Head to head">
+        <p>Head to head</p>
+        <h2>{selected.place <= 2 && opponent.place <= 2 ? "The top two" : "Team comparison"}</h2>
+        {pair.map(row => <div className="bb-compare-key" key={row.number}><strong>{row.name}</strong> <span>#{row.place}</span></div>)}
+        {metrics.map(([label, field]) => {
+            const max = Math.max(1, selected[field], opponent[field]);
+            return <div key={field} className="bb-compare-metric">
+                <strong>{label}</strong>
+                {pair.map(row => <div key={row.number}>
+                    <span className="visually-hidden">{row.name} </span>
+                    <span className="bb-compare-bar" style={{width: row[field] / max * 100 + "%"}}/>
+                    <span>{points.format(row[field])}</span>
+                </div>)}
+            </div>;
+        })}
+        {comparison && <Link to={comparison}>Compare teams <span aria-hidden="true">→</span></Link>}
+    </aside>;
+}
+
 export default function LeagueStandings({standings, teams, sheetDate, renderPlayerName}: StandingsProps) {
     const id = useId();
+    const custom = useDesign() !== "classic";
     const [teamNumber, setTeamNumber] = useState<number>();
     const grouped = new Map<string | null, BeerStanding[]>();
     for (const row of standings) {
@@ -49,15 +113,15 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
         else gapText = points.format(-gap) + " more points won than " + leader.name;
     }
 
-    return <section aria-labelledby={id + "-title"} className="bls-standings">
-        <header className="bls-standings-header">
-            <h2 id={id + "-title"}>Division standings</h2>
-            <div className="bls-standing-controls">
+    const controls = <div className="bls-standing-controls">
                 <label>
                     Division
                     <select className="form-select" aria-label="Division" value={divisionIndex} onChange={event => {
                         const next = divisions[Number(event.target.value)];
-                        if (next) setTeamNumber(next.rows[0].number);
+                        if (next) {
+                            const home = custom && next.rows.find(row => ["pinsgoboom", "hookersbowl", "hookersandbowl"].includes(normalizePlayerName(row.name)));
+                            setTeamNumber(home ? home.number : next.rows[0].number);
+                        }
                     }}>
                         {divisions.map(({name}, index) => <option key={index} value={index}>{divisionName(name)}</option>)}
                     </select>
@@ -70,7 +134,26 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                         {division.rows.map(row => <option key={row.number} value={row.number}>{row.name}</option>)}
                     </select>
                 </label>
+            </div>;
+
+    return <section aria-labelledby={id + "-title"} className="bls-standings">
+        {custom ? <>
+            <header className="bb-division-controls">
+                {controls}
+                <h2 id={id + "-title"} aria-live="polite" aria-atomic="true">
+                    <strong>{selected.name} · #{selected.place}</strong> {gapText} · {points.format(selected.won)} points
+                </h2>
+            </header>
+            <div className={opponent ? "bb-division-layout" : undefined}>
+                <DivisionTable key={divisionIndex} rows={division.rows} selected={selected} choose={setTeamNumber}/>
+                {opponent && <DivisionComparison selected={selected} opponent={opponent} comparison={comparison}/>}
             </div>
+            {roster.length > 0 && <TeamSheetRoster number={selected.number} players={roster}
+                heading={selected.name + " roster"} renderPlayerName={renderPlayerName}/>}
+        </> : <>
+        <header className="bls-standings-header">
+            <h2 id={id + "-title"}>Division standings</h2>
+            {controls}
         </header>
         <div className="bls-standing-layout">
             <div className="bls-standing-team">
@@ -113,6 +196,7 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                 </ol>
             </div>
         </div>
+        </>}
         <details className="bls-standing-full">
             <summary>Full standings tables</summary>
             {divisions.map(({name, rows}) => <Card className="mt-3" key={name ?? ""}>
