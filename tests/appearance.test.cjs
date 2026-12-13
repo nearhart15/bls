@@ -11,7 +11,7 @@ const {ThemeProvider} = load('src/pages/components/theme.tsx');
 const ThemeSelector = load('src/pages/components/theme-selector.tsx').default;
 const startup = fs.readFileSync(path.join(__dirname, '../public/theme-init.js'), 'utf8');
 
-async function fixture(t, saved, blocked = false) {
+async function fixture(t, saved, {blocked = false, renderChild = () => React.createElement(ThemeSelector)} = {}) {
     const {dom, restoreDom} = createTestDom({url: 'https://example.test', pretendToBeVisual: true});
     const original = Object.getOwnPropertyDescriptor(global, 'localStorage');
     const storage = blocked ? new Proxy({}, {get() { throw new Error('Storage denied'); }}) : dom.window.localStorage;
@@ -30,7 +30,7 @@ async function fixture(t, saved, blocked = false) {
         restoreDom();
     });
     await React.act(async () => {
-        root.render(React.createElement(ThemeProvider, null, React.createElement(ThemeSelector)));
+        root.render(React.createElement(ThemeProvider, null, renderChild()));
     });
     const pick = value => React.act(async () => container.querySelector('input[value="' + value + '"]').click());
     function verify(design, mode, preference) {
@@ -52,6 +52,45 @@ async function fixture(t, saved, blocked = false) {
         await React.act(async () => media.dispatchEvent(new dom.window.Event('change')));
     }};
 }
+
+test('all themes retain the same main menu, Stats and Utilities links and reopen with Theme collapsed', async t => {
+    const {pick, container} = await fixture(t, {}, {renderChild() {
+        // Bootstrap binds the dropdown listeners to the current document at import.
+        const {MemoryRouter} = require('react-router');
+        const {DataSourceProvider} = load('src/pages/components/data-source.tsx');
+        const Layout = load('src/pages/layout.tsx').default;
+        return React.createElement(MemoryRouter, null, React.createElement(DataSourceProvider, null, React.createElement(Layout)));
+    }});
+    const find = selector => container.querySelector(selector);
+    const click = selector => React.act(async () => find(selector).click());
+    const links = selector => Object.fromEntries(Array.from(container.querySelectorAll(selector), link => [link.textContent, link.getAttribute('href')]));
+    for (const id of ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard']) {
+        await click('#utilities-nav');
+        assert.equal(find('details.bls-appearance').open, false);
+        await click('.bls-appearance summary');
+        await pick(id);
+        await pick('dark');
+        assert.equal(find('details.bls-appearance').open, true);
+        assert.equal(find('#utilities-nav').getAttribute('aria-expanded'), 'true');
+        assert.deepEqual(links('.bls-header-links > a'), {
+            Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league', Practice: '/practice'
+        });
+        assert.deepEqual(links('.bls-utilities a.dropdown-item'), {
+            'Series Chase': '/score-utils', Practice: '/practice', 'Pinfall Data Input': '/pinfall-input'
+        });
+        await click('.bls-appearance summary');
+        assert.equal(find('details.bls-appearance').open, false);
+        assert.match(find('.bls-theme-current').textContent, / · Dark$/);
+        await click('.bls-appearance summary');
+        await click('#utilities-nav');
+        await click('#players-nav');
+        assert.deepEqual(links('#players-nav + .dropdown-menu.show a.dropdown-item'), {
+            Players: '/player', Leaderboard: '/player/leaderboard', 'Player Compare': '/player/compare',
+            'Team Compare': '/team/compare', 'Handicap Guide': '/player/handicap'
+        });
+        await click('#players-nav');
+    }
+});
 
 test('Classic retains the existing preference and all four designs remember their own light and dark modes', async t => {
     const {pick, verify, container} = await fixture(t, {'bls-theme': 'light'});
@@ -92,7 +131,7 @@ test('unknown design and mode values fall back to Classic and System before and 
 });
 
 test('blocked storage still allows switching and remembering modes in the current session', async t => {
-    const {pick, verify} = await fixture(t, {}, true);
+    const {pick, verify} = await fixture(t, {}, {blocked: true});
     verify('classic', 'dark', 'system');
     await pick('league-sheet');
     await pick('light');

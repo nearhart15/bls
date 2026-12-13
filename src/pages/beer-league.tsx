@@ -69,7 +69,7 @@ const BeerLeague:FC=()=>{
   <Tab.Container id="beer-league-tabs" activeKey={activeTab} onSelect={key => { if (key !== null) setActiveTab(key); }} mountOnEnter unmountOnExit>
    <div className="bls-beer-league-toolbar">
     <Nav variant="tabs" role="tablist" aria-label="League sections">
-     <Nav.Link as="button" type="button" eventKey="overview">{design === "classic" ? "Overview" : "Standings"}</Nav.Link>
+     <Nav.Link as="button" type="button" eventKey="overview">Overview</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="teams">Teams</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="players">Players</Nav.Link>
      <Nav.Link as="button" type="button" eventKey="leaders">Leaders</Nav.Link>
