@@ -1,6 +1,6 @@
 # Google sign-in for the Boom Board
 
-Open **Utilities → Account → Continue with Google** on the
+Open **Settings → Account → Continue with Google** on the
 [live site](https://nearhart15.github.io/bls/).
 For local testing run `npm run dev:test` and open `http://localhost:5173/bls/`.
 Use localhost because Firebase checks the hostname. If necessary run
@@ -24,7 +24,7 @@ the single-use state, audience and nonce.
 Production guests keep
 their original device settings. Preview guests use a separate key. A first login starts
 with defaults. Choose a bowler on the home page, then set the theme and
-motion under Utilities. The site saves each change automatically.
+motion under Settings. The site saves each change automatically.
 
 Each account has one Firestore document at `previewPreferences/{uid}`.
 Only the home bowler IDs for each source, selected source, design, theme

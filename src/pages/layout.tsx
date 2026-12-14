@@ -24,7 +24,7 @@ const Layout :FC = () => {
     const motion = useMotion();
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
-    const [utilitiesOpen, setUtilitiesOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
     const isPlayerCompare = location.pathname === "/player/compare";
@@ -83,13 +83,14 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/team/compare" to="/team/compare">Team Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/handicap" to="/player/handicap">Handicap Guide</NavDropdown.Item>
                             </NavDropdown>
-                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab}
-                                id="utilities-nav" show={utilitiesOpen} onToggle={setUtilitiesOpen}>
+                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab} id="utilities-nav">
                                 <NavDropdown.Item as={Link} eventKey="/score-utils" to="/score-utils">Series Chase</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
-                                <NavDropdown.Divider />
-                                {utilitiesOpen && <Suspense fallback={<span role="status">Loading themes…</span>}>
+                            </NavDropdown>
+                            <NavDropdown title="Settings" className="bls-settings" align="end" id="settings-nav"
+                                show={settingsOpen} onToggle={setSettingsOpen}>
+                                {settingsOpen && <Suspense fallback={<span role="status">Loading settings…</span>}>
                                     <ThemeSelector {...motion} />
                                 </Suspense>}
                             </NavDropdown>

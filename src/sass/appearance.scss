@@ -1,5 +1,5 @@
 // Accessible native radio groups stay open so a visitor can set both choices.
-html:has(.bls-utilities .dropdown-menu.show) { overflow-anchor: none; }
+html:has(.bls-settings .dropdown-menu.show) { overflow-anchor: none; }
 
 .bls-nav .bls-header-links .dropdown-menu {
   width: min(18rem, 100%);

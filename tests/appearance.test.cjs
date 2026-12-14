@@ -54,7 +54,7 @@ async function fixture(t, saved, {blocked = false, renderChild = () => React.cre
     }};
 }
 
-test('all themes retain the same main menu, Stats and Utilities links and reopen with Theme collapsed', async t => {
+test('all themes retain the same main menu, Stats and Utilities links and reopen Settings with Theme collapsed', async t => {
     const {pick, container} = await fixture(t, {}, {renderChild() {
         // Bootstrap binds the dropdown listeners to the current document at import.
         const {MemoryRouter} = require('react-router');
@@ -67,6 +67,10 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
     const links = selector => Object.fromEntries(Array.from(container.querySelectorAll(selector), link => [link.textContent, link.getAttribute('href')]));
     for (const id of ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard', 'cardinal', 'burnt-orange']) {
         await click('#utilities-nav');
+        assert.equal(find('.bls-utilities .bls-appearance'), null);
+        await click('#utilities-nav');
+        await click('#settings-nav');
+        assert.ok(find('.bls-settings .bls-appearance'));
         assert.equal(find('details.bls-appearance').open, false);
         await click('.bls-appearance summary');
         await pick(id);
@@ -75,7 +79,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
             Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player'
         });
         assert.equal(find('details.bls-appearance').open, true);
-        assert.equal(find('#utilities-nav').getAttribute('aria-expanded'), 'true');
+        assert.equal(find('#settings-nav').getAttribute('aria-expanded'), 'true');
         assert.deepEqual(links('.bls-header-links > a'), {
             Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league'
         });
@@ -86,7 +90,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         assert.equal(find('details.bls-appearance').open, false);
         assert.match(find('.bls-theme-current').textContent, / · Dark$/);
         await click('.bls-appearance summary');
-        await click('#utilities-nav');
+        await click('#settings-nav');
         await click('#players-nav');
         assert.deepEqual(links('#players-nav + .dropdown-menu.show a.dropdown-item'), {
             Players: '/player', Leaderboard: '/player/leaderboard', 'Player Compare': '/player/compare',
