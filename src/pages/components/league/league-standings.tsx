@@ -78,7 +78,7 @@ function DivisionComparison({selected, opponent, comparison}: {selected: BeerSta
 
 export default function LeagueStandings({standings, teams, sheetDate, renderPlayerName}: StandingsProps) {
     const id = useId();
-    const custom = useDesign() !== "classic";
+    const custom = useDesign() !== undefined;
     const [teamNumber, setTeamNumber] = useState<number>();
     const grouped = new Map<string | null, BeerStanding[]>();
     for (const row of standings) {

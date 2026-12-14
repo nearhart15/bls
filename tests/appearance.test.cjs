@@ -35,7 +35,7 @@ async function fixture(t, saved, {blocked = false, renderChild = () => React.cre
     const pick = value => React.act(async () => container.querySelector('input[value="' + value + '"]').click());
     function verify(design, mode, preference) {
         const element = dom.window.document.documentElement;
-        assert.equal(element.dataset.design ?? 'classic', design);
+        assert.equal(element.dataset.design, design);
         assert.equal(element.dataset.bsTheme, mode);
         assert.equal(element.style.colorScheme, mode);
         assert.equal(container.querySelector('input[name=bls-design]:checked').value, design);
@@ -70,7 +70,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         await click('.bls-appearance summary');
         await pick(id);
         await pick('dark');
-        assert.deepEqual(links('.bls-quick-links a'), id === 'classic' ? {} : {
+        assert.deepEqual(links('.bls-quick-links a'), {
             Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player'
         });
         assert.equal(find('details.bls-appearance').open, true);

@@ -140,7 +140,7 @@ const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, t
         return {"--bls-frame-outline": outline} as CSSProperties;
     };
     const keyPrefix = `fd-wk-${matchup.week}-${gameIdx}-`;
-    if (design !== "classic") return <>
+    if (design !== undefined) return <>
         {games?.map((game, i) => {
             const status = game?.blind ? "Absent" : game?.vacant ? "Vacant" : null;
             return <div key={keyPrefix + i} className="bb-matchup-frames">

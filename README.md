@@ -4,7 +4,7 @@ The Boom Board shows team, player, matchup and historical statistics for Pins Go
 
 ## Appearance
 
-Open **Utilities** and expand **Theme** to choose Blue Lane, League Sheet, Clubhouse, Scoreboard, Cardinal or the original Classic layout. Select **Light**, **Dark** or **System** underneath. The browser remembers the mode separately for each design. System follows the device setting. Classic is the default and keeps your existing light or dark preference. Collapse **Theme** to see the current selection in one row.
+Open **Utilities** and expand **Theme** to choose Blue Lane, League Sheet, Clubhouse, Scoreboard, Cardinal or Classic. Select **Light**, **Dark** or **System** underneath. The browser remembers the mode separately for each design. System follows the device setting. All themes share the same layout and mobile shortcuts. Classic is the default and keeps your existing light or dark preference. Collapse **Theme** to see the current selection in one row.
 
 ## Local development
 

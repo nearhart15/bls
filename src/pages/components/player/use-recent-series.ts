@@ -32,7 +32,7 @@ export function recentSeries(player: PlayerListEntry, history: BeerLeagueData[])
 
 export function useRecentSeries(player: PlayerListEntry | undefined) {
     const design = useDesign();
-    const sheet = player && design !== "classic" ? apiStats(player)?.sheet : undefined;
+    const sheet = player && design !== undefined ? apiStats(player)?.sheet : undefined;
     const key = sheet?.league?.week && sheet.league.season
         ? [sheet.league.season, sheet.league.week, sheet.generatedAt].join(":") : undefined;
     // Share the compact, same-season archive with the full-league leaderboard.

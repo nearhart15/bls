@@ -11,7 +11,6 @@ import Loader from "./components/loader";
 
 const ApiPlayerList = lazy(async () => ({default: (await import("./components/player/api-player-screens")).ApiPlayerList}));
 import {useDataSource} from "./components/data-source";
-import {useDesign} from "./components/theme";
 import TodaysLanes from "./components/home/todays-lanes";
 import BowlerLaunchpad from "./components/home/bowler-launchpad";
 import "../sass/bowler-launchpad.scss";
@@ -22,12 +21,10 @@ const REGULAR_BOWLERS = [...PINS_GO_BOOM, ...HOOKERS_AND_BOWL];
 
 const Home: FC = () => {
     const {source} = useDataSource();
-    const classic = useDesign() === "classic";
     return (
         <>
-            {!classic && <TodaysLanes/>}
-            <BowlerLaunchpad compact={!classic}/>
-            {classic && <TodaysLanes/>}
+            <TodaysLanes/>
+            <BowlerLaunchpad compact/>
             <div className="mb-3"><NewsHighlights shoutOuts /></div>
 
             {source === "api" ? (

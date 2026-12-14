@@ -310,7 +310,7 @@
 
 [data-design="league-sheet"] .bb-home {
     --corner: 0;
-    .bb-home-hero, .bb-home-card { border: 0; border-block-start: 2px solid var(--bb-text); background: var(--bb-bg); padding-inline: 0; }
+    .bb-home-hero, .bb-home-card { border: 0; border-block-start: 2px solid var(--bb-text); background: var(--bb-bg); }
     .bb-home-hero::before { width: 36%; background-size: contain; mask-image: none; mix-blend-mode: multiply; }
     .bb-home-action, .bb-home-total { border-radius: 0; }
     .bb-home-identity p, thead th { font-family: ui-monospace, monospace; text-transform: uppercase; }

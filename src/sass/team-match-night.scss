@@ -327,7 +327,6 @@ html[data-design="clubhouse"] .bls-match-night .bls-match-night-heading {
 html[data-design="league-sheet"] .bls-match-night .bls-match-night-heading {
   background: transparent;
   border-width: 0 0 2px;
-  padding-inline: 0;
   .bb-match-art { mask-image: none; background-size: contain; mix-blend-mode: multiply; }
 }
 html[data-design="league-sheet"][data-bs-theme="dark"] .bls-match-night-heading .bb-match-art {
