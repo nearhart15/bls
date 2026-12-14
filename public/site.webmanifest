@@ -5,7 +5,7 @@
   "scope": "./",
   "background_color": "#071c34",
   "icons": [
-    {"src": "icons/boom-board-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/boom-board-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "icons/boom-board-dark-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/boom-board-dark-512.png", "sizes": "512x512", "type": "image/png"}
   ]
 }
