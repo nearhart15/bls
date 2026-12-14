@@ -4,7 +4,7 @@
   var design, mode;
   try {
     design = localStorage.getItem('bls-design');
-    if (['blue-lane', 'league-sheet', 'clubhouse', 'scoreboard'].includes(design)) {
+    if (['blue-lane', 'league-sheet', 'clubhouse', 'scoreboard', 'cardinal'].includes(design)) {
       root.dataset.design = design;
     }
     mode = localStorage.getItem(root.dataset.design ? 'bls-theme.' + design : 'bls-theme');

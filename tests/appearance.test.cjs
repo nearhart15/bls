@@ -64,7 +64,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
     const find = selector => container.querySelector(selector);
     const click = selector => React.act(async () => find(selector).click());
     const links = selector => Object.fromEntries(Array.from(container.querySelectorAll(selector), link => [link.textContent, link.getAttribute('href')]));
-    for (const id of ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard']) {
+    for (const id of ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard', 'cardinal']) {
         await click('#utilities-nav');
         assert.equal(find('details.bls-appearance').open, false);
         await click('.bls-appearance summary');
@@ -95,10 +95,10 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
     }
 });
 
-test('Classic retains the existing preference and all four designs remember their own light and dark modes', async t => {
+test('Classic retains the existing preference and each design remembers its own light and dark modes', async t => {
     const {pick, verify, container} = await fixture(t, {'bls-theme': 'light'});
     verify('classic', 'light', 'light');
-    const designs = ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard'];
+    const designs = ['classic', 'blue-lane', 'league-sheet', 'clubhouse', 'scoreboard', 'cardinal'];
     assert.deepEqual(Array.from(container.querySelectorAll('input[name=bls-design]'), input => input.value), designs);
     for (const design of designs.slice(1)) {
         await pick(design);

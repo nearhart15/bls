@@ -7,6 +7,7 @@ export const designs = {
     "league-sheet": "League Sheet",
     clubhouse: "Clubhouse",
     scoreboard: "Scoreboard",
+    cardinal: "Cardinal",
 } as const;
 export type Design = keyof typeof designs;
 export type ThemeMode = "light" | "dark";
