@@ -52,7 +52,7 @@ function display(value: number | null, integer = false): string {
 }
 
 const CompareBar: FC<{metric: Metric; teamA: TrackedLeagueTeam; teamB: TrackedLeagueTeam}> = ({metric, teamA, teamB}) => {
-    return <ComparisonBar label={metric.label} valueA={metric.get(teamA)} valueB={metric.get(teamB)} lowerIsBetter={metric.lowerIsBetter} format={value=>display(value,metric.integer)}/>;
+    return <ComparisonBar paired={metric.key === "average" || metric.key === "handicap"} label={metric.label} valueA={metric.get(teamA)} valueB={metric.get(teamB)} lowerIsBetter={metric.lowerIsBetter} format={value=>display(value,metric.integer)}/>;
 };
 const TeamRosterCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; opponent?: TrackedLeagueTeam}> = ({side, team, opponent}) => {
     const color = side === "a" ? COLOR_A : COLOR_B;

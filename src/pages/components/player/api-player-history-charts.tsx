@@ -1,9 +1,10 @@
 /* Historical API player charts © 2026 */
 
-import {type FC, useCallback, useMemo, useState} from "react";
+import {type FC, useCallback, useMemo, useRef, useState} from "react";
 import type {ApexOptions} from "apexcharts";
 import {Form} from "react-bootstrap";
 
+import {motionEnabled} from "../motion";
 import Chart from "../charts/safe-chart";
 import {baseChartOptions, chartPalette} from "../charts/chart-theme";
 import {useTheme} from "../theme";
@@ -37,6 +38,10 @@ function dateValue(date: string): number {
 
 const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe, onTimeframeChange}) => {
     const {theme, design} = useTheme();
+    const plot = useRef<HTMLDivElement>(null);
+    const pendingRange = useRef<ApiPlayerTimeframe | null>(null);
+    const [overlay, setOverlay] = useState(true);
+    const [showPeak, setShowPeak] = useState(false);
     const [metric, setMetric] = useState<ApiPlayerProgressMetric>("average");
     const points = useMemo(
         () => pointsForApiPlayerTimeframe(historical.history, timeframe),
@@ -98,11 +103,29 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
               leagueSeries,
           ];
 
+    const hasLeague = leagueProgress.some(point => point.value != null);
+    if (!overlay || !hasLeague) chartSeries.pop();
+    const firstValue = progress.find(point => point.value != null);
+    const lastValue = [...progress].reverse().find(point => point.value != null);
+    const change = firstValue?.value != null && lastValue?.value != null && firstValue.date !== lastValue.date
+        ? lastValue.value - firstValue.value : undefined;
+    const peak = progress.reduce<typeof progress[number] | undefined>((best, point) =>
+        point.value != null && (best?.value == null || point.value > best.value) ? point : best, undefined);
     const chartOptions: ApexOptions = {
+        annotations: {points: showPeak && peak?.value != null ? [{
+            x: dateValue(peak.date), y: peak.value, marker: {size: 6, fillColor: palette.series[0], strokeColor: palette.tooltipBg},
+        }] : []},
         ...chartBase,
         chart: {
             ...chartBase.chart,
             id: `api-player-progress-${historical.sourcePlayerId}-${metric}`,
+            // Only the completed, requested range update gets a cue. Axes and values stay final.
+            events: {updated: () => {
+                if (pendingRange.current !== timeframe) return;
+                pendingRange.current = null;
+                if (motionEnabled()) plot.current?.querySelector(".apexcharts-line-series")?.animate?.(
+                    [{opacity: .55}, {opacity: 1}], {duration: 280, easing: "ease-out"});
+            }},
             height: 390,
             type: "line",
         },
@@ -142,7 +165,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
             y: {
                 formatter: (value, opts) => {
                     if (value == null) return "—";
-                    const isLeagueAverage = opts?.seriesIndex === chartSeries.length - 1;
+                    const isLeagueAverage = overlay && hasLeague && opts?.seriesIndex === chartSeries.length - 1;
                     if (metricOption.integer && isLeagueAverage) return Number(value).toFixed(1);
                     return metricOption.integer ? Math.round(Number(value)).toLocaleString() : Number(value).toFixed(1);
                 },
@@ -167,7 +190,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
                             id="api-player-progress-stat"
                             size="sm"
                             value={metric}
-                            onChange={event => { setMetric(event.target.value as ApiPlayerProgressMetric); }}
+                            onChange={event => { pendingRange.current = null; setShowPeak(false); setMetric(event.target.value as ApiPlayerProgressMetric); }}
                         >
                             {API_PLAYER_PROGRESS_OPTIONS.map(option => (
                                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -180,7 +203,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
                             id="api-player-timeframe"
                             size="sm"
                             value={timeframe}
-                            onChange={event => { onTimeframeChange(event.target.value as ApiPlayerTimeframe); }}
+                            onChange={event => { pendingRange.current = event.target.value as ApiPlayerTimeframe; setShowPeak(false); onTimeframeChange(pendingRange.current); }}
                         >
                             {API_PLAYER_TIMEFRAME_OPTIONS.map(option => (
                                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -194,9 +217,17 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
             </p>
             <div className="bls-surface-card p-2 p-md-3">
                 {hasValues ? (
-                    <div className="bls-chart pb-3">
+                    <div ref={plot} className="bls-chart pb-3">
+                        <div className="d-flex gap-2 flex-wrap align-items-center">
+                            {hasLeague && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={overlay}
+                                onClick={() => { setOverlay(!overlay); }}>League Avg {overlay ? "on" : "off"}</button>}
+                            {peak && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={showPeak}
+                                onClick={() => { setShowPeak(!showPeak); }}>Show peak</button>}
+                            {change != null && <small>{firstValue?.date} → {lastValue?.date} · {change.toLocaleString("en-US", {signDisplay: "exceptZero"})}</small>}
+                            {showPeak && peak && <span role="status">A.B.C. · {peak.date} · {metricOption.label} {peak.value?.toLocaleString()}</span>}
+                        </div>
                         <Chart
-                            key={`progress-${design}-${theme}-${historical.sourcePlayerId}-${timeframe}-${metric}-${points.length}`}
+                            key={`progress-${design}-${theme}-${historical.sourcePlayerId}-${metric}`}
                             options={chartOptions}
                             series={chartSeries}
                             type="line"

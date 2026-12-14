@@ -54,7 +54,7 @@ function drawPreview(canvas: HTMLCanvasElement, bitmap: ImageBitmap, regions: Pi
 
 function PinDeckEditor({deck, rolls, onChange}: {deck: PinDeck; rolls: string[]; onChange: (next: PinDeck) => void}) {
     const issue = deckIssue(deck, rolls);
-    return <div className={`bls-pinfall-frame ${issue ? "bls-pinfall-frame-issue" : ""}`}>
+    return <div tabIndex={issue ? -1 : undefined} aria-label={issue ?? undefined} className={`bls-pinfall-frame ${issue ? "bls-pinfall-frame-issue" : ""}`}>
         <div className="bls-pinfall-frame-label">{rolls.join("") || "—"}</div>
         <div className="bls-pinfall-deck" role="group" aria-label={`Pin leave for frame ${rolls.join("")}`}>
             {PIN_POINTS.map(([x, y], index) => <button key={index} type="button" className={`bls-pinfall-pin bls-pinfall-pin-${deck[index]}`} style={{left: `${x / 55 * 100}%`, top: `${y / 50 * 100}%`}} aria-label={`Pin ${index + 1}: ${deck[index] === 2 ? "picked up on second ball" : deck[index] === 1 ? "left standing" : "down on first ball"}`} onClick={() => { const next = [...deck]; next[index] = ((next[index] + 1) % 3) as PinState; onChange(next); }}>{index + 1}</button>)}
@@ -117,6 +117,15 @@ function PinfallInputForm({token}: {token: string}) {
     const scoredPlayers = matchup?.scores?.playerScores.filter(player => player.games.length === 3 && player.games.every(game => game.inFrames.length === 10)) ?? [];
     const playerChoices = team?.roster.filter(item => item.id && !savedKeys.has(pinfallKey({leagueId: details?.id ?? "", teamId: team.id ?? "", week, playerId: item.id}))) ?? [];
     const draft = drafts[playerId];
+    const issueList = useRef<HTMLDivElement>(null);
+    const lastIssue = useRef(-1);
+    function nextIssue() {
+        const issues = issueList.current?.querySelectorAll<HTMLElement>(".bls-pinfall-frame-issue");
+        if (!issues?.length) return;
+        lastIssue.current = (lastIssue.current + 1) % issues.length;
+        const issue = issues[lastIssue.current];
+        issue.focus();
+    }
     const recordedPlayer = scoredPlayers.find(item => item.player === playerId);
     const player = recordedPlayer ?? (playerId && playerChoices.some(item => item.id === playerId) ? playerFromMarks(playerId, draft) : undefined);
 
@@ -156,6 +165,7 @@ function PinfallInputForm({token}: {token: string}) {
         return {x: Math.max(0, Math.min(canvas.width, (event.clientX - bounds.left) * canvas.width / bounds.width)), y: Math.max(0, Math.min(canvas.height, (event.clientY - bounds.top) * canvas.height / bounds.height))};
     }
     function startDrag(event: PointerEvent<HTMLCanvasElement>) {
+        if (busy) return;
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
         dragStart.current = point(event);
@@ -188,11 +198,13 @@ function PinfallInputForm({token}: {token: string}) {
                 const {readPhotoFrameRow} = await import("../data/practice/practice-photo-ocr");
                 const marks: string[][] = [];
                 for (const region of draft.regions) {
-                    marks.push(await readPhotoFrameRow(bitmap, bitmap.width, bitmap.height, {x: region.x, y: region.y + region.height * 1.05, width: region.width, height: region.height * .55}, frame => { if (frame === 1) setMessage(`Reading game ${marks.length + 1} of 3…`); }));
+                    marks.push(await readPhotoFrameRow(bitmap, bitmap.width, bitmap.height, {x: region.x, y: region.y + region.height * 1.05, width: region.width, height: region.height * .55}, frame => { if (bitmapRef.current === bitmap && frame === 1) setMessage(`Reading game ${marks.length + 1} of 3…`); }));
                 }
+                if (bitmapRef.current !== bitmap) return;
                 updateDraft({...draft, decks, marks, reviewedGames: [false, false, false], confirmed: false});
                 setMessage("Pin diagrams and frame scores read. Correct every frame against the photo before confirming.");
             } catch {
+                if (bitmapRef.current !== bitmap) return;
                 setMessage("Pin diagrams were read, but frame scores could not be read. Enter the frame marks below.");
             } finally { setBusy(false); }
         } catch (error) { setMessage(error instanceof Error ? error.message : "Could not read the pin diagrams."); }
@@ -243,19 +255,25 @@ function PinfallInputForm({token}: {token: string}) {
                 <Form.Group className="col-md-6"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(""); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>Bowler</Form.Label><Form.Select value={playerId} disabled={busy} onChange={event => { setPlayerId(event.target.value); setActiveGame(0); }}><option value="">Choose a bowler</option>{playerChoices.map(item => <option value={item.id} key={item.id}>{item.name ?? item.id}{drafts[item.id ?? ""]?.confirmed ? " ✓" : ""}</option>)}</Form.Select></Form.Group>
             </div>
-            {player && <div className="mt-4"><Form.Group><Form.Label>Scorecard image for {team?.roster.find(item => item.id === playerId)?.name ?? playerId}</Form.Label><Form.Control type="file" accept="image/*" onChange={selectPhoto} /><Form.Text>One image shows this bowler’s three games. Up to four bowlers can be added for the selected night.</Form.Text></Form.Group></div>}
+            {player && <div className="mt-4"><Form.Group><Form.Label>Scorecard image for {team?.roster.find(item => item.id === playerId)?.name ?? playerId}</Form.Label><Form.Control type="file" accept="image/*" disabled={busy} onChange={selectPhoto} /><Form.Text>One image shows this bowler’s three games. Up to four bowlers can be added for the selected night.</Form.Text></Form.Group></div>}
             {draft && player && <div className="mt-4"><h2 className="h5">{draft.file.name}</h2><p className="small">The three boxes should cover only the pin diagrams across frames 1–10. Select a game below, then drag its box on the photo if it needs adjusting.</p>
+                <div className="bb-review-stage" role="status">
+                    {draft.confirmed ? "Bowler confirmed" : draft.reviewedGames.every(Boolean) ? "Ready to confirm" :
+                        busy ? "Reading image…" : draft.decks ? "Review · " + draft.reviewedGames.filter(Boolean).length + " of 3 games checked" : "Check the selection"}
+                </div>
                 <div className="d-flex gap-2 mb-2">{[0, 1, 2].map(game => <Button type="button" size="sm" key={game} variant={game === activeGame ? "primary" : "outline-primary"} onClick={() => { setActiveGame(game); }}>Game {game + 1}</Button>)}</div>
-                <canvas ref={canvasRef} className="bls-pinfall-photo" role="img" aria-label="Scorecard image with adjustable game pin-diagram rows" onPointerDown={startDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} />
+                <canvas data-reading={Boolean(draft.decks)} ref={canvasRef} className="bls-pinfall-photo" role="img" aria-label="Scorecard image with adjustable game pin-diagram rows" onPointerDown={startDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} />
                 <div className="mt-2"><Button type="button" variant="outline-primary" disabled={busy} onClick={() => { void readPhoto(); }}>{busy ? "Reading photo…" : recordedPlayer ? "Read pin diagrams" : "Read pin diagrams and scores"}</Button></div>
                 {draft.decks && <div className="mt-4"><p className="small">Tap a pin to cycle through down on first ball, outlined and left standing, then green and hit on the second ball. Correct all frame marks before reviewing.</p>
                     <h3 className="h6">Game {activeGame + 1} · {player.games[activeGame].inFrames.every(frame => frame.length > 0) ? `${player.games[activeGame].scratchScore} pins` : "scores needed"}</h3>
-                    <div className="bls-pinfall-frames">{player.games[activeGame].inFrames.map((rolls, frame) => <div key={frame}><div className="small fw-semibold">Frame {frame + 1}</div>{!recordedPlayer && <Form.Control size="sm" className="mb-2" aria-label={`Game ${activeGame + 1}, frame ${frame + 1} score marks`} value={draft.marks[activeGame][frame]} maxLength={frame === 9 ? 6 : 4} onChange={event => { const marks = draft.marks.map((row, game) => game === activeGame ? row.map((value, index) => index === frame ? event.target.value.toUpperCase() : value) : row); updateDraft({...draft, marks, reviewedGames: draft.reviewedGames.map((value, game) => game === activeGame ? false : value), confirmed: false}); }} /> }<PinDeckEditor deck={draft.decks![activeGame][frame]} rolls={rolls} onChange={next => { changeDeck(activeGame, frame, next); }} /></div>)}</div>
+                    {player.games[activeGame].inFrames.some((rolls, frame) => deckIssue(draft.decks![activeGame][frame], rolls)) &&
+                        <button type="button" className="btn btn-sm btn-outline-primary mb-2" onClick={nextIssue}>Next issue</button>}
+                    <div ref={issueList} className="bls-pinfall-frames">{player.games[activeGame].inFrames.map((rolls, frame) => <div key={frame}><div className="small fw-semibold">Frame {frame + 1}</div>{!recordedPlayer && <Form.Control size="sm" className="mb-2" aria-label={`Game ${activeGame + 1}, frame ${frame + 1} score marks`} value={draft.marks[activeGame][frame]} maxLength={frame === 9 ? 6 : 4} onChange={event => { const marks = draft.marks.map((row, game) => game === activeGame ? row.map((value, index) => index === frame ? event.target.value.toUpperCase() : value) : row); updateDraft({...draft, marks, reviewedGames: draft.reviewedGames.map((value, game) => game === activeGame ? false : value), confirmed: false}); }} /> }<PinDeckEditor deck={draft.decks![activeGame][frame]} rolls={rolls} onChange={next => { changeDeck(activeGame, frame, next); }} /></div>)}</div>
                     <div className="d-flex flex-wrap gap-2 mt-3"><Button type="button" variant="outline-primary" disabled={draft.reviewedGames[activeGame] || player.games[activeGame].inFrames.some((rolls, frame) => deckIssue(draft.decks![activeGame][frame], rolls))} onClick={() => { updateDraft({...draft, reviewedGames: draft.reviewedGames.map((value, index) => index === activeGame ? true : value)}); }}>{draft.reviewedGames[activeGame] ? "Game reviewed" : `Mark game ${activeGame + 1} reviewed`}</Button>
                     <Button type="button" onClick={confirmPlayer} disabled={draft.confirmed || !draft.reviewedGames.every(Boolean)}>{draft.confirmed ? "Bowler confirmed" : "Confirm this bowler"}</Button></div>
                 </div>}
             </div>}
-            {message && <Alert variant={message.startsWith("Saved pinfall") || message.startsWith("Bowler confirmed") ? "success" : "info"} className="mt-3" role="status">{message}</Alert>}
+            {message && <Alert variant={message.startsWith("Saved pinfall") || message.startsWith("Bowler confirmed") ? "success" : "info"} className="mt-3" role="status">{message.startsWith("Saved pinfall") && <span aria-hidden="true">✓ </span>}{message}</Alert>}
             {Object.values(drafts).some(item => item.confirmed) && <div className="mt-4"><p>{Object.values(drafts).filter(item => item.confirmed).length} of up to 4 bowlers confirmed.</p><Button type="button" disabled={busy} onClick={() => { void saveData(); }}>{busy ? "Saving…" : "Save reviewed data to BLS"}</Button></div>}
         </CardBody></Card>
     </div>;

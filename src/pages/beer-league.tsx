@@ -5,7 +5,7 @@ import {SandbaggerLeaderboard} from "./components/league/sandbagger-leaderboard"
 import {RankingTable} from "./components/player/ranking-table";
 import {beerSheetFetcher as beerLeagueFetcher, apiPlayerId, normalizePlayerName as normalizeName, type BeerLeagueData, type BeerPlayer} from "../data/league/beer-sheet";
 import {SortHeader} from "./components/sort-header";
-import {type FC,useCallback,useMemo,useState} from "react";
+import {memo,type FC,useCallback,useMemo,useState} from "react";
 import {Link} from "react-router";
 import {Accordion,Alert,Card,Col,Form,Nav,Row,Spinner,Tab,Table} from "react-bootstrap";
 import {Search} from "react-bootstrap-icons";
@@ -16,6 +16,22 @@ import {safeArapahoeLink} from "../data/utils/safe-link";
 type PlayerSortKey="name"|"teamName"|"average"|"handicap"|"games"|"pins"|"highGame"|"highSeries";
 interface LeaguePlayerRow extends BeerPlayer{teamNumber:number|null;teamName:string;division:string|null;isSub:boolean;apiPlayerId:string;framePlayer?:PlayerListEntry}
 
+
+const renderPlayerName = (p: LeaguePlayerRow) =>
+    <Link to={`/player/${p.framePlayer?.id ?? p.apiPlayerId}`} className="fw-semibold text-decoration-none">{p.name}</Link>;
+
+// Resort by moving the existing rows. Re-render cells only when their data changes.
+const PlayerRow = memo(function PlayerRow({player}: {player: LeaguePlayerRow}) {
+    return <tr>
+        <td>{renderPlayerName(player)}</td><td>{player.teamName}</td>
+        <td className="text-end">{player.average || "—"}</td>
+        <td className="text-end">{player.handicap || "—"}</td>
+        <td className="text-end">{player.games}</td>
+        <td className="text-end">{player.pins.toLocaleString()}</td>
+        <td className="text-end">{player.highGame || "—"}</td>
+        <td className="text-end">{player.highSeries || "—"}</td>
+    </tr>;
+});
 
 const BEER_LEAGUE_CACHE_CATEGORY = "beer-league-import-v1";
 function errorMessage(error:unknown){return error instanceof Error?error.message:typeof error==="string"?error:"Unknown error";}
@@ -36,7 +52,6 @@ const BeerLeague:FC=()=>{
  const leaders=useMemo(()=>{const e=activePlayers.filter(p=>!p.isSub);return{byAverage:[...e].sort((a,b)=>b.average-a.average||b.games-a.games).slice(0,10),byHighGame:[...e].sort((a,b)=>b.highGame-a.highGame||b.average-a.average).slice(0,10),byHighSeries:[...e].sort((a,b)=>b.highSeries-a.highSeries||b.average-a.average).slice(0,10),byPins:[...e].sort((a,b)=>b.pins-a.pins||b.games-a.games).slice(0,10)};},[activePlayers]);
  if(error)return <Alert variant="danger">Could not load the imported Beer League data: {errorMessage(error)}</Alert>;if(isLoading||!data)return <div className="d-flex align-items-center gap-2"><Spinner size="sm"/><span>Loading Beer League data…</span></div>;
  const playerSortHeader=(key:PlayerSortKey,label:string)=><SortHeader nativeButton key={key} label={label} sortKey={key} active={playerSort.key} dir={playerSort.direction} className={key==="name"||key==="teamName"?undefined:"text-end"} onSort={next=>setPlayerSort(current=>({key:next,direction:current.key===next?(current.direction==="asc"?"desc":"asc"):(next==="name"||next==="teamName"?"asc":"desc")}))}/>;
- const renderPlayerName=(p:LeaguePlayerRow)=><Link to={`/player/${p.framePlayer?.id??p.apiPlayerId}`} className="fw-semibold text-decoration-none">{p.name}</Link>;
  const leaderTable=(players:LeaguePlayerRow[],value:(p:LeaguePlayerRow)=>number,label:string)=><RankingTable compact rows={players} rowKey={p=>`${label}-${p.teamNumber}-${p.name}`} renderName={renderPlayerName} teamName={p=>p.teamName} value={p=>value(p).toLocaleString()} valueLabel={label}/>;
  const sourcePdf = safeArapahoeLink(data.source?.pdfUrl ?? undefined);
  return <div className="bls-beer-league">
@@ -78,6 +93,7 @@ const BeerLeague:FC=()=>{
      <Search aria-hidden="true" />
      <Form.Control type="search" value={playerSearch} onChange={e => setPlayerSearch(e.target.value)}
          placeholder="Search bowler or team" aria-label="Search bowler or team" />
+     <small className="bb-filter-count">{visiblePlayers.length} results</small>
     </div>}
    </div>
    <Tab.Content>
@@ -89,7 +105,7 @@ const BeerLeague:FC=()=>{
         }}/>
    </Tab.Pane>
    <Tab.Pane eventKey="teams"><Accordion alwaysOpen>{data.teams.map((team,index)=><Accordion.Item eventKey={String(index)} key={team.number}><Accordion.Header><span className="fw-semibold me-2">#{team.number} {team.name}</span>{team.place!=null&&<span className="text-body-secondary small">· {team.division?`${team.division} · `:""}#{team.place} · {team.won}-{team.lost}</span>}</Accordion.Header><Accordion.Body className="p-0"><div className="table-responsive"><Table className="mb-0 align-middle"><thead><tr><th>Bowler</th><th className="text-end">Avg</th><th className="text-end">HDCP</th><th className="text-end">Games</th><th className="text-end">Pins</th><th className="text-end">High</th><th className="text-end">Series</th><th className="text-end d-none d-md-table-cell">Latest</th></tr></thead><tbody>{team.players.map(player=>{const row=playerByTeamAndName.get(`${team.number}:${normalizeName(player.name)}`);return <tr key={`${team.number}-${player.name}`}><td>{row?renderPlayerName(row):player.name}</td><td className="text-end">{player.average||"—"}</td><td className="text-end">{player.handicap||"—"}</td><td className="text-end">{player.games}</td><td className="text-end">{player.pins.toLocaleString()}</td><td className="text-end">{player.highGame||"—"}</td><td className="text-end">{player.highSeries||"—"}</td><td className="text-end d-none d-md-table-cell">{player.weekScoresRaw.length?player.weekScoresRaw.join(" / "):"—"}</td></tr>;})}</tbody></Table></div></Accordion.Body></Accordion.Item>)}</Accordion></Tab.Pane>
-   <Tab.Pane eventKey="players"><Card><Card.Body className="p-0"><div className="table-responsive"><Table className="mb-0 align-middle"><thead><tr>{playerSortHeader("name","Bowler")}{playerSortHeader("teamName","Team")}{playerSortHeader("average","Avg")}{playerSortHeader("handicap","HDCP")}{playerSortHeader("games","Games")}{playerSortHeader("pins","Pins")}{playerSortHeader("highGame","High")}{playerSortHeader("highSeries","Series")}</tr></thead><tbody>{visiblePlayers.map(p=><tr key={`${p.isSub?"sub":p.teamNumber}-${p.name}`}><td>{renderPlayerName(p)}</td><td>{p.teamName}</td><td className="text-end">{p.average||"—"}</td><td className="text-end">{p.handicap||"—"}</td><td className="text-end">{p.games}</td><td className="text-end">{p.pins.toLocaleString()}</td><td className="text-end">{p.highGame||"—"}</td><td className="text-end">{p.highSeries||"—"}</td></tr>)}</tbody></Table></div></Card.Body></Card><p className="small text-body-secondary mt-2 mb-0">Every bowler name links directly to a player profile. Bowlers with frame data open their full BLS profile; website-only bowlers open their API league-sheet profile.</p></Tab.Pane>
+   <Tab.Pane eventKey="players"><Card><Card.Body className="p-0"><div className="table-responsive"><Table className="mb-0 align-middle"><thead><tr>{playerSortHeader("name","Bowler")}{playerSortHeader("teamName","Team")}{playerSortHeader("average","Avg")}{playerSortHeader("handicap","HDCP")}{playerSortHeader("games","Games")}{playerSortHeader("pins","Pins")}{playerSortHeader("highGame","High")}{playerSortHeader("highSeries","Series")}</tr></thead><tbody>{visiblePlayers.map(p => <PlayerRow key={p.apiPlayerId} player={p}/> )}</tbody></Table></div></Card.Body></Card><p className="small text-body-secondary mt-2 mb-0">Every bowler name links directly to a player profile. Bowlers with frame data open their full BLS profile; website-only bowlers open their API league-sheet profile.</p></Tab.Pane>
    <Tab.Pane eventKey="leaders"><Row className="g-4"><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Average Leaders</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byAverage,p=>p.average,"Avg")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Game</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighGame,p=>p.highGame,"Game")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Series</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighSeries,p=>p.highSeries,"Series")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Total Pinfall</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byPins,p=>p.pins,"Pins")}</Card.Body></Card></Col></Row><SandbaggerLeaderboard players={allPlayers} current={data}/></Tab.Pane>
    </Tab.Content>
   </Tab.Container>

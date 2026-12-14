@@ -65,9 +65,9 @@ function DivisionComparison({selected, opponent, comparison}: {selected: BeerSta
             const max = Math.max(1, selected[field], opponent[field]);
             return <div key={field} className="bb-compare-metric">
                 <strong>{label}</strong>
-                {pair.map(row => <div key={row.number}>
+                {pair.map(row => <div key={row === selected ? "selected" : "opponent"}>
                     <span className="visually-hidden">{row.name} </span>
-                    <span className="bb-compare-bar" style={{width: row[field] / max * 100 + "%"}}/>
+                    <span className="bb-compare-bar" style={{transform: "scaleX(" + row[field] / max + ")"}}/>
                     <span>{points.format(row[field])}</span>
                 </div>)}
             </div>;
@@ -143,6 +143,9 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                 <h2 id={id + "-title"} aria-live="polite" aria-atomic="true">
                     <strong>{selected.name} · #{selected.place}</strong> {gapText} · {points.format(selected.won)} points
                 </h2>
+                <div className="bb-points-track" aria-hidden="true">
+                    <span style={{transform: "scaleX(" + Math.max(0, selected.won / maxPoints) + ")"}}/>
+                </div>
             </header>
             <div className={opponent ? "bb-division-layout" : undefined}>
                 <DivisionTable key={divisionIndex} rows={division.rows} selected={selected} choose={setTeamNumber}/>

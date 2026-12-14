@@ -1,3 +1,4 @@
+import "../../sass/feedback.scss";
 import {NavLink} from "react-router";
 import {BarChartLine, House, People, Trophy} from "react-bootstrap-icons";
 
