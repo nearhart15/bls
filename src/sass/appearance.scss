@@ -342,6 +342,17 @@ html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
     .nav-link:is(.active,.show) { background: var(--lane-deep); }
     .bls-header-sources { background: var(--bb-surface); --masthead-accent: var(--bb-accent); }
   }
+
+  .bls-main .bb-sheet-heading .bb-sheet-art, .bls-main .bls-match-night .bb-match-art {
+    background-position: 84% 20%;
+    @media (max-width: 767.98px) {
+      align-self: center;
+      width: 100%;
+      aspect-ratio: 1.4;
+      min-height: 0;
+      max-height: 7rem;
+    }
+  }
 }
 
 html[data-design="clubhouse"] {
@@ -355,8 +366,17 @@ html[data-design="clubhouse"] {
   }
 }
 
+// Keep the artwork overrides more specific than the lazy-loaded page styles.
+@mixin theme-art {
+  .bls-main {
+    .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-match-night .bb-match-art {
+      @content;
+    }
+  }
+}
+
 html:is([data-design="league-sheet"], [data-design="clubhouse"]) {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     mask-image: none;
     background-size: contain;
     background-position: center;
@@ -364,20 +384,28 @@ html:is([data-design="league-sheet"], [data-design="clubhouse"]) {
   .bb-home .bb-home-hero::before { width: 36%; }
 }
 html[data-design="clubhouse"] {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     background-color: #08392e;
     mask-image: linear-gradient(90deg, transparent, black 22%);
   }
 }
 html[data-design="league-sheet"] {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     mix-blend-mode: multiply;
   }
   &[data-bs-theme="dark"] {
-    .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+    @include theme-art {
       filter: invert(1) hue-rotate(180deg);
       mix-blend-mode: screen;
     }
   }
 }
 html[data-design="scoreboard"] .bb-home .bb-home-hero::before { width: 48%; }
+
+@media (max-width: 767.98px) {
+  // The mobile banner is 5.3rem high. Limit its width to the artwork's aspect ratio.
+  html:is([data-design="cardinal"], [data-design="burnt-orange"], [data-design="blue-lane"]) {
+    .bb-home-hero::before { max-width: 13.75rem; }
+  }
+  html[data-design="scoreboard"] .bb-home-hero::before { max-width: 10.6rem; }
+}

@@ -147,21 +147,37 @@ test('System follows device changes and clears only the current override', async
     verify('scoreboard', 'dark', 'dark');
 });
 
-test('Home Screen icons follow the device independently of the page mode', () => {
-    const icon = {href: '/bls/icons/boom-board-dark-180.png'};
-    const manifest = {href: '/bls/site.webmanifest'};
+test('browser and Home Screen icons follow the device independently of the page mode', t => {
+    const {JSDOM} = require('jsdom');
+    const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').replaceAll('%BASE_URL%', '/bls/');
+    const dom = new JSDOM(html, {url: 'https://example.test/bls/'});
+    t.after(() => dom.window.close());
+    const {document} = dom.window;
     const device = new EventTarget();
     device.matches = false;
-    const root = {dataset: {}, style: {}};
-    vm.runInNewContext(startup, {document: {documentElement: root, querySelectorAll: () => [icon, manifest]},
+    vm.runInNewContext(startup, {document,
         localStorage: {getItem: key => key === 'bls-theme' ? 'dark' : null}, window: {matchMedia: () => device}});
-    assert.equal(root.dataset.bsTheme, 'dark');
-    assert.equal(icon.href, '/bls/icons/boom-board-180.png');
-    assert.equal(manifest.href, '/bls/site-light.webmanifest');
+
+    function verifyIcons(dark) {
+        const prefix = dark ? 'boom-board-dark-' : 'boom-board-';
+        const manifest = dark ? 'site.webmanifest' : 'site-light.webmanifest';
+        assert.equal(new URL(document.querySelector('link[rel="manifest"]').href).pathname, '/bls/' + manifest);
+        const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+        const icons = Array.from(links, link => ({src: link.href, sizes: link.getAttribute('sizes')}));
+        icons.push(...JSON.parse(fs.readFileSync(path.join(__dirname, '../public', manifest), 'utf8')).icons);
+        assert.deepEqual(icons.map(icon => icon.sizes).sort(), ['180x180', '192x192', '32x32', '512x512', '64x64']);
+        for (const {src, sizes} of icons) {
+            const filename = prefix + sizes.split('x')[0] + '.png';
+            assert.equal(new URL(src, document.baseURI).pathname, '/bls/icons/' + filename);
+            const png = fs.readFileSync(path.join(__dirname, '../public/icons', filename));
+            assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes);
+        }
+    }
+    assert.equal(document.documentElement.dataset.bsTheme, 'dark');
+    verifyIcons(false);
     device.matches = true;
     device.dispatchEvent(new Event('change'));
-    assert.equal(icon.href, '/bls/icons/boom-board-dark-180.png');
-    assert.equal(manifest.href, '/bls/site.webmanifest');
+    verifyIcons(true);
 });
 
 test('unknown design and mode values fall back to Classic and System before and after mount', async t => {
