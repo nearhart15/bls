@@ -13,16 +13,16 @@ const localServerOptions = {
     allowedHosts: ["localhost", "127.0.0.1"],
 };
 
-function previewAccounts(): Plugin {
-  let preview = false;
+function accountsPlugin(): Plugin {
+  let enabled = false;
   return {
-    name: "bls-preview-accounts",
-    config(config, {mode}) {
-      preview = mode === "test-copy" || config.base === "/bls/preview/beer-league-pdf-import-test/";
-      return {define: {"import.meta.env.ACCOUNTS": JSON.stringify(preview)}};
+    name: "bls-accounts",
+    config(_, {mode}) {
+      enabled = mode === "production" || mode === "test-copy";
+      return {define: {"import.meta.env.ACCOUNTS": JSON.stringify(enabled)}};
     },
     transformIndexHtml(html) {
-      if (!preview) return html;
+      if (!enabled) return html;
       return html
         .replace("script-src 'self'", "script-src 'self' https://apis.google.com")
         .replace("frame-src 'none'", "frame-src https://boom-board-c5cc5.firebaseapp.com")
@@ -45,7 +45,7 @@ export default defineConfig(({command}) => ({
           .replace("; upgrade-insecure-requests", "");
       },
     },
-    previewAccounts(),
+    accountsPlugin(),
   ],
   build: {
     copyPublicDir: false,

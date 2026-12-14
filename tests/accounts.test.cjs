@@ -21,7 +21,7 @@ function browser(t) {
 }
 
 function mockFirebase(t, overrides) {
-    const path = require.resolve("../src/preview-firebase.ts");
+    const path = require.resolve("../src/account-firebase.ts");
     const original = require.cache[path];
     require.cache[path] = {exports:{
         async currentUser() { return {uid:"123", email:"player@example.org"}; },
@@ -91,4 +91,21 @@ test("a failed Firestore read leaves changes in guest storage", async t => {
     storage.writeStorage("bls-theme", "dark");
     assert.equal(JSON.parse(localStorage.getItem("bb-preview-Guest"))["bls-theme"], "dark");
     assert.equal(store.canRetry(), false);
+});
+
+test("production guests retain their original device preferences independently of the preview", async t => {
+    browser(t);
+    mockFirebase(t, {async currentUser() { return null; }});
+    global.__testEnv.MODE = "production";
+    global.__testEnv.BASE_URL = "/bls/";
+    t.after(() => { delete global.__testEnv.MODE; delete global.__testEnv.BASE_URL; });
+    localStorage.setItem("bls-design", "classic");
+    const preview = JSON.stringify({"bls-design":"cardinal"});
+    localStorage.setItem("bb-preview-Guest", preview);
+    const {store, storage} = boot();
+    await store.initialize();
+    assert.equal(storage.readStorage("bls-design"), "classic");
+    storage.writeStorage("bls-design", "blue-lane");
+    assert.equal(localStorage.getItem("bls-design"), "blue-lane");
+    assert.equal(localStorage.getItem("bb-preview-Guest"), preview);
 });

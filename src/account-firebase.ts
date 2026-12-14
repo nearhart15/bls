@@ -10,7 +10,7 @@ const app = initializeApp({
     authDomain: "boom-board-c5cc5.firebaseapp.com",
     projectId: "boom-board-c5cc5",
     appId: "1:378489326386:web:0617a2d398d2d16126652b",
-}, "boom-board-preview");
+}, import.meta.env.MODE === "production" && import.meta.env.BASE_URL === "/bls/" ? "boom-board" : "boom-board-preview");
 const auth = initializeAuth(app, {persistence: browserSessionPersistence});
 
 export async function currentUser() {

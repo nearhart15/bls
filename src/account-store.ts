@@ -12,7 +12,7 @@ function settings(input: unknown): Settings {
         keys.has(key) && typeof value === "string" && value.length <= 128));
 }
 
-type Firebase = typeof import("./preview-firebase");
+type Firebase = typeof import("./account-firebase");
 let client: Firebase | undefined;
 let unavailable = false;
 export const loadFailed = () => unavailable;
@@ -88,9 +88,10 @@ function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
 
 export async function initialize() {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    guestProfile();
+    // Production guests keep using the established keys read by theme-init.js.
+    if (import.meta.env.MODE !== "production" || import.meta.env.BASE_URL !== "/bls/") guestProfile();
     try {
-        client = await import("./preview-firebase");
+        client = await import("./account-firebase");
         const user = await client.currentUser();
         if (!user) return;
         profile = user.email ?? "Signed in";
