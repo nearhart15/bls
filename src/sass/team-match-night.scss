@@ -315,21 +315,3 @@ html[data-design] .bls-match-night {
     .bb-division-highlight span:last-child { margin-left: 0; }
   }
 }
-html[data-design="clubhouse"] .bls-match-night .bls-match-night-heading {
-  --night-accent: #ff964f;
-  --night-muted: #c5e0ca;
-  --night-border: #386758;
-  color: #fff0cc;
-  background: #08392e;
-  border-color: #386758;
-  .bb-match-art { mask-image: none; background-size: contain; background-position: center; }
-}
-html[data-design="league-sheet"] .bls-match-night .bls-match-night-heading {
-  background: transparent;
-  border-width: 0 0 2px;
-  .bb-match-art { mask-image: none; background-size: contain; mix-blend-mode: multiply; }
-}
-html[data-design="league-sheet"][data-bs-theme="dark"] .bls-match-night-heading .bb-match-art {
-  filter: invert(1) hue-rotate(180deg);
-  mix-blend-mode: screen;
-}
