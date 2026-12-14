@@ -73,7 +73,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         assert.equal(find('details.bls-appearance').open, true);
         assert.equal(find('#utilities-nav').getAttribute('aria-expanded'), 'true');
         assert.deepEqual(links('.bls-header-links > a'), {
-            Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league', Practice: '/practice'
+            Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league'
         });
         assert.deepEqual(links('.bls-utilities a.dropdown-item'), {
             'Series Chase': '/score-utils', Practice: '/practice', 'Pinfall Data Input': '/pinfall-input'

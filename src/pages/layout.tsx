@@ -77,7 +77,6 @@ const Layout :FC = () => {
                             <Nav.Link as={Link} eventKey="/" to="/" active={location.pathname === "/"}>Home</Nav.Link>
                             <Nav.Link as={Link} eventKey="/league" to="/league" active={isTeamLeagueData} aria-current={isTeamLeagueData ? "page" : undefined}>Team League Data</Nav.Link>
                             <Nav.Link as={Link} eventKey="/beer-league" to="/beer-league" active={isFullLeagueInfo} aria-current={isFullLeagueInfo ? "page" : undefined}>Full League Info</Nav.Link>
-                            <Nav.Link as={Link} eventKey="/practice" to="/practice" active={location.pathname === "/practice"}>Practice</Nav.Link>
                             <NavDropdown title="Stats" align="end" active={isStats} id="players-nav">
                                 <NavDropdown.Item as={Link} eventKey="/player" to="/player">Players</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/leaderboard" to="/player/leaderboard">Leaderboard</NavDropdown.Item>
@@ -85,7 +84,7 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/team/compare" to="/team/compare">Team Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/handicap" to="/player/handicap">Handicap Guide</NavDropdown.Item>
                             </NavDropdown>
-                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab && location.pathname !== "/practice"}
+                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab}
                                 id="utilities-nav" show={utilitiesOpen} onToggle={setUtilitiesOpen}>
                                 <NavDropdown.Item as={Link} eventKey="/score-utils" to="/score-utils">Series Chase</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
