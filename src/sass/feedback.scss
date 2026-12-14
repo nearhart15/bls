@@ -92,21 +92,6 @@ html[data-motion="System"] {
   > :last-child { text-align: right; }
   @media (max-width: 575px) { grid-template-columns: 1fr; }
 }
-.bb-sample {
-  display: inline-block;
-  margin-left: .4rem;
-  color: var(--bb-accent, var(--bls-accent));
-  font-weight: 800;
-}
-html[data-motion="System"] {
-  .bb-sample.is-playing { animation: frame-stamp 260ms ease-out; }
-  &[data-design="blue-lane"] .bb-sample.is-playing { animation-name: lane-stripe; }
-  &[data-design="clubhouse"] .bb-sample.is-playing { animation-name: badge-rise; }
-  &[data-design="scoreboard"] .bb-sample.is-playing { animation: badge-rise 220ms steps(4); }
-  &[data-design="cardinal"] .bb-sample.is-playing { animation-name: edge-flash; }
-  &[data-design="burnt-orange"] .bb-sample.is-playing { animation-name: badge-rise; }
-  &[data-design="classic"] .bb-sample.is-playing { animation-name: lane-stripe; }
-}
 @keyframes badge-rise { from { transform: translateY(.25rem); opacity: .2; } to { transform: none; opacity: 1; } }
 .bb-pin-map {
   vertical-align: top;
