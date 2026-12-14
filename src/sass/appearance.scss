@@ -296,8 +296,11 @@ html[data-design] {
     .bls-header-refresh span { display: none !important; }
   }
   @media (max-width: 991.98px) {
-    scroll-padding-bottom: 6rem;
-    .bls-shell { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+    // Some phone browsers report a zero inset even with a visible home indicator.
+    --quick-links-inset: max(1rem, env(safe-area-inset-bottom, 0px));
+    --quick-links-space: calc(6rem + var(--quick-links-inset));
+    scroll-padding-bottom: var(--quick-links-space);
+    .bls-shell { padding-bottom: var(--quick-links-space); }
     .bls-nav.navbar { padding-inline: .3rem; }
     .bls-header-sources {
       padding-block: .18rem;
@@ -314,7 +317,7 @@ html[data-design] {
       z-index: 100;
       background: var(--bb-surface);
       border-top: 1px solid var(--bb-line);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: var(--quick-links-inset);
       a {
         display: flex;
         flex-direction: column;
