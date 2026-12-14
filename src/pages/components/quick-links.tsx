@@ -1,12 +1,11 @@
 import {NavLink} from "react-router";
-import {BarChartLine, House, People, PlusCircle, Trophy} from "react-bootstrap-icons";
+import {BarChartLine, House, People, Trophy} from "react-bootstrap-icons";
 
 const quickLinks = [
     {path: "/", title: "Home", Icon: House},
     {path: "/league", title: "Teams", Icon: People},
     {path: "/beer-league", title: "Standings", Icon: Trophy},
     {path: "/player", title: "Players", Icon: BarChartLine},
-    {path: "/practice", title: "Practice", Icon: PlusCircle},
 ];
 
 export default function QuickLinks({onNavigate}: {onNavigate: () => void}) {

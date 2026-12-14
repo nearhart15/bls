@@ -70,6 +70,9 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         await click('.bls-appearance summary');
         await pick(id);
         await pick('dark');
+        assert.deepEqual(links('.bls-quick-links a'), id === 'classic' ? {} : {
+            Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player'
+        });
         assert.equal(find('details.bls-appearance').open, true);
         assert.equal(find('#utilities-nav').getAttribute('aria-expanded'), 'true');
         assert.deepEqual(links('.bls-header-links > a'), {
