@@ -127,6 +127,7 @@ html:has(.bls-utilities .dropdown-menu.show) { overflow-anchor: none; }
 }
 
 html[data-design="classic"] {
+  --bb-art: url("../assets/bowling-strike.webp");
   @include palette(#f5f5f7, #fff, #f5f5f7, #1d1d1f, #626268, #d5d5da, #0065ca, #fff, #ddecff);
   &[data-bs-theme="dark"] {
     @include palette(#000, #0a0a0a, #111, #f5f5f7, #a1a1a6, #363638, #2997ff, #000, #08284a);
@@ -134,24 +135,28 @@ html[data-design="classic"] {
 }
 
 html[data-design="blue-lane"] {
+  --bb-art: url("../assets/themes/blue-lane.webp");
   @include palette(#edf4fa, #fff, #f3f8fc, #102842, #475e73, #cbdbe9, #005ea5, #fff, #d8edff);
   &[data-bs-theme="dark"] {
     @include palette(#07111e, #101f30, #0b1725, #f6faff, #a6bace, #2c4158, #66caff, #07111e, #113957);
   }
 }
 html[data-design="league-sheet"] {
+  --bb-art: url("../assets/themes/league-sheet.webp");
   @include palette(#f9f6ed, #fffdf7, #f3efe5, #201f1c, #625c54, #cdc4b3, #a4331e, #fff, #f4dfca);
   &[data-bs-theme="dark"] {
     @include palette(#191815, #23211d, #2b2923, #fff8e9, #cdc4b3, #514b40, #ff9c80, #241711, #4c3025);
   }
 }
 html[data-design="clubhouse"] {
+  --bb-art: url("../assets/themes/clubhouse.webp");
   @include palette(#f8f4e6, #fffdf5, #f1eedf, #113f34, #4b6a5e, #c9d2bf, #a54117, #fff, #f8e0bc);
   &[data-bs-theme="dark"] {
     @include palette(#062b24, #0a3c31, #124838, #fff2d7, #c0d8ca, #386758, #ff9e5d, #231508, #543527);
   }
 }
 html[data-design="scoreboard"] {
+  --bb-art: url("../assets/themes/scoreboard.webp");
   @include palette(#f0f2ed, #fff, #f5f7f1, #16181b, #545c55, #cdd5c5, #456400, #fff, #e1f898);
   &[data-bs-theme="dark"] {
     @include palette(#100f16, #201e29, #18171e, #fffdfc, #c3bfd0, #45434f, #ddfb44, #15151b, #343b21);
@@ -159,6 +164,9 @@ html[data-design="scoreboard"] {
 }
 
 html[data-design="cardinal"] {
+  --bb-art: url("../assets/themes/cardinal.webp");
+  --lane-color: #9d2235;
+  --lane-deep: #761729;
   @include palette(#efeff1, #fff, #f6f6f7, #202124, #595b63, #d9d9de, #9d2235, #fff, #f9e5e8);
   &[data-bs-theme="dark"] {
     @include palette(#131416, #202124, #292a2e, #fff, #c9c9cf, #48494f, #ff8897, #29050c, #50212b);
@@ -166,6 +174,7 @@ html[data-design="cardinal"] {
 }
 
 html[data-design="burnt-orange"] {
+  --bb-art: url("../assets/themes/burnt-orange.webp");
   --lane-color: #bf5700;
   --lane-deep: #843a00;
   @include palette(#f7f5f2, #fff, #fcfaf7, #262422, #635c55, #ded8d1, #a44600, #fff, #ffead8);
@@ -177,7 +186,6 @@ html[data-design="burnt-orange"] {
 // Remap the original component tokens as well as Bootstrap defaults.
 html[data-design] {
   --bb-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --bb-art: url("../assets/themes/blue-lane.webp");
   --bls-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bls-page-bg: var(--bb-bg);
   --bls-text: var(--bb-text);
@@ -334,17 +342,16 @@ html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
     .nav-link:is(.active,.show) { background: var(--lane-deep); }
     .bls-header-sources { background: var(--bb-surface); --masthead-accent: var(--bb-accent); }
   }
-}
 
-html[data-design="cardinal"] { --lane-color: #9d2235; --lane-deep: #761729; }
-html[data-design="clubhouse"] { --bb-art: url("../assets/themes/clubhouse.webp"); }
-html[data-design="league-sheet"] { --bb-art: url("../assets/themes/league-sheet.webp"); }
-html[data-design="scoreboard"] { --bb-art: url("../assets/themes/scoreboard.webp"); }
-html[data-design="classic"] { --bb-art: url("../assets/bowling-strike.webp"); }
-html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
-    background-color: var(--lane-color);
-    background-blend-mode: luminosity;
+  .bls-main .bb-sheet-heading .bb-sheet-art, .bls-main .bls-match-night .bb-match-art {
+    background-position: 84% 20%;
+    @media (max-width: 767.98px) {
+      align-self: center;
+      width: 100%;
+      aspect-ratio: 1.4;
+      min-height: 0;
+      max-height: 7rem;
+    }
   }
 }
 
@@ -359,8 +366,17 @@ html[data-design="clubhouse"] {
   }
 }
 
+// Keep the artwork overrides more specific than the lazy-loaded page styles.
+@mixin theme-art {
+  .bls-main {
+    .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-match-night .bb-match-art {
+      @content;
+    }
+  }
+}
+
 html:is([data-design="league-sheet"], [data-design="clubhouse"]) {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     mask-image: none;
     background-size: contain;
     background-position: center;
@@ -368,20 +384,28 @@ html:is([data-design="league-sheet"], [data-design="clubhouse"]) {
   .bb-home .bb-home-hero::before { width: 36%; }
 }
 html[data-design="clubhouse"] {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     background-color: #08392e;
     mask-image: linear-gradient(90deg, transparent, black 22%);
   }
 }
 html[data-design="league-sheet"] {
-  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+  @include theme-art {
     mix-blend-mode: multiply;
   }
   &[data-bs-theme="dark"] {
-    .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+    @include theme-art {
       filter: invert(1) hue-rotate(180deg);
       mix-blend-mode: screen;
     }
   }
 }
 html[data-design="scoreboard"] .bb-home .bb-home-hero::before { width: 48%; }
+
+@media (max-width: 767.98px) {
+  // The mobile banner is 5.3rem high. Limit its width to the artwork's aspect ratio.
+  html:is([data-design="cardinal"], [data-design="burnt-orange"], [data-design="blue-lane"]) {
+    .bb-home-hero::before { max-width: 13.75rem; }
+  }
+  html[data-design="scoreboard"] .bb-home-hero::before { max-width: 10.6rem; }
+}
