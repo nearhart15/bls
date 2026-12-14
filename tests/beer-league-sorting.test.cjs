@@ -29,6 +29,15 @@ test('league Players headers sort every column in both directions and retain sor
   await click(tab('Players'));
   assert.deepEqual(rows(),['Zoe','Mary','Aaron']);
   assert.equal(header('Games').parentElement.getAttribute('aria-sort'),'descending');
+  const checkIndicators = () => {
+   const active = container.querySelectorAll('.tab-pane.active th[aria-sort]:not([aria-sort="none"]) .bb-sort');
+   assert.equal(active.length, 1);
+   assert.equal(active[0].textContent, '↑');
+   for (const cell of container.querySelectorAll('.tab-pane.active th[aria-sort="none"]')) {
+    assert.doesNotMatch(cell.textContent, /[↕↑↓]/);
+   }
+  };
+  checkIndicators();
   for(const [label,expected] of [
    ['Bowler',['Aaron','Mary','Zoe']],['Team',['Mary','Aaron','Zoe']],
    ['Avg',['Zoe','Mary','Aaron']],['HDCP',['Aaron','Mary','Zoe']],
@@ -36,6 +45,7 @@ test('league Players headers sort every column in both directions and retain sor
    ['High',['Zoe','Mary','Aaron']],['Series',['Zoe','Mary','Aaron']]
   ]) {
    await click(header(label));assert.deepEqual(rows(),expected,label);
+   checkIndicators();
    assert.equal(container.querySelectorAll('th[aria-sort]:not([aria-sort="none"])').length,1);
    await click(header(label));assert.deepEqual(rows(),[...expected].reverse(),`${label} reversed`);
   }

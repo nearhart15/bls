@@ -14,7 +14,9 @@ interface SortHeaderProps<Key extends string> {
 export function SortHeader<Key extends string>({label, sortKey, active, dir, onSort, className, style, nativeButton = false}: SortHeaderProps<Key>) {
     const isActive = active === sortKey;
     if (nativeButton) return <th scope="col" className={className} style={style} aria-sort={isActive ? (dir === "asc" ? "ascending" : "descending") : "none"}>
-        <button type="button" className="bls-table-sort" onClick={() => { onSort(sortKey); }}>{label}<span className="bb-sort" aria-hidden>{isActive ? " ↑" : " ↕"}</span></button>
+        <button type="button" className="bls-table-sort text-nowrap" onClick={() => { onSort(sortKey); }}>
+            {label}<span className="bb-sort" aria-hidden>{isActive ? "↑" : ""}</span>
+        </button>
     </th>;
     return (
         <th className={`bls-sortable-th ${className ?? ""}${isActive ? " is-sorted" : ""}`} style={style}
