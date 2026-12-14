@@ -510,17 +510,9 @@ html[data-design] .bls-beer-league {
     }
 }
 
-html[data-design="league-sheet"] .bls-beer-league {
-    .bb-sheet-art { mix-blend-mode: multiply; }
-    .bb-sheet-heading p, .bb-division-table thead, .bb-division-compare > p { font-family: var(--bs-font-monospace); }
-    .nav-tabs .nav-link { border-radius: 0; }
-    .nav-tabs .nav-link.active { background: transparent; box-shadow: inset 0 -2px var(--bb-accent); }
-}
-html:is([data-design="blue-lane"], [data-design="scoreboard"]) .bb-sheet-heading .bb-sheet-art {
+html[data-design] .bb-sheet-heading .bb-sheet-art {
     border-radius: var(--bls-radius);
     background-size: cover;
     background-position: 65% center;
     mask-image: linear-gradient(90deg, transparent, #000 28%);
 }
-html[data-design="league-sheet"][data-bs-theme="dark"] .bb-sheet-heading .bb-sheet-art { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
-html[data-design="clubhouse"] .bb-sheet-heading .bb-sheet-art { background-color: #08392e; border-radius: 1rem; aspect-ratio: 1; max-height: 9rem; justify-self: end; max-width: 100%; background-position: center; }

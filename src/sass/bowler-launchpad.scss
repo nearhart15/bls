@@ -289,46 +289,6 @@
     strong { font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.15; }
 }
 
-[data-design="clubhouse"] .bb-home {
-    .bb-home-hero {
-        --bb-surface: #09392f;
-        --bb-text: #fff1c6;
-        --bb-muted: #bfd9c9;
-        --bb-accent: #ff8a43;
-        --bb-on-accent: #082d24;
-        --bb-line: #366454;
-        &::before {
-            width: 36%;
-            background-size: contain;
-            background-position: center;
-            mask-image: radial-gradient(ellipse closest-side, #000 85%, transparent 144%);
-        }
-        h1 { font-style: italic; }
-    }
-    .bb-home-record { background: color-mix(in srgb, var(--bb-panel), #ffae35 24%); }
-}
-
-[data-design="league-sheet"] .bb-home {
-    --corner: 0;
-    .bb-home-hero, .bb-home-card { border: 0; border-block-start: 2px solid var(--bb-text); background: var(--bb-bg); padding-inline: 0; }
-    .bb-home-hero::before { width: 36%; background-size: contain; mask-image: none; mix-blend-mode: multiply; }
-    .bb-home-action, .bb-home-total { border-radius: 0; }
-    .bb-home-identity p, thead th { font-family: ui-monospace, monospace; text-transform: uppercase; }
-    tbody tr { border-bottom: 1px solid var(--bb-line); }
-}
-
-[data-design="league-sheet"][data-bs-theme="dark"] .bb-home-hero::before {
-    filter: invert(1) hue-rotate(180deg);
-    mix-blend-mode: screen;
-}
-
-[data-design="scoreboard"] .bb-home {
-    --corner: .7rem;
-    h1, h2 { text-transform: uppercase; font-style: italic; letter-spacing: .015em; }
-    .bb-home-hero::before { width: 48%; mask-image: linear-gradient(90deg, transparent, #000 42%); }
-    .bb-home-identity p, .bb-home-values dt { font-family: ui-monospace, monospace; text-transform: uppercase; font-weight: 700; }
-}
-
 @media (max-width: 767.98px) {
     .bb-home { --gap: .8rem; }
     .bb-home-hero {
@@ -360,11 +320,6 @@
     .bb-home-latest .bb-home-values { padding-top: .85rem; }
     .bb-home-card table { margin-top: .4rem; }
     .bb-home-card th, .bb-home-card td { padding-block: .48rem; }
-    [data-design="clubhouse"] .bb-home .bb-home-hero::before { width: 30%; height: 5rem; }
-    [data-design="scoreboard"] .bb-home .bb-home-hero::before {
-        mask-image: linear-gradient(90deg, transparent 6%, #000 48%), linear-gradient(#000 66%, transparent);
-        mask-composite: intersect;
-    }
 }
 @media (max-width: 399.98px) {
     .bb-home-hero { padding: .85rem .75rem; }

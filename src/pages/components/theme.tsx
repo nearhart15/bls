@@ -7,6 +7,7 @@ export const designs = {
     "league-sheet": "League Sheet",
     clubhouse: "Clubhouse",
     scoreboard: "Scoreboard",
+    cardinal: "Cardinal",
 } as const;
 export type Design = keyof typeof designs;
 export type ThemeMode = "light" | "dark";
@@ -54,8 +55,7 @@ export const ThemeProvider: FC<PropsWithChildren> = ({children}) => {
 
     useLayoutEffect(() => {
         const root = document.documentElement;
-        if (design === "classic") root.removeAttribute("data-design");
-        else root.dataset.design = design;
+        root.dataset.design = design;
         root.dataset.bsTheme = theme;
         root.style.colorScheme = theme;
         const background = window.getComputedStyle(root).getPropertyValue("--bls-page-bg").trim();
@@ -85,6 +85,7 @@ export function useTheme(): ThemeContextValue {
     return ctx;
 }
 
-export function useDesign(): Design {
-    return useContext(ThemeContext)?.design ?? "classic";
+// Standalone components can render without the site's theme provider.
+export function useDesign(): Design | undefined {
+    return useContext(ThemeContext)?.design;
 }

@@ -488,7 +488,6 @@ button.bls-frame.has-attributes:active {
 [data-design="blue-lane"][data-bs-theme="dark"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #ffd499; }
 [data-design="scoreboard"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #604189; }
 [data-design="scoreboard"][data-bs-theme="dark"] :is(.bb-frame-strip, .bb-frame-legend) { --bb-spare: #c9affe; }
-[data-design="scoreboard"] .bb-frame-game .bb-frame-heading strong { font-style: italic; font-size: 3rem; }
 
 .bb-frame-cell {
   position: relative;

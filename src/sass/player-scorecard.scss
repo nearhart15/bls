@@ -374,17 +374,3 @@ html[data-design] .bls-player-scorecard {
     dd { font-size: clamp(1.25rem, 2vw, 1.6rem); }
   }
 }
-
-html[data-design="scoreboard"] .bls-player-scorecard {
-  .bls-player-scorecard-board h2 { text-transform: uppercase; }
-  @media (min-width: 400px) {
-    .bls-player-scorecard-board:has(.bls-player-scorecard-total) {
-      background-image: linear-gradient(90deg, var(--bb-panel) 64%, transparent 92%),
-        linear-gradient(0deg, var(--bb-panel) 15%, transparent 65%), var(--bb-art);
-      background-size: 100% 7.25rem, 100% 7.25rem, auto 7.25rem;
-      background-position: top right;
-      background-repeat: no-repeat;
-      .bls-player-scorecard-board-heading, .bls-player-scorecard-board-context { max-width: 63%; }
-    }
-  }
-}

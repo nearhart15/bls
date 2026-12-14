@@ -40,7 +40,7 @@ const BeerLeague:FC=()=>{
  const leaderTable=(players:LeaguePlayerRow[],value:(p:LeaguePlayerRow)=>number,label:string)=><RankingTable compact rows={players} rowKey={p=>`${label}-${p.teamNumber}-${p.name}`} renderName={renderPlayerName} teamName={p=>p.teamName} value={p=>value(p).toLocaleString()} valueLabel={label}/>;
  const sourcePdf = safeArapahoeLink(data.source?.pdfUrl ?? undefined);
  return <div className="bls-beer-league">
-  {design === "classic" ? <header className="bls-beer-league-header d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+  {design === undefined ? <header className="bls-beer-league-header d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
    <div>
     <p className="bls-beer-league-meta text-uppercase small fw-semibold mb-1">Arapahoe Bowling Center</p>
     <h1 className="mb-1">{data.league?.name ?? "Beer League"}</h1>

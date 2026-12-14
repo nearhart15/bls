@@ -77,7 +77,7 @@ function PublishedBriefing(props: BriefingProps) {
 }
 
 const TeamMatchNight: FC<TeamMatchNightProps> = props => {
-    const custom = useDesign() !== "classic";
+    const custom = useDesign() !== undefined;
     const needsSheet = props.leagueOngoing && (custom || !/^[1-9]\d*$/.test(props.team.currentRank.trim()));
     return needsSheet ? <PublishedBriefing {...props} custom={custom}/> : <TeamBriefing {...props} custom={custom}/>;
 };

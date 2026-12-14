@@ -10,7 +10,6 @@ import {ArrowClockwise} from "react-bootstrap-icons";
 
 import "../sass/masthead.scss";
 import "../sass/appearance.scss";
-import {useDesign} from "./components/theme";
 import {type DataSource, useDataSource} from "./components/data-source";
 import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
@@ -20,7 +19,6 @@ const ThemeSelector = lazy(() => import("./components/theme-selector"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
 const Layout :FC = () => {
-    const themed = useDesign() !== "classic";
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
     const [utilitiesOpen, setUtilitiesOpen] = useState(false);
@@ -46,8 +44,6 @@ const Layout :FC = () => {
     const pageTitle = isFrameOnlyStatsPage ? "Handicap Guide" : location.pathname === "/player" ? "Players" : null;
 
     const isStats = location.pathname === "/player" || location.pathname.startsWith("/player/") || location.pathname === "/team/compare";
-    const currentSection = isTeamLeagueData ? "Team League Data" : isFullLeagueInfo ? "Full League Info"
-        : isStats ? "Stats" : isScoreLab ? "Utilities" : null;
 
     const refreshApp = () => {
         window.location.reload();
@@ -96,10 +92,9 @@ const Layout :FC = () => {
                             </NavDropdown>
                         </Nav>
                     </Navbar.Collapse>
-                    {!themed && currentSection && !navigationExpanded && <div className="bls-header-section d-lg-none">{currentSection}</div>}
                     {showDataSourceToggle && (
                         <div className="bls-header-sources" role="group" aria-label="Stats data source">
-                            {themed && <DataSourceStatus source={displayedSource}/>}
+                            <DataSourceStatus source={displayedSource}/>
                             {!isApiLockedTeamCompare && (
                                 <button type="button" onClick={() => { changeDataSource("frame"); }} aria-pressed={displayedSource === "frame"} title="Use stats calculated from BLS frame files">
                                     BinBin Data
@@ -112,7 +107,6 @@ const Layout :FC = () => {
                     )}
                 </Navbar>
 
-                {!themed && showDataSourceToggle && <DataSourceStatus source={displayedSource}/>}
                 {isApiOnlyPlayer && <DataSourceStatus source="api"/>}
                 {isFrameOnlyStatsPage && <DataSourceStatus source="frame"/>}
 
@@ -124,12 +118,12 @@ const Layout :FC = () => {
                         <Suspense fallback={<Loader/>}><Outlet/></Suspense>
                     </PageErrorBoundary>
                 </main>
-                {themed && <Suspense fallback={null}>
+                <Suspense fallback={null}>
                     <QuickLinks onNavigate={() => {
                         setNavigationExpanded(false);
                         window.scrollTo({top: 0, behavior: "instant"});
                     }}/>
-                </Suspense>}
+                </Suspense>
                 <footer className="bls-footer">
                     <p className="mb-1">Contains fun data, empowers bragging rights, enables the nerds, and justifies adult money (well) spent at the Pro Shop.</p>
                 </footer>
