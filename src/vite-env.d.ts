@@ -8,8 +8,6 @@ interface ViteTypeOptions {
 
 interface ImportMetaEnv {
     readonly ACCOUNTS: boolean;
-    readonly AUTH_URL: string;
-    readonly AUTH_KEY: string;
     readonly VITE_MISSED_MATCHUP_MODE?: string;
     readonly VITE_CACHE_DEFAULT_TTL: string,
     readonly VITE_CACHE_MAX_ENTRY_PER_CATEGORY: string,

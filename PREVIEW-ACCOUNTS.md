@@ -1,54 +1,39 @@
-# Boom Board preview accounts
+# Google sign-in for the Boom Board preview
 
-Only `npm run dev:test`, `npm run build:test` and the published preview base
-`/bls/preview/beer-league-pdf-import-test/` enable Utilities → Account.
-A standard build excludes the account UI and SDK.
+Open **Utilities → Account → Continue with Google** on the
+[published preview](https://nearhart15.github.io/bls/preview/beer-league-pdf-import-test/).
+For local testing run `npm run dev:test` and open `http://localhost:5173/bls/`.
+Use localhost because Firebase checks the hostname. If necessary run
+`npm run dev:test -- --host localhost`.
 
-## Try profiles without credentials
+## Behavior
 
-Choose Demo 1, set your home bowler and theme, then switch to Demo 2.
-Return to Demo 1 to check your choices. Switching reloads the page.
-Guest and both demos start from existing device preferences and write to
-separate preview keys. They are local simulations and provide no authentication.
+Google sign-in opens a popup. Login and logout reload the page, so finish
+unsaved work first. The session lasts for the browser tab. The preview keeps
+guest preferences on the device under a separate key. A first login starts
+with defaults. Choose a bowler on the home page, then set the theme and
+motion under Utilities. The preview saves each change automatically.
 
-## Enable provider sign-in
+Each account has one Firestore document at `previewPreferences/{uid}`.
+Only the home bowler IDs for each source, selected source, design, theme
+modes and motion are saved. A preferred bowler grants no permissions.
+Practice scores, attendance and other records are excluded. Preferences
+refresh at login or reload. The last successful save wins across devices.
+Failed writes offer a retry. Failed reads use guest settings until reconnect.
 
-1. Create a dedicated Supabase preview project. In Authentication → URL Configuration,
-   allow the exact preview URL below and the development URL if needed.
-   Use the preview URL as the site URL.
-   - `https://nearhart15.github.io/bls/preview/beer-league-pdf-import-test/`
-   - `http://127.0.0.1:5173/bls/`
-2. Enable [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
-   with a web OAuth client and [Apple](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple)
-   with an Apple Developer App ID, Services ID and signing key. Register the callback
-   shown by Supabase for both providers, normally
-   `https://PROJECT_REF.supabase.co/auth/v1/callback`. Keep provider secrets in
-   Supabase. Renew the Apple web client secret every six months.
-3. For local testing put the following **public** values in ignored `.env.local`.
-   For Pages put these two values in the preview branch's `.env` and rebuild.
-   The shared workflow builds the published preview in production mode.
-   Never use a service role key, secret key or provider credential here.
+## Deployment
 
-   ```dotenv
-   BLS_AUTH_URL=https://PROJECT_REF.supabase.co
-   BLS_AUTH_KEY=sb_publishable_REPLACE_ME
-   ```
+Firebase project `boom-board-c5cc5` uses Google Authentication and the default
+Firestore database in nam5. The public SDK configuration lives in
+`src/preview-firebase.ts`. The deployed rules are mirrored in `firestore.rules`.
+GitHub Pages does not deploy rules. Review and publish rule changes separately
+in the [Firebase console](https://console.firebase.google.com/project/boom-board-c5cc5/firestore/databases/-default-/security/rules).
+The rules restrict each user to their own document and allow only a single
+settings string up to 4096 characters.
 
-4. Restart Vite. Test both providers, cancel a sign-in, sign out and reload.
-   Confirm a second browser loads the same settings for the same account.
-   Apple Hide My Email can lead to a separate account. See
-   [identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking).
+The Vite preview plugin enables accounts in test-copy mode and the published
+preview path only. Production and preview share an origin. Firebase authorizes
+the entire `nearhart15.github.io` domain. Only deploy trusted code on that origin.
 
-## Scope
-
-PKCE sign-in returns to the preview home page. The SDK stores the session in
-tab-scoped session storage. Signed-in profiles start with defaults. Settings
-load at sign-in or reload and save as a single snapshot on change. Concurrent
-sessions use the last successful save. There is no live cross-device refresh.
-
-Only home bowler IDs for each source, selected source, design, theme modes and
-motion are saved in Supabase user metadata under `boom_board_preview`.
-No table migration is needed. Metadata is editable by the user. A chosen bowler
-does not prove ownership or grant permissions. Scores, attendance and practice
-records remain outside this feature. Production and preview share an origin.
-Use a separate origin before relying on browser storage as a security boundary.
+To verify, sign in, change a theme, reload, and check that it persists. Sign out
+and check that guest choices return. Sign in again to verify cloud restoration.

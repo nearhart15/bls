@@ -15,10 +15,10 @@
     "budget": "node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
-    "@supabase/auth-js": "2.120.0",
     "apexcharts": "^5.16.0",
     "bootstrap": "^5.3.8",
     "bootswatch": "^5.3.8",
+    "firebase": "13.5.0",
     "json-stringify-pretty-compact": "^4.0.0",
     "json2typescript": "^1.6.1",
     "moment": "^2.30.1",

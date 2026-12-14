@@ -1,0 +1,51 @@
+import {initializeApp} from "firebase/app";
+import {
+    browserPopupRedirectResolver, browserSessionPersistence, GoogleAuthProvider,
+    initializeAuth, onAuthStateChanged, signInWithPopup, signOut,
+} from "firebase/auth";
+
+// Public web app identifiers. Firestore authorization is enforced by firestore.rules.
+const app = initializeApp({
+    apiKey: "AIzaSyBzH4vhDq8j7wA3nA4dPJhVHEGLoATtWUk",
+    authDomain: "boom-board-c5cc5.firebaseapp.com",
+    projectId: "boom-board-c5cc5",
+    appId: "1:378489326386:web:0617a2d398d2d16126652b",
+}, "boom-board-preview");
+const auth = initializeAuth(app, {persistence: browserSessionPersistence});
+
+export async function currentUser() {
+    await auth.authStateReady();
+    return auth.currentUser;
+}
+
+export async function preferences(uid: string) {
+    const {doc, getDoc, getFirestore, setDoc} = await import("firebase/firestore/lite");
+    const ref = doc(getFirestore(app), "previewPreferences", uid);
+    const snapshot = await getDoc(ref);
+    const encoded: unknown = snapshot.get("settings");
+    if (snapshot.exists() && typeof encoded !== "string") throw Error("Invalid preferences");
+    const saved: unknown = typeof encoded === "string" ? JSON.parse(encoded) : {};
+    return {
+        saved,
+        async save(values: Record<string, string>) {
+            if (auth.currentUser?.uid !== uid) throw Error("Session changed");
+            await setDoc(ref, {settings: JSON.stringify(values)});
+        },
+    };
+}
+
+export function watchUser(uid: string) {
+    onAuthStateChanged(auth, user => {
+        if (user?.uid !== uid) location.reload();
+    });
+}
+
+export async function login() {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({prompt: "select_account"});
+    await signInWithPopup(auth, provider, browserPopupRedirectResolver);
+}
+
+export async function logout() {
+    await signOut(auth);
+}

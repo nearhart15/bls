@@ -20,65 +20,57 @@ function browser(t) {
     t.after(() => dom.window.close());
 }
 
-test("preview profiles isolate guest, demo and production settings across reloads", async t => {
+function mockFirebase(t, overrides) {
+    const path = require.resolve("../src/preview-firebase.ts");
+    const original = require.cache[path];
+    require.cache[path] = {exports:{
+        async currentUser() { return {uid:"123", email:"player@example.org"}; },
+        watchUser() {},
+        ...overrides,
+    }};
+    t.after(() => { require.cache[path] = original; });
+}
+
+test("guest choices survive reload without changing production preferences", async t => {
     browser(t);
+    mockFirebase(t, {async currentUser() { return null; }});
     localStorage.setItem("bls-design", "classic");
-    for (const [name, design] of [["Guest","blue-lane"], ["Demo 1","clubhouse"], ["Demo 2","cardinal"]]) {
-        if (name !== "Guest") localStorage.setItem("bb-preview-active", name);
-        const {store, storage} = boot();
-        await store.initialize();
-        assert.equal(store.getProfile(), name);
-        assert.equal(storage.readStorage("bls-design"), "classic");
-        storage.writeStorage("bls-design", design);
-        storage.writeStorage("bls-home-bowler-api", name);
-        storage.writeStorage("bls-motion", "Off");
-    }
+    const guest = boot();
+    await guest.store.initialize();
+    assert.equal(guest.store.getProfile(), "Guest");
+    guest.storage.writeStorage("bls-design", "clubhouse");
     assert.equal(localStorage.getItem("bls-design"), "classic");
-    localStorage.setItem("bb-preview-active", "Demo 1");
-    const {store, storage} = boot();
-    await store.initialize();
-    assert.equal(storage.readStorage("bls-design"), "clubhouse");
-    assert.equal(storage.readStorage("bls-home-bowler-api"), "Demo 1");
-    assert.equal(storage.readStorage("bls-motion"), "Off");
+    const reload = boot();
+    await reload.store.initialize();
+    assert.equal(reload.storage.readStorage("bls-design"), "clubhouse");
 });
 
-test("PKCE callback loads only allowed preferences and queues writes for the signed-in user", async t => {
+test("signed-in settings use the Firebase UID, exclude other data and retry a failed save", async t => {
     browser(t);
-    history.replaceState(null, "", "?code=abc");
-    global.__testEnv.AUTH_URL = "https://example.supabase.co";
-    const calls = [];
     let reject = false;
-    const user = {id:"a", email:"demo@example.org", user_metadata:{boom_board_preview:{
-        "bls-design": "scoreboard", "bls-theme": "dark", "unrelated": "private"
-    }}};
-    class AuthClient {
-        constructor(options) { calls.push(options.flowType); }
-        async exchangeCodeForSession(code) { calls.push(code); return {}; }
-        async getSession() { return {data:{session:{user}}}; }
-        async getUser() { return {data:{user}}; }
-        onAuthStateChange() {}
-        async updateUser({data}) {
-            calls.push(data.boom_board_preview);
-            return {error: reject ? Error("Offline") : null};
-        }
-        async signInWithOAuth({provider, options}) { calls.push([provider,options.redirectTo]); return {}; }
-    }
-    const path = require.resolve("@supabase/auth-js");
-    const original = require.cache[path];
-    require.cache[path] = {exports:{AuthClient}};
-    t.after(() => { require.cache[path] = original; delete global.__testEnv.AUTH_URL; });
+    const calls = [];
+    mockFirebase(t, {
+        async preferences(uid) {
+            calls.push(uid);
+            return {
+                saved: {"bls-design":"scoreboard", "bls-theme":"dark", unrelated:"private"},
+                async save(values) {
+                    if (reject) throw Error("Offline");
+                    calls.push(values);
+                },
+            };
+        },
+    });
     const {store, storage} = boot();
     await store.initialize();
-    assert.deepEqual(calls, ["pkce", "abc"]);
-    assert.equal(location.search, "");
-    assert.equal(store.getProfile(), user.email);
+    assert.deepEqual(calls, ["123"]);
+    assert.equal(store.getProfile(), "player@example.org");
     assert.equal(storage.readStorage("bls-design"), "scoreboard");
-    assert.equal(storage.readStorage("unrelated"), null);
     storage.writeStorage("bls-theme", null);
     storage.writeStorage("bls-home-bowler-frame", "123");
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(calls.at(-1), {"bls-design":"scoreboard", "bls-home-bowler-frame":"123"});
-    assert.equal(localStorage.getItem("bls-design"), null);
+    assert.equal(localStorage.getItem("bb-preview-Guest"), null);
     reject = true;
     storage.writeStorage("bls-motion", "Reduced");
     await new Promise(resolve => setImmediate(resolve));
@@ -87,8 +79,16 @@ test("PKCE callback loads only allowed preferences and queues writes for the sig
     store.retrySave();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(store.getStatus(), "Saved to account");
-    for (const provider of ["google","apple"]) {
-        await store.signIn(provider);
-        assert.deepEqual(calls.at(-1), [provider, "https://example.org/bls/preview/"]);
-    }
+    assert.equal(calls.at(-1)["bls-motion"], "Reduced");
+});
+
+test("a failed Firestore read leaves changes in guest storage", async t => {
+    browser(t);
+    mockFirebase(t, {async preferences() { throw Error("Offline"); }});
+    const {store,storage} = boot();
+    await store.initialize();
+    assert.equal(store.loadFailed(), true);
+    storage.writeStorage("bls-theme", "dark");
+    assert.equal(JSON.parse(localStorage.getItem("bb-preview-Guest"))["bls-theme"], "dark");
+    assert.equal(store.canRetry(), false);
 });

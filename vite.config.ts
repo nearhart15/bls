@@ -1,5 +1,5 @@
 import {copyRuntimeAssets} from "./scripts/public-assets.ts";
-import {defineConfig, loadEnv, type Plugin} from "vite";
+import {defineConfig, type Plugin} from "vite";
 import react from "@vitejs/plugin-react";
 import {NodePackageImporter} from "sass-embedded";
 
@@ -14,24 +14,19 @@ const localServerOptions = {
 };
 
 function previewAccounts(): Plugin {
-  let authOrigin = "";
+  let preview = false;
   return {
     name: "bls-preview-accounts",
     config(config, {mode}) {
-      const preview = mode === "test-copy" || config.base === "/bls/preview/beer-league-pdf-import-test/";
-      const {BLS_AUTH_URL: url, BLS_AUTH_KEY: key} = loadEnv(mode, process.cwd(), "BLS_AUTH_");
-      if (preview && (url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
-        throw Error("Expected a Supabase project URL and publishable key for preview accounts");
-      }
-      authOrigin = preview && url || "";
-      return {define: {
-        "import.meta.env.ACCOUNTS": JSON.stringify(preview),
-        "import.meta.env.AUTH_URL": JSON.stringify(preview && url || ""),
-        "import.meta.env.AUTH_KEY": JSON.stringify(preview && key || ""),
-      }};
+      preview = mode === "test-copy" || config.base === "/bls/preview/beer-league-pdf-import-test/";
+      return {define: {"import.meta.env.ACCOUNTS": JSON.stringify(preview)}};
     },
     transformIndexHtml(html) {
-      return authOrigin ? html.replace("https://api.github.com", "https://api.github.com " + authOrigin) : html;
+      if (!preview) return html;
+      return html
+        .replace("script-src 'self'", "script-src 'self' https://apis.google.com")
+        .replace("frame-src 'none'", "frame-src https://boom-board-c5cc5.firebaseapp.com")
+        .replace("connect-src 'self'", "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com");
     },
   };
 }
@@ -40,7 +35,6 @@ export default defineConfig(({command}) => ({
   base: "/bls/",
   plugins: [
     react(),
-    previewAccounts(),
     {name:"bls-runtime-assets",closeBundle(){if(command === "build")copyRuntimeAssets();}},
     {
       name: "bls-dev-csp",
@@ -51,6 +45,7 @@ export default defineConfig(({command}) => ({
           .replace("; upgrade-insecure-requests", "");
       },
     },
+    previewAccounts(),
   ],
   build: {
     copyPublicDir: false,
