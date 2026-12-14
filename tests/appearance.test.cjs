@@ -7,7 +7,7 @@ const React = require('react');
 const {createRoot} = require('react-dom/client');
 const {createTestDom} = require('./dom-fixture.cjs');
 const load = require('./load-source.cjs');
-const {ThemeProvider} = load('src/pages/components/theme.tsx');
+const {ThemeProvider, designIds} = load('src/pages/components/theme.tsx');
 const ThemeSelector = load('src/pages/components/theme-selector.tsx').default;
 const startup = fs.readFileSync(path.join(__dirname, '../public/theme-init.js'), 'utf8');
 
@@ -93,6 +93,24 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
             'Team Compare': '/team/compare', 'Handicap Guide': '/player/handicap'
         });
         await click('#players-nav');
+    }
+});
+
+test('each theme uses distinct bowling artwork in both light and dark modes', async t => {
+    const {container, pick} = await fixture(t, {});
+    const doc = container.ownerDocument;
+    const style = doc.createElement('style');
+    style.textContent = require('sass-embedded').compile(path.join(__dirname, '../src/sass/appearance.scss')).css;
+    doc.head.append(style);
+
+    for (const design of designIds) {
+        await pick(design);
+        const image = design === 'classic' ? 'bowling-strike' : `themes/${design}`;
+        for (const mode of ['light', 'dark']) {
+            await pick(mode);
+            const art = doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--bb-art');
+            assert.equal(art.trim(), `url("../assets/${image}.webp")`, `${design} in ${mode} mode`);
+        }
     }
 });
 
