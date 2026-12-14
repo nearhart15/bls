@@ -5,6 +5,9 @@ import {Link} from "react-router";
 
 import {leagueDetailsFetcher, leagueInfoListFetcher} from "../../../data/league/league-api";
 
+import {motionEnabled, playAccent} from "../motion";
+
+const revealed = new Set<string>();
 const HOME_TEAMS = ["Pins Go Boom!", "Hookers and Bowl"];
 
 interface LaneAssignment {
@@ -14,6 +17,7 @@ interface LaneAssignment {
     opponent: string;
     lanes: number[];
     week: number;
+    reveal?: boolean;
 }
 
 function normalize(value: string | undefined): string {
@@ -79,7 +83,14 @@ const TodaysLanes: FC = () => {
                     }
                 }
                 rows.sort((a, b) => homeTeamOrder(a.team) - homeTeamOrder(b.team));
-                if (!cancelled) setAssignments(rows);
+                if (cancelled) return;
+                for (const row of rows) {
+                    const pair = [...row.lanes].sort((a, b) => a - b);
+                    const id = JSON.stringify([today, row.leagueId, row.teamId, row.week, pair]);
+                    row.reveal = !revealed.has(id) && motionEnabled();
+                    revealed.add(id);
+                }
+                setAssignments(rows);
             } catch {
                 if (!cancelled) setAssignments([]);
             }
@@ -101,7 +112,7 @@ const TodaysLanes: FC = () => {
                     </div>
                 </div>
                 <Row className="g-2">
-                    {assignments.map((assignment) => (
+                    {assignments.map((assignment, index) => (
                         <Col md={6} key={`${assignment.team}-${assignment.week}`}>
                             <Link
                                 className="text-reset text-decoration-none d-block h-100"
@@ -115,7 +126,12 @@ const TodaysLanes: FC = () => {
                                     </div>
                                     <div className="text-end flex-shrink-0">
                                         <div className="small text-body-secondary">LANES</div>
-                                        <Badge bg="primary" className="fs-5">{assignment.lanes.map((lane) => String(lane).padStart(2, "0")).join(" – ")}</Badge>
+                                        <Badge bg="primary" className="fs-5 bls-lane-badge">
+                                            {assignment.reveal && <span aria-hidden="true" className="bls-lane-light"
+                                                style={{animationDelay: index ? "45ms" : "0ms"}}
+                                                ref={playAccent}/>}
+                                            {assignment.lanes.map((lane) => String(lane).padStart(2, "0")).join(" – ")}
+                                        </Badge>
                                     </div>
                                 </div>
                             </Link>

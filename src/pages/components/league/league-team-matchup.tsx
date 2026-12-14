@@ -135,7 +135,10 @@ const TeamScoreboard: FC<LeagueTeamMatchupsProps> = ({leagueDetails, teamDetails
                 setShowAllWeeks(false);
             }
         }} tabIndex={-1}>
-        <summary id={titleId}>Matchup Scoreboard</summary>
+        <summary id={titleId}>
+            Matchup Scoreboard
+            <span className="bls-landing" aria-hidden="true"/>
+        </summary>
         {leagueDetailsLoading && <div className="card-body"><Loader/></div>}
         {selected ? <>
             {teamDetails.matchups.length > 1 && <div className="bls-scoreboard-actions">

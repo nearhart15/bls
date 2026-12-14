@@ -1,3 +1,4 @@
+import {playAccent} from "../motion";
 import type {CSSProperties} from "react";
 import type {Frame, ScoreLabel} from "../../../data/league/league-matchup";
 import "../../../sass/frame-data-responsive.scss";
@@ -5,6 +6,7 @@ import "../../../sass/frame-data-responsive.scss";
 interface FrameEvent {
     description: string;
     style: CSSProperties;
+    selected?: boolean;
     onClick: () => void;
 }
 interface FrameStripProps {
@@ -44,7 +46,13 @@ export function FrameStrip({frames, eventFor}: FrameStripProps) {
             </>;
             return event
                 ? <button type="button" className="bb-frame-cell has-attributes" data-kind={kind} key={frame.number}
-                    style={event.style} aria-label={label + ", " + event.description} onClick={event.onClick}>{content}</button>
+                    data-selected={event.selected} style={event.style} aria-label={label + ", " + event.description} onClick={click => {
+                        event.onClick();
+                        playAccent(click.currentTarget.querySelector(".bb-frame-accent"));
+                    }}>
+                    {content}
+                    <span aria-hidden="true" className="bb-frame-accent" data-split={balls.some(ball => ball[1] === "S")}/>
+                </button>
                 : <div role="group" className="bb-frame-cell" data-kind={kind} key={frame.number} aria-label={label}>{content}</div>;
         })}
     </div>;

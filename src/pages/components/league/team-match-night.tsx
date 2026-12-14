@@ -1,3 +1,4 @@
+import {jumpToScoreboard} from "./jump-to-scoreboard";
 import {type FC, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
@@ -107,12 +108,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
         {snapshot.standing.place}
         <span className="visually-hidden">{snapshot.standing.division ? ` in ${snapshot.standing.division} division` : ""} as of {snapshot.date.format("MMM D, YYYY")}</span>
     </span> : "—";
-    const jump = hasSchedule && <button type="button" className="bls-match-night-jump" onClick={() => {
-        const scoreboard = document.getElementById("bls-current-week");
-        if (scoreboard instanceof HTMLDetailsElement) scoreboard.open = true;
-        scoreboard?.focus({preventScroll: true});
-        scoreboard?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-    }}>
+    const jump = hasSchedule && <button type="button" className="bls-match-night-jump" onClick={jumpToScoreboard}>
         Jump to current week <span aria-hidden="true">↓</span>
     </button>;
     const seasonStats = [

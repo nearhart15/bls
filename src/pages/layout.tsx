@@ -10,6 +10,8 @@ import {ArrowClockwise} from "react-bootstrap-icons";
 
 import "../sass/masthead.scss";
 import "../sass/appearance.scss";
+import "../sass/motion.scss";
+import {useMotion} from "./components/motion";
 import {type DataSource, useDataSource} from "./components/data-source";
 import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
@@ -19,6 +21,7 @@ const ThemeSelector = lazy(() => import("./components/theme-selector"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
 const Layout :FC = () => {
+    const motion = useMotion();
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
     const [utilitiesOpen, setUtilitiesOpen] = useState(false);
@@ -87,7 +90,7 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
                                 <NavDropdown.Divider />
                                 {utilitiesOpen && <Suspense fallback={<span role="status">Loading themes…</span>}>
-                                    <ThemeSelector />
+                                    <ThemeSelector {...motion} />
                                 </Suspense>}
                             </NavDropdown>
                         </Nav>

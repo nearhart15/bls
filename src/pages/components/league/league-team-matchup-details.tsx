@@ -90,7 +90,7 @@ const FrameScoreLabels = new Map<string, FrameScoreLabelInfo>([
 ]);
 
 const findPlayer = (teamDetails: TrackedLeagueTeam, playerId: string | undefined) => teamDetails.roster.find(player => player.id === playerId)?.name ?? playerId ?? "UNKNOWN";
-const FrameAttrHintContext = createContext<{active: FrameAttributeIconInfo[]; setActive: (info: FrameAttributeIconInfo[]) => void;}>({active: [], setActive: () => undefined});
+const FrameAttrHintContext = createContext<{active: FrameAttributeIconInfo[]; selected?: Frame; setActive: (info: FrameAttributeIconInfo[], frame?: Frame) => void;}>({active: [], setActive: () => undefined});
 
 const FrameAttrToast: FC = () => {
     const {active, setActive} = use(FrameAttrHintContext);
@@ -122,7 +122,7 @@ interface TeamIndSeriesGameFramesProps { matchup: LeagueMatchup; teamDetails: Tr
 
 const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, teamDetails, gameIdx}) => {
     const design = useDesign();
-    const {setActive} = use(FrameAttrHintContext);
+    const {selected, setActive} = use(FrameAttrHintContext);
     const playerNames = useMemo(() => matchup.scores?.playerScores.map(ps => findPlayer(teamDetails, ps.player)), [matchup, teamDetails]);
     const games = useMemo(() => matchup.scores?.playerScores.map(ps => ps.games[gameIdx]), [matchup, gameIdx]);
     const writeScoreOrLabel = (b: [number, ScoreLabel?]) => {
@@ -153,7 +153,8 @@ const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, t
                     if (!attributes.length) return undefined;
                     return {
                         description: attributes.map(info => info.description).join(", "),
-                        onClick: () => { setActive(attributes); },
+                        selected: selected === frame,
+                        onClick: () => { setActive(attributes, frame); },
                         style: outlineStyle(attributes),
                     };
                 }}/>}
@@ -194,7 +195,11 @@ const MatchupDetailsDisplay: FC<MatchupDetailsDisplayProps> = ({matchup, teamDet
         player.games.some(game => game.frames.length > 0)
     );
     const [activeAttr, setActiveAttr] = useState<FrameAttributeIconInfo[]>([]);
-    return <FrameAttrHintContext value={{active: activeAttr, setActive: setActiveAttr}}>
+    const [selected, setSelected] = useState<Frame>();
+    return <FrameAttrHintContext value={{active: activeAttr, selected, setActive: (info, frame) => {
+        setActiveAttr(info);
+        setSelected(frame);
+    }}}>
         <Row className="gy-1 gx-1"><Col><Card className="my-1 mx-0"><CardBody className="p-1"><TeamIndSeriesGameScoresSummary matchup={matchup} teamDetails={teamDetails} currentBreakpoint={currentBreakpoint}/></CardBody></Card></Col></Row>
         {hasFrameData && <Row className="gy-1 gx-1"><Col><Card className="p-0 m-0"><CollapsibleContainer headerTitle="Frame Data" divId={`${matchup.week}-framedata`} currentBreakpoint={currentBreakpoint} hideBelowBreakpoint={BS_BP_SM} alwaysShowToggle>
             <CardBody className="px-0 py-2 m-0"><Row className="row-cols-1 gy-2 gx-2 m-0 p-0">{matchup.scores?.games.map((_game, g) => <Col key={`frames-${matchup.week}-${g}`}><Card className="my-1 mx-0 h-100"><CardBody className="p-2"><div className={`bls-game-header ${isBreakpointSmallerThan(currentBreakpoint, BS_BP_SM) ? "fs-sm" : "fs-6"}`}>Game {g + 1}</div><TeamIndSeriesGameFramesV2 matchup={matchup} teamDetails={teamDetails} gameIdx={g}/></CardBody></Card></Col>)}</Row></CardBody>
