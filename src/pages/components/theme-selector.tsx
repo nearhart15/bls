@@ -1,7 +1,10 @@
+import {lazy} from "react";
 import {Check2, ChevronDown, CircleHalf, MoonStarsFill, SunFill} from "react-bootstrap-icons";
 import {designIds, designs, useTheme} from "./theme";
 
 import {playAccent, choices, type useMotion} from "./motion";
+
+const Account = import.meta.env.ACCOUNTS ? lazy(() => import("./account")) : null;
 
 const modes = [
     {value: "system", label: "System", Icon: CircleHalf},
@@ -13,6 +16,7 @@ export default function ThemeSelector({motion, chooseMotion}: ReturnType<typeof 
     const {design, preference, chooseDesign, chooseMode} = useTheme();
     return (
         <>
+            {Account && <Account/>}
             <details className="bls-appearance">
                 <summary className="dropdown-item">
                     Theme

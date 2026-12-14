@@ -1,16 +1,14 @@
 import {useLayoutEffect, useState} from "react";
 
+import {readStorage, writeStorage} from "./safe-storage";
+
 export const choices = ["System", "Reduced", "Off"] as const;
 type Motion = typeof choices[number];
 const key = "bls-motion";
 
 function readMotion(): Motion {
-    try {
-        const saved = window.localStorage.getItem(key);
-        return choices.find(choice => choice === saved) ?? "System";
-    } catch {
-        return "System";
-    }
+    const saved = readStorage(key);
+    return choices.find(choice => choice === saved) ?? "System";
 }
 
 export function useMotion() {
@@ -27,11 +25,7 @@ export function useMotion() {
 
     function chooseMotion(value: Motion) {
         setMotion(value);
-        try {
-            window.localStorage.setItem(key, value);
-        } catch {
-            // The in-memory choice still applies for this visit.
-        }
+        writeStorage(key, value);
     }
     return {motion, chooseMotion};
 }

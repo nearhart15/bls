@@ -6,8 +6,19 @@ function validKey(key: string): boolean {
     return key.length > 0 && key.length <= MAX_KEY_LENGTH && SAFE_KEY.test(key);
 }
 
+interface ProfileStorage {
+    keys: Set<string>;
+    read(key: string): string | null;
+    write(key: string, value: string | null): boolean;
+}
+let profile: ProfileStorage | undefined;
+export function setProfileStorage(storage: ProfileStorage) {
+    profile = storage;
+}
+
 export function readStorage(key: string): string | null {
     if (!validKey(key)) return null;
+    if (profile?.keys.has(key)) return profile.read(key);
     try {
         const value = localStorage.getItem(key);
         return value != null && value.length <= MAX_VALUE_LENGTH ? value : null;
@@ -18,6 +29,7 @@ export function readStorage(key: string): string | null {
 
 export function writeStorage(key: string, value: string | null): boolean {
     if (!validKey(key) || (value !== null && value.length > MAX_VALUE_LENGTH)) return false;
+    if (profile?.keys.has(key)) return profile.write(key, value);
     try {
         if (value === null) localStorage.removeItem(key);
         else localStorage.setItem(key, value);

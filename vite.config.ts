@@ -1,9 +1,9 @@
 import {copyRuntimeAssets} from "./scripts/public-assets.ts";
-import {defineConfig} from "vite";
+import {defineConfig, loadEnv, type Plugin} from "vite";
 import react from "@vitejs/plugin-react";
 import {NodePackageImporter} from "sass-embedded";
 
-const DEV_CONNECT = "connect-src 'self' https://bls.bindul.name https://*.google-analytics.com https://*.analytics.google.com";
+const DEV_CONNECT = "connect-src 'self' https://bls.bindul.name https://api.github.com https://*.google-analytics.com https://*.analytics.google.com";
 const DEV_CONNECT_WITH_HMR = DEV_CONNECT + " ws://localhost:* ws://127.0.0.1:*";
 
 const localServerOptions = {
@@ -13,10 +13,34 @@ const localServerOptions = {
     allowedHosts: ["localhost", "127.0.0.1"],
 };
 
+function previewAccounts(): Plugin {
+  let authOrigin = "";
+  return {
+    name: "bls-preview-accounts",
+    config(config, {mode}) {
+      const preview = mode === "test-copy" || config.base === "/bls/preview/beer-league-pdf-import-test/";
+      const {BLS_AUTH_URL: url, BLS_AUTH_KEY: key} = loadEnv(mode, process.cwd(), "BLS_AUTH_");
+      if (preview && (url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
+        throw Error("Expected a Supabase project URL and publishable key for preview accounts");
+      }
+      authOrigin = preview && url || "";
+      return {define: {
+        "import.meta.env.ACCOUNTS": JSON.stringify(preview),
+        "import.meta.env.AUTH_URL": JSON.stringify(preview && url || ""),
+        "import.meta.env.AUTH_KEY": JSON.stringify(preview && key || ""),
+      }};
+    },
+    transformIndexHtml(html) {
+      return authOrigin ? html.replace("https://api.github.com", "https://api.github.com " + authOrigin) : html;
+    },
+  };
+}
+
 export default defineConfig(({command}) => ({
   base: "/bls/",
   plugins: [
     react(),
+    previewAccounts(),
     {name:"bls-runtime-assets",closeBundle(){if(command === "build")copyRuntimeAssets();}},
     {
       name: "bls-dev-csp",

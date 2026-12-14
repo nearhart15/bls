@@ -59,19 +59,26 @@ export default function App() {
     )
 }
 
-createRoot(document.getElementById('root')!)
-    .render(
-    <StrictMode>
-        <HashRouter>
-            <ThemeProvider>
-                <DataSourceProvider>
-                    <ContextCacheProvider>
-                        <G4Provider>
-                            <App/>
-                        </G4Provider>
-                    </ContextCacheProvider>
-                </DataSourceProvider>
-            </ThemeProvider>
-        </HashRouter>
-    </StrictMode>
-)
+async function start() {
+    if (import.meta.env.ACCOUNTS) {
+        const {initialize} = await import("./account-store");
+        await initialize();
+    }
+    createRoot(document.getElementById('root')!)
+        .render(
+            <StrictMode>
+                <HashRouter>
+                    <ThemeProvider>
+                        <DataSourceProvider>
+                            <ContextCacheProvider>
+                                <G4Provider>
+                                    <App/>
+                                </G4Provider>
+                            </ContextCacheProvider>
+                        </DataSourceProvider>
+                    </ThemeProvider>
+                </HashRouter>
+            </StrictMode>
+        );
+}
+void start();
