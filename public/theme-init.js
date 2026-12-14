@@ -15,4 +15,16 @@
   }
   root.dataset.bsTheme = mode;
   root.style.colorScheme = mode;
+
+  // Icons follow the device even when a visitor overrides the page theme.
+  var device = window.matchMedia('(prefers-color-scheme: dark)');
+  var icons = document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"][type="image/png"], link[rel="manifest"]');
+  function updateIcons() {
+    icons.forEach(function (icon) {
+      icon.href = icon.href.replace(/boom-board-(dark-)?/, device.matches ? 'boom-board-dark-' : 'boom-board-')
+        .replace(/site(-light)?\.webmanifest$/, device.matches ? 'site.webmanifest' : 'site-light.webmanifest');
+    });
+  }
+  updateIcons();
+  device.addEventListener('change', updateIcons);
 })();

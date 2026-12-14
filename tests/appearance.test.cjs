@@ -42,7 +42,8 @@ async function fixture(t, saved, {blocked = false, renderChild = () => React.cre
         assert.equal(container.querySelector('input[name=bls-mode]:checked').value, preference);
         if (!blocked) {
             const beforePaint = {dataset: {}, style: {}};
-            vm.runInNewContext(startup, {localStorage: storage, document: {documentElement: beforePaint}, window: dom.window});
+            vm.runInNewContext(startup, {localStorage: storage, document: {documentElement: beforePaint, querySelectorAll: () => []},
+                window: {matchMedia: () => ({matches: media.matches, addEventListener() {}})}});
             assert.deepEqual(beforePaint.dataset, {...element.dataset});
             assert.equal(beforePaint.style.colorScheme, mode);
         }
@@ -126,6 +127,23 @@ test('System follows device changes and clears only the current override', async
     verify('clubhouse', 'light', 'system');
     await pick('scoreboard');
     verify('scoreboard', 'dark', 'dark');
+});
+
+test('Home Screen icons follow the device independently of the page mode', () => {
+    const icon = {href: '/bls/icons/boom-board-dark-180.png'};
+    const manifest = {href: '/bls/site.webmanifest'};
+    const device = new EventTarget();
+    device.matches = false;
+    const root = {dataset: {}, style: {}};
+    vm.runInNewContext(startup, {document: {documentElement: root, querySelectorAll: () => [icon, manifest]},
+        localStorage: {getItem: key => key === 'bls-theme' ? 'dark' : null}, window: {matchMedia: () => device}});
+    assert.equal(root.dataset.bsTheme, 'dark');
+    assert.equal(icon.href, '/bls/icons/boom-board-180.png');
+    assert.equal(manifest.href, '/bls/site-light.webmanifest');
+    device.matches = true;
+    device.dispatchEvent(new Event('change'));
+    assert.equal(icon.href, '/bls/icons/boom-board-dark-180.png');
+    assert.equal(manifest.href, '/bls/site.webmanifest');
 });
 
 test('unknown design and mode values fall back to Classic and System before and after mount', async t => {
