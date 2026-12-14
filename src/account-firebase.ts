@@ -1,17 +1,24 @@
+import {installed} from "./google-return";
 import {initializeApp} from "firebase/app";
 import {
-    browserPopupRedirectResolver, browserSessionPersistence, GoogleAuthProvider,
-    initializeAuth, onAuthStateChanged, signInWithPopup, signOut,
+    browserLocalPersistence, browserPopupRedirectResolver, browserSessionPersistence, GoogleAuthProvider,
+    initializeAuth, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut,
 } from "firebase/auth";
 
 // Public web app identifiers. Firestore authorization is enforced by firestore.rules.
+const production = import.meta.env.MODE === "production" && import.meta.env.BASE_URL === "/bls/";
+const name = production ? "boom-board" : "boom-board-preview";
 const app = initializeApp({
     apiKey: "AIzaSyBzH4vhDq8j7wA3nA4dPJhVHEGLoATtWUk",
     authDomain: "boom-board-c5cc5.firebaseapp.com",
     projectId: "boom-board-c5cc5",
     appId: "1:378489326386:web:0617a2d398d2d16126652b",
-}, import.meta.env.MODE === "production" && import.meta.env.BASE_URL === "/bls/" ? "boom-board" : "boom-board-preview");
-const auth = initializeAuth(app, {persistence: browserSessionPersistence});
+}, installed() ? name + "-installed" : name);
+const auth = initializeAuth(app, {persistence: installed() ? browserLocalPersistence : browserSessionPersistence});
+
+export async function completeLogin(token: string) {
+    await signInWithCredential(auth, GoogleAuthProvider.credential(token));
+}
 
 export async function currentUser() {
     await auth.authStateReady();

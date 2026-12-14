@@ -1,3 +1,4 @@
+import {canRedirect, googleReturn, googleUrl, installed} from "./google-return";
 import {readStorage, setProfileStorage, writeStorage} from "./pages/components/safe-storage";
 import {designIds} from "./pages/components/theme";
 
@@ -15,6 +16,7 @@ function settings(input: unknown): Settings {
 type Firebase = typeof import("./account-firebase");
 let client: Firebase | undefined;
 let unavailable = false;
+const interrupted = "Google sign-in didn’t finish. Try again.";
 export const loadFailed = () => unavailable;
 let profile = "Guest";
 let status = "";
@@ -91,7 +93,20 @@ export async function initialize() {
     // Production guests keep using the established keys read by theme-init.js.
     if (import.meta.env.MODE !== "production" || import.meta.env.BASE_URL !== "/bls/") guestProfile();
     try {
+        let token: string | null = null;
+        try {
+            token = googleReturn();
+        } catch {
+            report(interrupted);
+        }
         client = await import("./account-firebase");
+        if (token) {
+            try {
+                await client.completeLogin(token);
+            } catch {
+                report(interrupted);
+            }
+        }
         const user = await client.currentUser();
         if (!user) return;
         profile = user.email ?? "Signed in";
@@ -111,15 +126,34 @@ export async function initialize() {
     }
 }
 
+export function redirectLogin() {
+    try {
+        const url = googleUrl();
+        report("");
+        location.assign(url);
+    } catch {
+        report("Allow website storage and try signing in again.");
+    }
+}
+
 export async function signIn() {
+    if (canRedirect() && installed()) {
+        redirectLogin();
+        return;
+    }
     if (!client) return;
+    const timeout = setTimeout(() => {
+        if (status === "Opening Google…") report(interrupted);
+    }, 60000);
     try {
         report("Opening Google…");
         await client.login();
         location.reload();
     } catch (error) {
         const blocked = error instanceof Error && "code" in error && error.code === "auth/popup-blocked";
-        report(blocked ? "Allow pop-ups for this site and try again." : "Google sign-in didn’t finish. Try again.");
+        report(blocked ? "Allow pop-ups for this site and try again." : interrupted);
+    } finally {
+        clearTimeout(timeout);
     }
 }
 

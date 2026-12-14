@@ -109,3 +109,15 @@ test("production guests retain their original device preferences independently o
     assert.equal(localStorage.getItem("bls-design"), "blue-lane");
     assert.equal(localStorage.getItem("bb-preview-Guest"), preview);
 });
+
+test("an unresponsive Google popup releases the sign-in button", async t => {
+    browser(t);
+    mockFirebase(t, {async currentUser() { return null; }, login() { return new Promise(() => {}); }});
+    const {store} = boot();
+    await store.initialize();
+    t.mock.timers.enable({apis:["setTimeout"]});
+    void store.signIn();
+    assert.equal(store.getStatus(), "Opening Google…");
+    t.mock.timers.tick(60000);
+    assert.match(store.getStatus(), /Try again/);
+});

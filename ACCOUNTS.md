@@ -8,8 +8,20 @@ Use localhost because Firebase checks the hostname. If necessary run
 
 ## Behavior
 
-Google sign-in opens a popup. Login and logout reload the page, so finish
-unsaved work first. The session lasts for the browser tab. Production guests keep
+Home Screen launches use a full-page Google sign-in. Installed apps stay
+signed in until logout or site data is cleared. Browser tabs use a popup
+with a full-page alternative on GitHub Pages and tab-scoped persistence.
+Login and logout reload the page, so finish unsaved work first.
+
+Google's web client must allow both exact redirect URLs below, alongside
+the Firebase handler. The query forces an in-scope navigation before the
+hash router starts. Firebase verifies the ID token after the app checks
+the single-use state, audience and nonce.
+
+- https://nearhart15.github.io/bls/?signin=google
+- https://nearhart15.github.io/bls/preview/beer-league-pdf-import-test/?signin=google
+
+Production guests keep
 their original device settings. Preview guests use a separate key. A first login starts
 with defaults. Choose a bowler on the home page, then set the theme and
 motion under Utilities. The site saves each change automatically.
