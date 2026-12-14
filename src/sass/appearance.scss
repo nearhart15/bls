@@ -337,11 +337,11 @@ html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
 }
 
 html[data-design="cardinal"] { --lane-color: #9d2235; --lane-deep: #761729; }
-html[data-design="clubhouse"] { --lane-color: #09513e; }
-html[data-design="league-sheet"] { --lane-color: #885336; }
-html[data-design="scoreboard"] { --lane-color: #668400; }
-html[data-design="classic"] { --lane-color: #233f5a; }
-html[data-design]:not([data-design="blue-lane"]) {
+html[data-design="clubhouse"] { --bb-art: url("../assets/themes/clubhouse.webp"); }
+html[data-design="league-sheet"] { --bb-art: url("../assets/themes/league-sheet.webp"); }
+html[data-design="scoreboard"] { --bb-art: url("../assets/themes/scoreboard.webp"); }
+html[data-design="classic"] { --bb-art: url("../assets/bowling-strike.webp"); }
+html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
   .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
     background-color: var(--lane-color);
     background-blend-mode: luminosity;
@@ -358,3 +358,30 @@ html[data-design="clubhouse"] {
     .bls-header-sources { background: var(--bb-surface); }
   }
 }
+
+html:is([data-design="league-sheet"], [data-design="clubhouse"]) {
+  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+    mask-image: none;
+    background-size: contain;
+    background-position: center;
+  }
+  .bb-home .bb-home-hero::before { width: 36%; }
+}
+html[data-design="clubhouse"] {
+  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+    background-color: #08392e;
+    mask-image: linear-gradient(90deg, transparent, black 22%);
+  }
+}
+html[data-design="league-sheet"] {
+  .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+    mix-blend-mode: multiply;
+  }
+  &[data-bs-theme="dark"] {
+    .bb-home .bb-home-hero::before, .bb-sheet-heading .bb-sheet-art, .bls-main .bb-match-art {
+      filter: invert(1) hue-rotate(180deg);
+      mix-blend-mode: screen;
+    }
+  }
+}
+html[data-design="scoreboard"] .bb-home .bb-home-hero::before { width: 48%; }
