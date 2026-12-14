@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>The Boom Board</title>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#123c60"/><stop offset="1" stop-color="#031224"/>
+    </linearGradient>
+    <radialGradient id="ball" cx=".32" cy=".18" r=".86">
+      <stop stop-color="#78edff"/><stop offset=".55" stop-color="#139cfa"/><stop offset="1" stop-color="#1650db"/>
+    </radialGradient>
+    <g id="pin">
+      <path fill="#fff" d="M-38 150C-67 68-19 51-20 0C-20-22-33-42-33-65C-33-115 33-115 33-65C33-42 20-22 20 0C19 51 67 68 38 150Z"/>
+      <path stroke="#ee354b" stroke-width="14" d="M-22-12H22M-22 12H22"/>
+    </g>
+  </defs>
+  <path fill="url(#night)" d="M0 0H512V512H0Z"/>
+  <g fill="#ffbd43">
+    <path d="M256 43l19 5-19 98-19-98zM178 74l24-9 18 84zM334 74l-24-9-18 84z"/>
+    <path d="M47 247l10-23 62 47zM465 247l-10-23-62 47z"/>
+  </g>
+  <use href="#pin" transform="translate(152 201) rotate(-32)"/>
+  <use href="#pin" transform="translate(360 201) rotate(32)"/>
+  <circle cx="256" cy="312" r="132" fill="url(#ball)" stroke="#071c34" stroke-width="17"/>
+  <path fill="#b1f6ff" d="M146 305a111 111 0 0 1 146-99Q178 195 146 305"/>
+  <g fill="#051931" transform="rotate(-20 256 280)">
+    <circle cx="222" cy="258" r="20"/><circle cx="290" cy="258" r="20"/><circle cx="256" cy="320" r="22"/>
+  </g>
+</svg>
