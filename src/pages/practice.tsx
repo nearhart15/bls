@@ -3,6 +3,7 @@ import {Link, useSearchParams} from "react-router";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {usePlayerIndexData} from "./components/player/use-player-index-data";
 import {ACCEPTED_PHOTO_TYPES, MAX_PHOTO_BYTES, savePracticeSession, type PracticeSource} from "../data/practice/practice-store";
+import {playAccent} from "./components/motion";
 import {scorePracticeFrames} from "../data/practice/practice-frames";
 import type {PhotoSelection} from "../data/practice/practice-photo-ocr";
 import PracticeHistory from "./components/practice/practice-history";
@@ -41,6 +42,21 @@ export default function Practice() {
     const [reading, setReading] = useState(false);
     const [readProgress, setReadProgress] = useState(0);
     const [message, setMessage] = useState("");
+    const [lastSaved, setLastSaved] = useState("");
+    const [committed, setCommitted] = useState<string[]>([]);
+    const readId = useRef(0);
+    function commitFrame(index: number, input: HTMLElement) {
+        const value = frameMarks[index];
+        if (!value.trim()) return;
+        try {
+            // Isolate this frame in an otherwise legal game, including the tenth's fill rules.
+            scorePracticeFrames(Array.from({length: 10}, (_, i) => i === index ? value : "--"));
+            playAccent(input.parentElement?.querySelector(".bb-confirm") ?? null);
+            setCommitted(previous => Object.assign([...previous], {[index]: value}));
+        } catch {
+            setCommitted(previous => Object.assign([...previous], {[index]: "invalid"}));
+        }
+    }
     const [saving, setSaving] = useState(false);
     const selectedPlayer = useMemo(() => players?.find(player => player.id === playerId), [players, playerId]);
     const frameResult = useMemo(() => {
@@ -96,22 +112,28 @@ export default function Practice() {
         const bitmap = bitmapRef.current;
         const canvas = previewRef.current;
         if (!bitmap || !canvas || !selection || selection.width < 100 || selection.height < 15) { setMessage("Drag across the ten frame marks on one player's row first."); return; }
+        const request = ++readId.current;
         setReading(true);
         setReadProgress(0);
         setMessage("");
         try {
             const {readPhotoFrameRow} = await import("../data/practice/practice-photo-ocr");
-            const marks = await readPhotoFrameRow(bitmap, canvas.width, canvas.height, selection, setReadProgress);
+            const marks = await readPhotoFrameRow(bitmap, canvas.width, canvas.height, selection, progress => { if (request === readId.current) setReadProgress(progress); });
+            if (request !== readId.current) return;
+            setCommitted([]);
             setFrameMarks(marks);
             setMessage("Review all ten frame marks below and correct any OCR mistakes before saving.");
-        } catch { setMessage("Could not read this line. Select the frame marks more closely or enter them manually."); }
-        finally { setReading(false); }
+        } catch { if (request === readId.current) setMessage("Could not read this line. Select the frame marks more closely or enter them manually."); }
+        finally { if (request === readId.current) setReading(false); }
     }
 
     function changeSource(next: PracticeSource) { setParams({source: next}); }
     function changePlayer(next: string) { setParams({source, player: next}); }
     function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0] ?? null;
+        readId.current++;
+        setReading(false);
+        setCommitted([]);
         setPhoto(file);
         setSelection(null);
         setFrameMarks(Array<string>(10).fill(""));
@@ -127,7 +149,10 @@ export default function Practice() {
         setSaving(true);
         setMessage("");
         try {
-            await savePracticeSession({id: crypto.randomUUID(), playerId: selectedPlayer.id, playerName: selectedPlayer.name, source, date, scores: [result.score], frames: result.frames, createdAt: Date.now()});
+            const id = crypto.randomUUID();
+            await savePracticeSession({id, playerId: selectedPlayer.id, playerName: selectedPlayer.name, source, date, scores: [result.score], frames: result.frames, createdAt: Date.now()});
+            setLastSaved(id);
+            setCommitted([]);
             setFrameMarks(Array<string>(10).fill(""));
             setSelection(null);
             setMessage("Practice game saved. It now appears on this player page in this browser.");
@@ -153,20 +178,28 @@ export default function Practice() {
                 {method === "photo" && <div className="mt-3"><Form.Group controlId="practice-photo"><Form.Label>Scoreboard photo</Form.Label><Form.Control type="file" accept="image/*" onChange={choosePhoto} /><Form.Text>Choose a photo from your phone’s library. The photo is not saved.</Form.Text></Form.Group>
                     {photo && ACCEPTED_PHOTO_TYPES.has(photo.type) && photo.size <= MAX_PHOTO_BYTES && <>
                         <p className="small mt-3 mb-2">Drag across the ten frame marks on one player’s line, from frame 1 through frame 10. Keep the running totals below the marks outside the box. Select another line after saving to add another player from this photo.</p>
-                        <canvas ref={previewRef} className="bls-practice-photo bls-practice-select-photo" role="img" aria-label="Scoreboard photo; drag across one player's ten frame marks" onPointerDown={startSelection} onPointerMove={moveSelection} onPointerUp={endSelection} onPointerCancel={endSelection} />
+                        <canvas data-reading={reading} ref={previewRef} className="bls-practice-photo bls-practice-select-photo" role="img" aria-label="Scoreboard photo; drag across one player's ten frame marks" onPointerDown={startSelection} onPointerMove={moveSelection} onPointerUp={endSelection} onPointerCancel={endSelection} />
                         <div className="mt-2"><Button type="button" variant="outline-primary" disabled={!selection || reading} onClick={() => { void readSelection(); }}>{reading ? `Reading frame ${readProgress} of 10…` : "Read selected line"}</Button></div>
                     </>}
                 </div>}
                 <div className="mt-3">
                     <p className="small text-body-secondary mb-2">{method === "photo" ? "Review and correct every frame read from the photo before saving. " : ""}Use X for a strike, / for a spare, - for a miss, and digits for pins. Example: X, 9/, 72. Enter bonus balls in frame 10.</p>
-                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} controlId={`practice-frame-${index}`}><Form.Label>Frame <span>{index + 1}</span></Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark} onChange={event => { setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} /></Form.Group>)}</div>
-                    {frameResult && <p className="mt-3 mb-0 fw-semibold" aria-live="polite">Game score: {frameResult.score}</p>}
+                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} className="position-relative" controlId={`practice-frame-${index}`}><Form.Label>Frame <span>{index + 1}</span></Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark}
+                        onBlur={event => { commitFrame(index, event.currentTarget); }}
+                        isValid={Boolean(mark && committed[index] === mark)} isInvalid={committed[index] === "invalid"}
+                        onChange={event => {
+                            setCommitted(previous => Object.assign([...previous], {[index]: ""}));
+                            setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} />
+                        <span className="bb-confirm" aria-hidden="true"/>
+                        {committed[index] === "invalid" && <small className="text-danger">Check frame {index + 1}</small>}
+                    </Form.Group>)}</div>
+                    {frameResult && <p className="mt-3 mb-0 fw-semibold" aria-live="polite">Game score: {frameResult.score} <meter min="0" max="300" value={frameResult.score} aria-label="Practice score out of 300"/></p>}
                 </div>
                 {Boolean(playerError) && <Alert variant="danger" className="mt-3">Could not load players. Try again later.</Alert>}
-                {message && <Alert variant={message.startsWith("Practice game saved") ? "success" : message.startsWith("Review all") ? "info" : "danger"} className="mt-3" role="status">{message}</Alert>}
+                {message && <Alert variant={message.startsWith("Practice game saved") ? "success" : message.startsWith("Review all") ? "info" : "danger"} className="mt-3" role="status">{message.startsWith("Practice game saved") && <span aria-hidden="true">✓ </span>}{message}</Alert>}
                 <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><Button type="submit" disabled={saving || reading || isLoading}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
             </Form>
         </CardBody></Card>
-        {selectedPlayer && <PracticeHistory source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} />}
+        {selectedPlayer && <PracticeHistory lastSaved={lastSaved} source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} />}
     </div>;
 }

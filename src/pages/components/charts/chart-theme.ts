@@ -111,8 +111,7 @@ export function baseChartOptions(theme: ThemeMode, title: string, design?: Desig
                 type: "x",
             },
             animations: {
-                enabled: true,
-                speed: 350,
+                enabled: false,
             },
             parentHeightOffset: 0,
             redrawOnParentResize: true,

@@ -94,3 +94,53 @@ test('repeated scoreboard jumps open and focus the exact target and honor motion
         assert.equal(window.location.hash, '#/league');
     }
 });
+
+test('Frame Replay keeps the score and fill balls, handles pause, skip, hide and motion changes', async t => {
+    const {root} = fixture(t);
+    const {RecordedGame} = load('src/pages/components/league/frame-data.tsx');
+    const {buildFrames, accumulateFrameScores} = load('src/data/league/frame-scoring.ts');
+    const {convertScore} = load('src/data/utils/bowling-input.ts');
+    const frames = buildFrames(convertScore('XXXXXXXXXXXX'));
+    const score = accumulateFrameScores(frames);
+    const play = async () => React.act(async () => root.render(React.createElement(React.StrictMode, null,
+        React.createElement(RecordedGame, {frames, score}))));
+    const click = label => React.act(async () =>
+        [...document.querySelectorAll('button')].find(button => button.textContent === label).click());
+    const current = () => document.querySelector('[data-replay="true"]')?.getAttribute('aria-label');
+    document.documentElement.dataset.motion = 'System';
+    await play();
+    assert.equal(current(), undefined);
+    await click('Frame Replay');
+    await click('Pause');
+    assert.match(current(), /^Frame 1,/);
+    await click('Resume');
+    await click('Skip to end');
+    assert.match(current(), /Strike, Strike, Strike, running score 300/);
+    assert.match(document.body.textContent, /Perfect game/);
+    await click('Stop');
+    await click('Frame Replay');
+    await React.act(async () => { document.dispatchEvent(new window.Event('visibilitychange')); });
+    assert.equal(current(), undefined);
+    await click('Frame Replay');
+    await React.act(async () => { document.documentElement.dataset.motion = 'Reduced'; });
+    assert.match(current(), /^Frame 10,/);
+    await click('Stop');
+    document.documentElement.dataset.motion = 'Off';
+    await click('Frame Replay');
+    assert.match(current(), /^Frame 10,/);
+    await click('Stop');
+    frames[9].ballScores.pop();
+    await play();
+    assert.equal(document.querySelector('button'), null);
+    assert.match(document.body.textContent, /complete scorecard/);
+});
+
+test('pair bars share a scale, reverse, distinguish ties, and never fill unknown values', () => {
+    const {renderToStaticMarkup} = require('react-dom/server');
+    const {PairBars} = load('src/pages/components/comparison/comparison-ui.tsx');
+    const render = (a, b, lower = false) => renderToStaticMarkup(React.createElement(PairBars, {a, b, lower}));
+    assert.match(render(50, 100), /scaleX\(0.5\).*scaleX\(1\).*A − B -50/);
+    assert.match(render(100, 50, true), /scaleX\(1\).*scaleX\(0.5\).*A − B \+50.*Lower/);
+    assert.match(render(0, 0), /Tie/);
+    assert.doesNotMatch(render(null, 0), /scaleX/);
+});

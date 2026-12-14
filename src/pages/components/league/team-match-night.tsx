@@ -1,5 +1,6 @@
+import {useReplay} from "../replay";
 import {jumpToScoreboard} from "./jump-to-scoreboard";
-import {type FC, type ReactNode, useId, useState} from "react";
+import {type FC, type ReactNode, useId, useRef, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
 import {beerSheetFetcher, type BeerLeagueData} from "../../../data/league/beer-sheet";
@@ -38,12 +39,43 @@ function teamSnapshot(team: TrackedLeagueTeam, data: BeerLeagueData) {
     return {date, standing, players, topSeries, leagueName: data.league?.name};
 }
 
+function GameMargins({margins, team, opponent}: {margins: number[]; team: string; opponent: string}) {
+    const {step, controls} = useReplay(margins.length, 1400);
+    const [big, setBig] = useState(false);
+    const screen = useRef<HTMLDialogElement>(null);
+    const scale = Math.max(1, ...margins.map(Math.abs));
+    const recap = <div className="bb-margins">
+        <div>Handicap pin margin · {team} vs {opponent}</div>
+        {margins.map((margin, i) => <div key={i} className="bb-margin" data-current={step === i + 1}>
+            <span>G{i + 1}</span>
+            <span className="bb-zero" aria-hidden="true">
+                <i data-loss={margin < 0} style={{transform: "scaleX(" + Math.abs(margin) / scale + ")"}}/>
+            </span>
+            <span>{margin === 0 ? "Tie" : margin > 0 ? "+" + margin : margin}</span>
+        </div>)}
+        <small>+ {team} · − {opponent}</small>
+        {controls("Match Recap")}
+        {step > 0 && <div role="status">Game {step} · {margins[step - 1] === 0 ? "Tie" :
+            (margins[step - 1] > 0 ? team : opponent) + " by " + Math.abs(margins[step - 1]) + " with handicap"}</div>}
+    </div>;
+    return <>
+        {!big && recap}
+        <button type="button" className="btn btn-sm btn-outline-primary mt-2"
+            onClick={() => { screen.current?.showModal(); setBig(true); }}>Big screen</button>
+        <dialog onClose={() => { setBig(false); }} ref={screen} className="bb-big-screen" aria-label="Match recap">
+            {big && recap}
+            <button type="button" className="btn btn-outline-primary" onClick={() => { screen.current?.close(); }}>Close</button>
+        </dialog>
+    </>;
+}
+
 function MatchGames({match, team, opponent}: {match: LeagueMatchup; team: string; opponent: string}) {
     const home = match.scores;
     const away = match.opponent?.scores;
     if (!home?.games.length || !away || away.games.length !== home.games.length ||
         match.opponent?.absent || match.opponent?.vacant || match.resultsUnavailable) return null;
     const games = home.games.map((game, i) => [game, away.games[i]]);
+    const margins = games.map(([a, b]) => a.hdcpScore - b.hdcpScore);
     const scores = [...games, [home.series, away.series]];
     const winIndex = games.findIndex(([a, b]) => a.pointsWon > b.pointsWon && a.hdcpScore > b.hdcpScore);
     const margin = winIndex >= 0 ? home.games[winIndex].hdcpScore - away.games[winIndex].hdcpScore : 0;
@@ -64,6 +96,7 @@ function MatchGames({match, team, opponent}: {match: LeagueMatchup; team: string
             </table>
         </div>
         {margin > 0 && <p>{team} took Game {winIndex + 1} by {statValue(margin)} {margin === 1 ? "pin" : "pins"}.</p>}
+        {margins.every(Number.isFinite) && <GameMargins key={match.week} margins={margins} team={team} opponent={opponent}/>}
     </div>;
 }
 
@@ -101,6 +134,11 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
         : "No upcoming matchups scheduled.";
     const hasLastScores = (lastMatchup?.scores?.games.length ?? 0) > 0;
     const hasLastPoints = hasLastScores && Boolean(lastMatchup?.opponent?.scores?.games.length || lastMatchup?.opponent?.absent || lastMatchup?.opponent?.vacant);
+    const previousMeeting = lastMatchup?.opponent?.teamId && hasLastPoints
+        ? team.matchups.filter(match => match.week < lastMatchup.week &&
+            match.opponent?.teamId === lastMatchup.opponent?.teamId &&
+            match.scores?.games.length && match.opponent?.scores?.games.length && !match.resultsUnavailable)
+            .sort((a, b) => b.week - a.week)[0] : undefined;
     const hasSchedule = team.matchups.some(matchup => matchup.scheduledDate?.isValid());
     const currentRank = team.currentRank.trim();
     const standing = snapshot?.standing;
@@ -176,6 +214,15 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
                             {hasLastPoints ? <><strong>{statValue(lastMatchup.pointsWonLost[0])}<span> / </span>{statValue(lastMatchup.pointsWonLost[1])}</strong><span>Points won / lost</span></> : <p>Points not yet available</p>}
                         </div>
                     ) : <p className="bls-match-night-no-data">Team totals are not available.</p>}
+                    {custom && previousMeeting && <details className="bb-rematch">
+                        <summary>Previous meeting · points won</summary>
+                        {[previousMeeting, lastMatchup].map(match => <div key={match.week}>
+                            Week {match.week} · {match.pointsWonLost[0]}
+                            <meter aria-label={"Points won in week " + match.week} min={0}
+                                max={Math.max(1, ...[previousMeeting, lastMatchup].map(item => item.pointsWonLost[0] + item.pointsWonLost[1]))}
+                                value={match.pointsWonLost[0]}/>
+                        </div>)}
+                    </details>}
                     {custom && <MatchGames match={lastMatchup} team={team.name ?? "Your team"} opponent={lastOpponent.name}/>}
                 </> : <p className="bls-match-night-no-data">No results recorded yet.</p>}
             </article>
@@ -196,7 +243,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
             <div><dt>Season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
         </dl>}
         <details className="bls-match-night-details" onToggle={event => { setDetailsOpen(event.currentTarget.open); }}>
-            <summary>{custom && "BinBin · "}Season numbers &amp; trend</summary>
+            <summary>{custom && "BinBin · "}Season numbers &amp; trend <span aria-hidden="true" className="bb-disclosure">⌄</span></summary>
             {detailsOpen && <div className="bls-match-night-details-body">
                 <dl className="bls-match-night-season-stats">
                     {custom && <>

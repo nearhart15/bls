@@ -1,3 +1,4 @@
+import {PairBars} from "./comparison-ui";
 import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowLeftRight, ArrowRight, Check2, Copy, LightningChargeFill} from "react-bootstrap-icons";
@@ -81,6 +82,11 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             </button>)}</div>
             <p className="bls-rivalry-method">Based on recorded averages, not a prediction. Game counts show the sample behind each number.</p>
         </div> : <p className="bls-rivalry-method" role="status">{a ? rows.filter(row => row.games > 0).length < 2 ? "A comparison needs two bowlers with recorded games in this scope." : "Not enough recorded averages to suggest a rival in this scope. You can still choose another bowler." : source === "api" ? "The current league sheet has no bowlers with recorded games yet." : "No recorded games in this scope yet. Choose another season or league below."}</p>}
+        {a && b && <div className="bb-faceoff">
+            <div>A · {a.name} · {a.average == null ? "—" : numberFormat.format(a.average)}</div>
+            <PairBars a={a.average ?? null} b={b.average ?? null}/>
+            <div>B · {b.name} · {b.average == null ? "—" : numberFormat.format(b.average)}</div>
+        </div>}
         {a && b && <div className="bls-rivalry-share">
             <p><strong>{a.name} <span>vs.</span> {b.name}</strong><small>Your detailed comparison is ready below.</small></p>
             <button type="button" onClick={() => { void copyLink(); }}>{currentCopy === "copied" ? <Check2 aria-hidden="true"/> : <Copy aria-hidden="true"/>}{currentCopy === "copied" ? "Link copied" : "Copy matchup link"}</button>

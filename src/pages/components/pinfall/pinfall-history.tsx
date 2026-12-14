@@ -35,6 +35,11 @@ export default function PinfallHistory({playerId}: {playerId: string}) {
             <tr><th>Hit second</th>{summary.converted.map((count, index) => <td key={index} className="text-center">{count}</td>)}</tr>
         </tbody></table></div>
         <p className="small mb-2">{summary.frames} frames with a leave across {entries.length} league night{entries.length === 1 ? "" : "s"}.</p>
-        <details><summary>Game and frame details</summary>{[...entries].sort((a, b) => b.date.localeCompare(a.date)).map(entry => <div key={`${entry.leagueId}-${entry.teamId}-${entry.week}`} className="mt-3"><strong>{entry.date} · Week {entry.week}</strong>{entry.games.map((game, gameIndex) => <div key={gameIndex} className="small mt-2"><b>Game {gameIndex + 1} · {gameScore(game)}:</b> {game.frames.map((frame, frameIndex) => <span key={frameIndex} className="d-inline-block me-2">{frameIndex + 1}: {frame.rolls.join("")} · left {frame.standing.length ? frame.standing.join(",") : "—"}{frame.converted.length ? ` (${frame.converted.join(",")} hit second)` : ""}</span>)}</div>)}</div>)}</details>
+        <details><summary>Game and frame details</summary>{[...entries].sort((a, b) => b.date.localeCompare(a.date)).map(entry => <div key={`${entry.leagueId}-${entry.teamId}-${entry.week}`} className="mt-3"><strong>{entry.date} · Week {entry.week}</strong>{entry.games.map((game, gameIndex) => <div key={gameIndex} className="small mt-2"><b>Game {gameIndex + 1} · {gameScore(game)}:</b> {game.frames.map((frame, frameIndex) => <details key={frameIndex} className="d-inline-block me-2 bb-pin-map"><summary>{frameIndex + 1}: {frame.rolls.join("")} · left {frame.standing.length ? frame.standing.join(",") : "—"}{frame.converted.length ? ` (${frame.converted.join(",")} hit second)` : ""}</summary>
+            <div role="img" aria-label={"Standing pins: " + (frame.standing.join(", ") || "none") + ". Picked up: " + (frame.converted.join(", ") || "none")}>
+                {([[7,8,9,10],[4,5,6],[2,3],[1]] as const).map(row => <div key={row[0]}>{row.map(pin =>
+                    <span key={pin} data-standing={frame.standing.includes(pin)} data-picked={frame.converted.includes(pin)}>{pin}</span>)}</div>)}
+            </div>
+        </details>)}</div>)}</div>)}</details>
     </CardBody></Card>;
 }

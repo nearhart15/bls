@@ -1,0 +1,158 @@
+.bb-sort {
+  display: inline-block;
+  text-align: center;
+  width: 1.2em;
+  white-space: nowrap;
+}
+[aria-sort="descending"] .bb-sort { transform: rotate(180deg); }
+.bb-pair {
+  text-align: center;
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  > div > div {
+    height: .42rem;
+    margin-bottom: .28rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--bls-border);
+    i { display: block; height: 100%; transform-origin: left; }
+  }
+}
+.bls-chase-readout { position: relative; }
+.bb-confirm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: .55rem;
+  box-shadow: inset 0 0 0 2px var(--bb-accent, var(--bls-accent));
+  opacity: 0;
+}
+.bls-pinfall-frame-issue:focus, canvas[data-reading="true"] {
+  outline: 3px solid var(--bb-accent, var(--bls-accent));
+  outline-offset: 3px;
+  scroll-margin-block: 8rem;
+}
+.bb-review-stage { font-weight: 650; margin-bottom: .75rem; }
+.bls-practice-frames .form-control:is(.is-valid, .is-invalid) {
+  padding-inline: .1rem;
+  background-image: none;
+}
+.bls-practice-frames .form-control.is-valid { border-color: var(--bs-success); }
+html[data-motion]:not([data-motion="System"]) .bls-app {
+  .spinner-border, .spinner-grow { animation: none; opacity: 1; }
+  .fade, .progress-bar, .form-control, .form-select { transition: none; }
+}
+html[data-motion="System"] {
+  .bb-sort, .bb-pair i, .bls-header-refresh svg, .bls-quick-links svg, .bls-bowler-choice > span,
+  .bls-match-night summary svg, .bls-rivalry-swap svg { transition: transform 170ms ease-out; }
+  .bb-pair i { transition-duration: 220ms; }
+  .bls-header-refresh:active svg { transform: rotate(90deg); }
+  .bls-quick-links a:active svg, .bls-bowler-choice:active > span { transform: scale(.96); }
+  .bls-rivalry-swap:active svg { transform: rotate(180deg); }
+  .bls-nav .dropdown-menu.show { animation: menu-in 140ms ease-out; }
+  .bls-nav .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon { transform: rotate(90deg); }
+  .bls-appearance:has(input:focus) .bls-design-choice svg { animation: frame-stamp 140ms ease-out; }
+  .bb-confirm.is-playing { animation: entry-ok 260ms ease-out; }
+  .bls-practice-session[data-added="true"], .bls-pinfall-frame-issue:focus,
+  .bls-practice-photo[data-reading="true"], .bls-pinfall-photo[data-reading="true"],
+  .bls-scoreboard-weeks button:focus[aria-pressed="true"],
+  .bls-scoreboard:has(.bls-scoreboard-weeks button:focus) .bls-matchup-week-header,
+  .bls-chart button[aria-pressed="true"]:focus,
+  .bls-beer-league:has([id$="-tab-leaders"]:focus) [id$="-tabpane-leaders"] .card-header {
+    animation: edge-flash 260ms ease-out;
+  }
+  .bls-app :is(.nav-tabs .nav-link, [role="tab"], .bb-game-picker button, .bls-bowler-choice, .bls-pinfall-pin, .bls-fifa-pcard) {
+    transition: border-color 160ms, background-color 160ms, box-shadow 160ms;
+  }
+  .bls-app :is(.nav-tabs .nav-link.active, [role="tab"][aria-selected="true"], .bls-bowler-choice[aria-pressed="true"]):focus {
+    box-shadow: inset 0 -3px currentColor;
+  }
+  .bls-fifa-compare:has(select:focus) .bls-fifa-vs > span:first-child { animation: frame-stamp 170ms ease-out; }
+  .bls-match-night details[open] > summary svg { transform: rotate(180deg); }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="System"] .bls-bowler-choice:hover > span { transform: translateY(-1px); }
+}
+@keyframes edge-flash {
+  from { box-shadow: inset 0 0 0 2px var(--bb-accent, var(--bls-accent)); }
+  to { box-shadow: inset 0 0 0 2px transparent; }
+}
+@keyframes entry-ok { from { opacity: 1; } to { opacity: 0; } }
+@keyframes menu-in { from { opacity: .95; } to { opacity: 1; } }
+.bb-faceoff {
+  display: grid;
+  gap: .65rem;
+  align-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: .8rem 0;
+  font-size: .9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  > :last-child { text-align: right; }
+  @media (max-width: 575px) { grid-template-columns: 1fr; }
+}
+.bb-sample {
+  display: inline-block;
+  margin-left: .4rem;
+  color: var(--bb-accent, var(--bls-accent));
+  font-weight: 800;
+}
+html[data-motion="System"] {
+  .bb-sample.is-playing { animation: frame-stamp 260ms ease-out; }
+  &[data-design="blue-lane"] .bb-sample.is-playing { animation-name: lane-stripe; }
+  &[data-design="clubhouse"] .bb-sample.is-playing { animation-name: badge-rise; }
+  &[data-design="scoreboard"] .bb-sample.is-playing { animation: badge-rise 220ms steps(4); }
+  &[data-design="cardinal"] .bb-sample.is-playing { animation-name: edge-flash; }
+  &[data-design="burnt-orange"] .bb-sample.is-playing { animation-name: badge-rise; }
+  &[data-design="classic"] .bb-sample.is-playing { animation-name: lane-stripe; }
+}
+@keyframes badge-rise { from { transform: translateY(.25rem); opacity: .2; } to { transform: none; opacity: 1; } }
+.bb-pin-map {
+  vertical-align: top;
+  [role="img"] {
+    text-align: center;
+    margin-block: .45rem;
+    span {
+      display: inline-grid;
+      place-items: center;
+      width: 1.65rem;
+      height: 1.65rem;
+      margin: .08rem;
+      border-radius: 50%;
+      background: var(--bls-border);
+      &[data-standing="true"] { border: 2px solid currentColor; }
+      &[data-picked="true"] { background: var(--bs-success); color: white; }
+    }
+  }
+}
+html[data-motion="System"] .bb-pin-map[open] [role="img"] { animation: badge-rise 180ms ease-out; }
+.bb-points-track {
+  height: .32rem;
+  grid-column: 1 / -1;
+  border-radius: .5rem;
+  background: var(--bls-border);
+  overflow: hidden;
+  span { display: block; height: 100%; background: var(--bb-accent); }
+}
+.bb-points-track span, .bb-compare-bar { transform-origin: left; }
+.bb-disclosure { display: inline-block; }
+details[open] > summary .bb-disclosure { transform: rotate(180deg); }
+html[data-motion="System"] {
+  .bb-points-track span, .bb-compare-bar, .bb-disclosure { transition: transform 210ms ease-out; }
+  .bb-division-table tr th { transition: box-shadow 160ms; }
+  .bb-division-table tr.bb-selected th { box-shadow: inset 3px 0 var(--bb-accent); }
+  .bb-division-layout:has(.bb-division-table button:focus) .bb-division-compare h2,
+  .bls-fifa-compare:has(select:focus) .badge { animation: edge-flash 180ms ease-out; }
+}
+
+.bls-league-player-search {
+  input.form-control { padding-right: 6rem; }
+  .bb-filter-count {
+    position: absolute;
+    inset: 50% .55rem auto auto;
+    transform: translateY(-50%);
+    font-size: .72rem;
+    pointer-events: none;
+  }
+}

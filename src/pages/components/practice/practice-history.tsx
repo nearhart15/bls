@@ -4,7 +4,7 @@ import {Link} from "react-router";
 import {Button, Card, CardBody} from "react-bootstrap";
 import {deletePracticeSession, listPracticeSessions, PRACTICE_CHANGED, type PracticeSession, type PracticeSource} from "../../../data/practice/practice-store";
 
-const PracticeHistory: FC<{source: PracticeSource; playerId: string; playerName: string}> = ({source, playerId, playerName}) => {
+const PracticeHistory: FC<{lastSaved?: string; source: PracticeSource; playerId: string; playerName: string}> = ({lastSaved, source, playerId, playerName}) => {
     const [sessions, setSessions] = useState<PracticeSession[]>([]);
     const [error, setError] = useState("");
     useEffect(() => {
@@ -30,15 +30,15 @@ const PracticeHistory: FC<{source: PracticeSource; playerId: string; playerName:
             {error && <p role="alert" className="text-danger">{error}</p>}
             {!sessions.length && <p className="text-body-secondary mb-0">No practice sessions saved for {playerName} in this browser yet.</p>}
             <div className="d-grid gap-3">
-                {sessions.map(session => <PracticeSessionCard key={session.id} session={session} onDelete={() => { void remove(session.id); }} />)}
+                {sessions.map(session => <PracticeSessionCard added={session.id === lastSaved} key={session.id} session={session} onDelete={() => { void remove(session.id); }} />)}
             </div>
         </CardBody>
     </Card>;
 };
 
-const PracticeSessionCard: FC<{session: PracticeSession; onDelete: () => void}> = ({session, onDelete}) => {
+const PracticeSessionCard: FC<{added: boolean; session: PracticeSession; onDelete: () => void}> = ({added, session, onDelete}) => {
     const total = session.scores.reduce((sum, score) => sum + score, 0);
-    return <div className="bls-practice-session">
+    return <div data-added={added} className="bls-practice-session">
         <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
             <div><strong>Practice · {new Date(`${session.date}T12:00:00`).toLocaleDateString()}</strong><div className="small text-body-secondary">{session.scores.length} game{session.scores.length === 1 ? "" : "s"} · {total} pins · {Math.round(total / session.scores.length * 10) / 10} average</div></div>
             <Button size="sm" variant="outline-danger" onClick={onDelete}>Delete</Button>

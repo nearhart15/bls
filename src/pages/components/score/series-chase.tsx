@@ -1,4 +1,5 @@
-import {useId, useState} from "react";
+import {playAccent} from "../motion";
+import {useId, useState, useRef, useEffect} from "react";
 import {ArrowClockwise, ArrowRight, Bullseye, Check2Circle, LightningChargeFill} from "react-bootstrap-icons";
 import {calculateSeriesChase} from "./series-chase-math";
 
@@ -11,6 +12,13 @@ export default function SeriesChase() {
     const [games, setGames] = useState(["", "", ""]);
     const plan = calculateSeriesChase(target, games);
     const result = plan.status === "invalid" ? null : plan;
+    const accent = useRef<HTMLSpanElement>(null);
+    const signature = result ? [result.target, ...games].join(":") : "";
+    const last = useRef(signature);
+    useEffect(() => {
+        if (signature && signature !== last.current) playAccent(accent.current);
+        last.current = signature;
+    }, [signature]);
     function changeGame(index: number, value: string) {
         setGames(previous => previous.map((score, slot) => slot === index ? value : score));
     }
@@ -53,6 +61,7 @@ export default function SeriesChase() {
             <aside className="bls-chase-result" data-status={plan.status} aria-label="Series plan" aria-live="polite" aria-atomic="true">
                 <div className="bls-chase-result-top"><span><Bullseye aria-hidden="true"/> Your path to {result?.target ?? "the target"}</span><span>{result ? result.completed + " / 3 complete" : "3 games"}</span></div>
                 <div className="bls-chase-readout">
+                    <span ref={accent} aria-hidden="true" className="bb-confirm"/>
                     <span className="bls-chase-status">{result?.status === "secured" && <Check2Circle aria-hidden="true"/>}{statusLabel}</span>
                     <strong className="bls-chase-number">{mainValue}</strong>
                     <span className="bls-chase-unit">{!result ? "Fix the highlighted inputs to continue." : isPace ? result.remaining === 1 ? "pins in Game 3" : result.completed === 0 ? "average per game" : "average per remaining game" : result.status === "out-of-reach" ? "maximum possible series" : "scratch pins recorded"}</span>

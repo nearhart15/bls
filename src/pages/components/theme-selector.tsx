@@ -1,7 +1,7 @@
 import {Check2, ChevronDown, CircleHalf, MoonStarsFill, SunFill} from "react-bootstrap-icons";
 import {designIds, designs, useTheme} from "./theme";
 
-import {choices, type useMotion} from "./motion";
+import {playAccent, choices, type useMotion} from "./motion";
 
 const modes = [
     {value: "system", label: "System", Icon: CircleHalf},
@@ -56,6 +56,9 @@ export default function ThemeSelector({motion, chooseMotion}: ReturnType<typeof 
                         </label>)}
                     </div>
                 </fieldset>
+                <button type="button" className="bb-preview dropdown-item" onClick={event => {
+                    playAccent(event.currentTarget.querySelector(".bb-sample"));
+                }}>Replay preview <span className="bb-sample" aria-hidden="true">X · / · X</span></button>
             </div>
         </>
     );

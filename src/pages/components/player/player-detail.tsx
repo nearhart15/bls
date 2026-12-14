@@ -6,7 +6,7 @@ import {radarOptions} from "../charts/radar-options";
 
 import {type FC, useEffect, useState} from "react";
 import PlayerScorecard from "./player-scorecard";
-import {FrameLegend, FrameStrip} from "../league/frame-data";
+import {FrameLegend, FrameStrip, RecordedGame} from "../league/frame-data";
 import Chart from "../charts/safe-chart";
 import type {ApexOptions} from "apexcharts";
 import {Card, CardBody} from "react-bootstrap";
@@ -190,7 +190,7 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
                 <span>Game {i + 1}</span>
                 {!game.blind && !game.vacant && (game.hasRecordedScore || hasFrames(game)) && <strong>{game.scratchScore}</strong>}
             </div>
-            {hasFrames(game) ? <FrameStrip frames={game.frames}/>
+            {hasFrames(game) ? i === selected ? <RecordedGame frames={game.frames} score={game.scratchScore}/> : <FrameStrip frames={game.frames}/>
                 : <span>{game.blind ? "Absent" : game.vacant ? "Vacant" : "No frame details recorded."}</span>}
         </div>)}
         <FrameLegend/>
@@ -208,6 +208,9 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
     const available = sessions.filter(session => session.games?.some(hasFrames));
     const session = available[selected] ?? available[0];
     if (!session?.games) return null;
+    const earlier = available.filter(item => session.leagueId && item.leagueId === session.leagueId && item.date < session.date);
+    const priorHigh = Math.max(...earlier.map(item => item.stats.gameStats.max));
+    const priorSeries = Math.max(...earlier.filter(item => item.stats.seriesStats.count).map(item => item.stats.seriesStats.max));
     return <section className="bb-frame-history" aria-label="BinBin scorecards">
         <header>
             <h2>Scorecard</h2>
@@ -224,6 +227,10 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
             <span>High <strong>{session.stats.gameStats.max}</strong></span>
             <span>{session.stats.seriesStats.count ? "Series" : "Pins bowled"} <strong>{numberFormat.format(session.stats.pinfall)}</strong></span>
         </div>
+        {Number.isFinite(priorHigh) && priorHigh > 0 && session.stats.gameStats.max > priorHigh &&
+            <small className="badge text-bg-primary">New recorded league high · game +{session.stats.gameStats.max - priorHigh}</small>}
+        {Number.isFinite(priorSeries) && priorSeries > 0 && session.stats.seriesStats.count > 0 && session.stats.seriesStats.max > priorSeries &&
+            <small className="badge text-bg-primary">New recorded league high · series +{session.stats.seriesStats.max - priorSeries}</small>}
         <SeriesFrames key={session.date + "-" + selected} games={session.games} high={session.stats.gameStats.max}/>
     </section>;
 }
@@ -285,7 +292,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                         average: latestSession.stats.gameStats.average,
                     } : null}
                 />
-                {design !== "classic" && <PlayerFrameHistory key={player.id} sessions={sessions}/>}
+                <PlayerFrameHistory key={player.id} sessions={sessions}/>
                 <PracticeHistory source="frame" playerId={player.id} playerName={displayName} />
                 <PinfallHistory playerId={player.id} />
                 <div className="bls-profile-hero">
