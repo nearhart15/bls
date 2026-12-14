@@ -24,6 +24,10 @@ const chartThemes = {
         light: tones("#fffdf5", "#f1eedf", "#113f34", "#4b6a5e", "#c9d2bf", ["#a54117", "#11604c", "#264d92", "#7c356f", "#735513"]),
         dark: tones("#0a3c31", "#124838", "#fff2d7", "#c0d8ca", "#386758", ["#ff9e5d", "#7becbd", "#a8cfff", "#fdb3df", "#fbe285"]),
     },
+    "burnt-orange": {
+        light: tones("#ffffff", "#fcfaf7", "#262422", "#635c55", "#ded8d1", ["#a44600", "#315675", "#00675d", "#883552", "#634797"]),
+        dark: tones("#222120", "#2c2926", "#fffaf5", "#d1c7be", "#52483f", ["#ffa45c", "#9bd4ff", "#79e2cc", "#ff99ad", "#d4baff"]),
+    },
     cardinal: {
         light: tones("#ffffff", "#f6f6f7", "#202124", "#595b63", "#d9d9de", ["#9d2235", "#344967", "#006b63", "#915114", "#744085"]),
         dark: tones("#202124", "#292a2e", "#ffffff", "#c9c9cf", "#48494f", ["#ff8897", "#a9cbff", "#79e2cc", "#ffca86", "#dfbaff"]),

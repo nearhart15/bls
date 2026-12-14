@@ -80,6 +80,7 @@ html:has(.bls-utilities .dropdown-menu.show) { overflow-anchor: none; }
     background: linear-gradient(115deg, var(--sample-base) 56%, var(--sample-accent) 56%);
   }
   .bls-swatch-cardinal { --sample-base: #9d2235; --sample-accent: #fff; }
+  .bls-swatch-burnt-orange { --sample-base: #bf5700; --sample-accent: #fff; }
   .bls-swatch-classic { --sample-base: #111; --sample-accent: #2889df; }
   .bls-swatch-blue-lane { --sample-base: #102841; --sample-accent: #66caff; }
   .bls-swatch-league-sheet { --sample-base: #f9f6ed; --sample-accent: #a4331e; }
@@ -161,6 +162,15 @@ html[data-design="cardinal"] {
   @include palette(#efeff1, #fff, #f6f6f7, #202124, #595b63, #d9d9de, #9d2235, #fff, #f9e5e8);
   &[data-bs-theme="dark"] {
     @include palette(#131416, #202124, #292a2e, #fff, #c9c9cf, #48494f, #ff8897, #29050c, #50212b);
+  }
+}
+
+html[data-design="burnt-orange"] {
+  --lane-color: #bf5700;
+  --lane-deep: #843a00;
+  @include palette(#f7f5f2, #fff, #fcfaf7, #262422, #635c55, #ded8d1, #a44600, #fff, #ffead8);
+  &[data-bs-theme="dark"] {
+    @include palette(#161514, #222120, #2c2926, #fffaf5, #d1c7be, #52483f, #ffa45c, #301507, #512b11);
   }
 }
 
@@ -314,19 +324,19 @@ html[data-design] {
   }
 }
 
-html[data-design="cardinal"] {
+html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
   .bls-nav.navbar {
     --masthead-accent: white;
-    background: #9d2235;
-    border-bottom-color: #761729;
+    background: var(--lane-color);
+    border-bottom-color: var(--lane-deep);
     .navbar-brand, .navbar-brand svg, .bls-header-refresh, .navbar-toggler,
     .nav-link, .nav-link:is(.active,.show,:focus-visible) { color: white; }
-    .nav-link:is(.active,.show) { background: #761729; }
+    .nav-link:is(.active,.show) { background: var(--lane-deep); }
     .bls-header-sources { background: var(--bb-surface); --masthead-accent: var(--bb-accent); }
   }
 }
 
-html[data-design="cardinal"] { --lane-color: #9d2235; }
+html[data-design="cardinal"] { --lane-color: #9d2235; --lane-deep: #761729; }
 html[data-design="clubhouse"] { --lane-color: #09513e; }
 html[data-design="league-sheet"] { --lane-color: #885336; }
 html[data-design="scoreboard"] { --lane-color: #668400; }
