@@ -1,6 +1,6 @@
 import {useReplay} from "../replay";
 import {jumpToScoreboard} from "./jump-to-scoreboard";
-import {type FC, type ReactNode, useId, useRef, useState} from "react";
+import {type FC, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
 import {beerSheetFetcher, type BeerLeagueData} from "../../../data/league/beer-sheet";
@@ -41,10 +41,8 @@ function teamSnapshot(team: TrackedLeagueTeam, data: BeerLeagueData) {
 
 function GameMargins({margins, team, opponent}: {margins: number[]; team: string; opponent: string}) {
     const {step, controls} = useReplay(margins.length, 1400);
-    const [big, setBig] = useState(false);
-    const screen = useRef<HTMLDialogElement>(null);
     const scale = Math.max(1, ...margins.map(Math.abs));
-    const recap = <div className="bb-margins">
+    return <div className="bb-margins">
         <div>Handicap pin margin · {team} vs {opponent}</div>
         {margins.map((margin, i) => <div key={i} className="bb-margin" data-current={step === i + 1}>
             <span>G{i + 1}</span>
@@ -58,15 +56,6 @@ function GameMargins({margins, team, opponent}: {margins: number[]; team: string
         {step > 0 && <div role="status">Game {step} · {margins[step - 1] === 0 ? "Tie" :
             (margins[step - 1] > 0 ? team : opponent) + " by " + Math.abs(margins[step - 1]) + " with handicap"}</div>}
     </div>;
-    return <>
-        {!big && recap}
-        <button type="button" className="btn btn-sm btn-outline-primary mt-2"
-            onClick={() => { screen.current?.showModal(); setBig(true); }}>Big screen</button>
-        <dialog onClose={() => { setBig(false); }} ref={screen} className="bb-big-screen" aria-label="Match recap">
-            {big && recap}
-            <button type="button" className="btn btn-outline-primary" onClick={() => { screen.current?.close(); }}>Close</button>
-        </dialog>
-    </>;
 }
 
 function MatchGames({match, team, opponent}: {match: LeagueMatchup; team: string; opponent: string}) {

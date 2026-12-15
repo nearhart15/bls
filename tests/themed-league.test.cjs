@@ -104,6 +104,8 @@ test('clubhouse combines a matching published sheet with recorded game results a
     assert.match(query('.bb-match-source').textContent, /A\.B\.C\. league sheet · Dec 3, 2026/);
     assert.equal(container.querySelectorAll('.bb-match-games strong').length, 4);
     assert.equal(query('.bb-match-games p').textContent, 'Pins Go Boom! took Game 1 by 5 pins.');
+    assert.ok(query('.bb-match-games .bb-playback[aria-label="Match Recap"]'));
+    assert.doesNotMatch(query('.bb-match-games').textContent, /Big screen/i);
     assert.equal(query('.bb-division-highlight strong').textContent, '2,845');
     assert.equal(query('.bb-sheet-roster tbody a').getAttribute('href'), '/player/api-18-nick-earhart-0');
     data.league.date = '12/03/2025';
