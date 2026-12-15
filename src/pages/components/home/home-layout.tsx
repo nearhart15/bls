@@ -1,7 +1,5 @@
 import {lazy, Suspense, useState, useSyncExternalStore, type CSSProperties, type ReactNode} from "react";
 import {Modal} from "react-bootstrap";
-import {createPortal} from "react-dom";
-import {useOutletContext} from "react-router";
 import {GripVertical} from "react-bootstrap-icons";
 import {canRetry, getProfile, getStatus, loadFailed, retrySave, subscribe} from "../../../account-store";
 import type {DataSource} from "../data-source";
@@ -37,35 +35,36 @@ function loadOrder() {
 interface Props {source: DataSource; children: ReactNode}
 
 export default function HomeLayout({source, children}: Props) {
-    const portrait = useMediaQuery("(max-width: 767px) and (orientation: portrait)");
-    if (source !== "frame" || getProfile() === "Guest" || loadFailed()) return children;
-    return <MobileLayout portrait={portrait}>{children}</MobileLayout>;
+    const enabled = usePanelLayout(source);
+    if (!enabled) return children;
+    const style = Object.fromEntries(loadOrder().map((id, index) => ["--order-" + id, index])) as CSSProperties;
+    return <div className="home-portrait" style={style}>{children}</div>;
 }
 
-function MobileLayout({portrait, children}: {portrait: boolean; children: ReactNode}) {
-    const {homeSettings, closeMenu} = useOutletContext<{homeSettings: HTMLElement | null; closeMenu: () => void}>();
-    const [order, setOrder] = useState(loadOrder);
+function usePanelLayout(source: DataSource) {
+    const portrait = useMediaQuery("(max-width: 767px) and (orientation: portrait)");
+    return portrait && source === "frame" && getProfile() !== "Guest" && !loadFailed();
+}
+
+export function PanelSettings({source}: {source: DataSource}) {
+    const enabled = usePanelLayout(source);
     const [draft, setDraft] = useState<Panel[] | null>(null);
     const status = useSyncExternalStore(subscribe, getStatus);
-    const style = Object.fromEntries(order.map((id, index) => ["--order-" + id, index])) as CSSProperties;
+    if (!enabled) return null;
 
     function save() {
         if (!draft) return;
-        setOrder(draft);
         writeStorage(key, draft.join(",") === panels.join(",") ? null : draft.join(","));
         setDraft(null);
     }
 
     return <>
-        {portrait && homeSettings && createPortal(
-            <button className="dropdown-item d-flex align-items-center gap-2" onClick={() => {
-                setDraft(order);
-                closeMenu();
-            }}>
-                <GripVertical aria-hidden="true"/> Arrange panels
-            </button>, homeSettings)}
-        {portrait && canRetry() && <div role="alert">{status} <button className="btn btn-link" onClick={retrySave}>Retry save</button></div>}
-        <Modal show={portrait && !!draft} onHide={() => { setDraft(null); }} scrollable aria-labelledby="home-layout-title">
+        <button className="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2 py-2"
+            onClick={() => { setDraft(loadOrder()); }}>
+            <GripVertical aria-hidden="true"/> Arrange panels
+        </button>
+        {canRetry() && <div role="alert">{status} <button className="btn btn-link" onClick={retrySave}>Retry save</button></div>}
+        <Modal show={!!draft} onHide={() => { setDraft(null); }} scrollable aria-labelledby="home-layout-title">
             <Modal.Header closeButton><Modal.Title id="home-layout-title">Arrange panels</Modal.Title></Modal.Header>
             <Modal.Body>
                 <p className="small text-body-secondary">Drag a handle to rearrange BinBin Home. Some panels only appear when data is available.</p>
@@ -79,6 +78,5 @@ function MobileLayout({portrait, children}: {portrait: boolean; children: ReactN
                 <button className="btn btn-primary" onClick={save}>Save</button>
             </Modal.Footer>
         </Modal>
-        <div className={portrait ? "home-portrait" : undefined} style={portrait ? style : {display: "contents"}}>{children}</div>
     </>;
 }

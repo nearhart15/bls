@@ -17,16 +17,12 @@ import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
 const DataQualityNotice = lazy(() => import("./components/data-quality-notice"));
-const PlayerSettings = lazy(() => import("./components/player-settings"));
-const ThemeSelector = lazy(() => import("./components/theme-selector"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
 const Layout :FC = () => {
     const motion = useMotion();
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
-    const [settingsOpen, setSettingsOpen] = useState(false);
-    const [homeSettings, setHomeSettings] = useState<HTMLDivElement | null>(null);
     const location = useLocation();
     const navigate = useNavigate();
     const isPlayerCompare = location.pathname === "/player/compare";
@@ -90,14 +86,7 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
                             </NavDropdown>
-                            <NavDropdown title="Settings" className="bls-settings" align="end" id="settings-nav"
-                                show={settingsOpen} onToggle={setSettingsOpen}>
-                                {settingsOpen && <div ref={setHomeSettings}/>}
-                                {settingsOpen && <Suspense fallback={<span role="status">Loading settings…</span>}>
-                                    <ThemeSelector {...motion} />
-                                    <PlayerSettings/>
-                                </Suspense>}
-                            </NavDropdown>
+                            <Nav.Link as={Link} className="d-none d-lg-block" eventKey="/settings" to="/settings" active={location.pathname === "/settings"}>Settings</Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
                     {showDataSourceToggle && (
@@ -123,10 +112,7 @@ const Layout :FC = () => {
                     {pageTitle && <header className="bls-page-header"><h1>{pageTitle}</h1></header>}
                     <PageErrorBoundary page={location.key + displayedSource}>
                         <Suspense fallback={null}><DataQualityNotice/></Suspense>
-                        <Suspense fallback={<Loader/>}><Outlet context={{homeSettings, closeMenu() {
-                            setSettingsOpen(false);
-                            setNavigationExpanded(false);
-                        }}}/></Suspense>
+                        <Suspense fallback={<Loader/>}><Outlet context={motion}/></Suspense>
                     </PageErrorBoundary>
                 </main>
                 <Suspense fallback={null}>

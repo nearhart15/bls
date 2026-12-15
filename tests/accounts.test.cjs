@@ -147,13 +147,11 @@ test("BinBin portrait order saves to the account, survives a reload and resets",
     const Layout = load("src/pages/components/home/home-layout.tsx").default;
     const root = createRoot(document.getElementById("root"));
     t.after(async () => { await act(async () => root.unmount()); restoreDom(); });
-    const {MemoryRouter, Routes, Route, Outlet} = require("react-router");
-    const homeSettings = document.body.appendChild(document.createElement("div"));
-    const closeMenu = t.mock.fn();
+    const {PanelSettings} = load("src/pages/components/home/home-layout.tsx");
     const h = React.createElement;
-    const render = async source => act(async () => root.render(h(MemoryRouter, null,
-        h(Routes, null, h(Route, {element:h(Outlet, {context:{homeSettings, closeMenu}})},
-            h(Route, {index:true, element:h(Layout, {source}, "Home")}))))));
+    const render = async source => act(async () => root.render(h(React.Fragment, null,
+        h(Layout, {source}, "Home"), h("section", {id:"settings"}, h(PanelSettings, {source})))));
+    const homeSettings = () => document.querySelector("#settings");
     const grid = () => document.querySelector(".home-portrait");
     const click = async name => act(async () => {
         const button = [...document.querySelectorAll("button")].find(el =>
@@ -163,15 +161,15 @@ test("BinBin portrait order saves to the account, survives a reload and resets",
     });
     await render("frame");
     assert.equal(grid(), null);
-    assert.equal(homeSettings.childElementCount, 0);
+    assert.equal(homeSettings().childElementCount, 0);
     await store.initialize();
     await render("api");
     assert.equal(grid(), null);
-    assert.equal(homeSettings.childElementCount, 0);
+    assert.equal(homeSettings().childElementCount, 0);
     await render("frame");
     await click("Arrange panels");
-    assert.equal(closeMenu.mock.callCount(), 1);
-    assert.equal(homeSettings.textContent.trim(), "Arrange panels");
+    assert.equal(grid().textContent, "Home");
+    assert.equal(homeSettings().textContent.trim(), "Arrange panels");
     const rows = [...document.querySelectorAll(".modal li")];
     rows.forEach((row, i) => {
         row.getBoundingClientRect = () => new dom.window.DOMRect(0, i * 52, 320, 52);
@@ -198,11 +196,11 @@ test("BinBin portrait order saves to the account, survives a reload and resets",
     media.matches = false;
     await render("frame");
     assert.equal(grid(), null);
-    assert.equal(homeSettings.childElementCount, 0);
+    assert.equal(homeSettings().childElementCount, 0);
     media.matches = true;
     await render("api");
     assert.equal(grid(), null);
-    assert.equal(homeSettings.childElementCount, 0);
+    assert.equal(homeSettings().childElementCount, 0);
     await render("frame");
     assert.equal(grid().style.getPropertyValue("--order-bowler"), "0");
     await click("Arrange panels");

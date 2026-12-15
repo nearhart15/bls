@@ -31,6 +31,7 @@ import {ThemeProvider} from "./pages/components/theme";
 import {DataSourceProvider} from "./pages/components/data-source";
 
 import Layout from "./pages/layout";
+const Settings = lazy(() => import("./pages/settings"));
 const Home = lazy(() => import("./pages/home"));
 const League = lazy(() => import("./pages/league"));
 const Player = lazy(() => import("./pages/player"));
@@ -46,6 +47,7 @@ export default function App() {
         <Routes>
             <Route path="/" element={<Layout/>}>
                 <Route index element={<Home/>}/>
+                <Route path="/settings" element={<Settings/>}/>
                 <Route path="/league/:leagueId?/:teamId?" element={<League/>}/>
                 <Route path="/player/:playerId?" element={<Player/>}/>
                 <Route path="/team/compare" element={<TeamCompare/>}/>

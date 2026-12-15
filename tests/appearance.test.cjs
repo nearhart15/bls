@@ -54,13 +54,17 @@ async function fixture(t, saved, {blocked = false, renderChild = () => React.cre
     }};
 }
 
-test('all themes retain the same main menu, Stats and Utilities links and reopen Settings with Theme collapsed', async t => {
+test('all themes retain the same main menu, Stats and Utilities links and open the Settings page from quick links', async t => {
     const {pick, container} = await fixture(t, {}, {renderChild() {
         // Bootstrap binds the dropdown listeners to the current document at import.
-        const {MemoryRouter} = require('react-router');
+        const {MemoryRouter, Routes, Route} = require('react-router');
         const {DataSourceProvider} = load('src/pages/components/data-source.tsx');
         const Layout = load('src/pages/layout.tsx').default;
-        return React.createElement(MemoryRouter, null, React.createElement(DataSourceProvider, null, React.createElement(Layout)));
+        const Settings = load('src/pages/settings.tsx').default;
+        const h = React.createElement;
+        return h(MemoryRouter, null, h(DataSourceProvider, null, h(Routes, null,
+            h(Route, {element:h(Layout)}, h(Route, {index:true, element:h("div")}),
+                h(Route, {path:"/settings", element:h(Settings)})))));
     }});
     const find = selector => container.querySelector(selector);
     const click = selector => React.act(async () => find(selector).click());
@@ -69,19 +73,19 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         await click('#utilities-nav');
         assert.equal(find('.bls-utilities .bls-appearance'), null);
         await click('#utilities-nav');
-        await click('#settings-nav');
-        assert.ok(find('.bls-settings .bls-appearance'));
+        await click('.bls-quick-links a[href="/settings"]');
+        assert.ok(find('.bls-settings-page .bls-appearance'));
         assert.equal(find('details.bls-appearance').open, false);
         await click('.bls-appearance summary');
         await pick(id);
         await pick('dark');
         assert.deepEqual(links('.bls-quick-links a'), {
-            Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player'
+            Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player', Settings: '/settings'
         });
         assert.equal(find('details.bls-appearance').open, true);
-        assert.equal(find('#settings-nav').getAttribute('aria-expanded'), 'true');
+        assert.equal(find('.bls-quick-links a.active').textContent, 'Settings');
         assert.deepEqual(links('.bls-header-links > a'), {
-            Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league'
+            Home: '/', 'Team League Data': '/league', 'Full League Info': '/beer-league', Settings: '/settings'
         });
         assert.deepEqual(links('.bls-utilities a.dropdown-item'), {
             'Series Chase': '/score-utils', Practice: '/practice', 'Pinfall Data Input': '/pinfall-input'
@@ -90,7 +94,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         assert.equal(find('details.bls-appearance').open, false);
         assert.match(find('.bls-theme-current').textContent, / · Dark$/);
         await click('.bls-appearance summary');
-        await click('#settings-nav');
+        await click('.bls-quick-links a[href="/"]');
         await click('#players-nav');
         assert.deepEqual(links('#players-nav + .dropdown-menu.show a.dropdown-item'), {
             Players: '/player', Leaderboard: '/player/leaderboard', 'Player Compare': '/player/compare',
@@ -167,9 +171,10 @@ test('browser and Home Screen icons follow the device independently of the page 
         const manifest = dark ? 'site.webmanifest' : 'site-light.webmanifest';
         assert.equal(new URL(document.querySelector('link[rel="manifest"]').href).pathname, '/bls/' + manifest);
         const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+        assert.equal(links[0].href, links[1].href);
         const icons = Array.from(links, link => ({src: link.href, sizes: link.getAttribute('sizes')}));
         icons.push(...JSON.parse(fs.readFileSync(path.join(__dirname, '../public', manifest), 'utf8')).icons);
-        assert.deepEqual(icons.map(icon => icon.sizes).sort(), ['180x180', '192x192', '32x32', '512x512', '64x64']);
+        assert.deepEqual(icons.map(icon => icon.sizes).sort(), ['180x180', '180x180', '192x192', '512x512']);
         for (const {src, sizes} of icons) {
             const filename = prefix + sizes.split('x')[0] + '.png';
             assert.equal(new URL(src, document.baseURI).pathname, '/bls/icons/' + filename);
