@@ -17,6 +17,7 @@ import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
+const PlayerSettings = lazy(() => import("./components/player-settings"));
 const ThemeSelector = lazy(() => import("./components/theme-selector"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
@@ -92,6 +93,7 @@ const Layout :FC = () => {
                                 show={settingsOpen} onToggle={setSettingsOpen}>
                                 {settingsOpen && <Suspense fallback={<span role="status">Loading settings…</span>}>
                                     <ThemeSelector {...motion} />
+                                    <PlayerSettings/>
                                 </Suspense>}
                             </NavDropdown>
                         </Nav>

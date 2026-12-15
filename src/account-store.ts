@@ -3,6 +3,7 @@ import {readStorage, setProfileStorage, writeStorage} from "./pages/components/s
 import {designIds} from "./pages/components/theme";
 
 const keys = new Set([
+    "bls-my-player-frame", "bls-my-player-api",
     "bls-home-bowler-api", "bls-home-bowler-frame", "bls-data-source", "bls-motion", "bls-design",
     ...designIds.map(id => id === "classic" ? "bls-theme" : "bls-theme." + id),
 ]);
@@ -10,7 +11,7 @@ type Settings = Record<string, string>;
 function settings(input: unknown): Settings {
     if (!input || typeof input !== "object") return {};
     return Object.fromEntries(Object.entries(input).filter(([key, value]) =>
-        keys.has(key) && typeof value === "string" && value.length <= 128));
+        keys.has(key) && typeof value === "string" && value.length <= (key.startsWith("bls-my-player-") ? 512 : 128)));
 }
 
 type Firebase = typeof import("./account-firebase");

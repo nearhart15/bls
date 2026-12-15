@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {useMyPlayer} from "../my-player";
 import {lazy, Suspense, type FC, useCallback} from "react";
 
 import {Container, Nav} from "react-bootstrap";
@@ -46,7 +47,10 @@ const LeagueDisplay : FC<LeagueDisplayProps> = ({leagueInfo, teamId}: LeagueDisp
 
     const currentDisplay = teamId?.toLowerCase() === OTHER_TEAMS ? "OTHER_TEAMS" : "TEAM";
     const selected = leagueDetails?.teams.find(team => team.id === teamId);
-    const displayedTeam = selected?.id ?? leagueDetails?.teams[0]?.id ?? "";
+    const preferred = useMyPlayer("frame");
+    const mine = preferred && preferred.leagueId === leagueInfo.id
+        ? leagueDetails?.teams.find(team => team.id === preferred.teamId) : undefined;
+    const displayedTeam = selected?.id ?? mine?.id ?? leagueDetails?.teams[0]?.id ?? "";
     const showInvalidTeamIdError = Boolean(leagueDetails && teamId && currentDisplay === "TEAM" && !selected);
     const currentBreakpoint = useBreakpoint();
 

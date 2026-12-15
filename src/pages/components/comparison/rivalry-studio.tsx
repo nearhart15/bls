@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {PairBars} from "./comparison-ui";
 import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
@@ -12,7 +13,7 @@ const numberFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
 
 export function useRivalryMatchup(rows: RivalBowler[], source: DataSource, scope?: Scope) {
     const [params, setParams] = useSearchParams();
-    const [savedId] = useState(() => readStorage("bls-home-bowler-" + source));
+    const savedId = useMyPlayer(source)?.playerId ?? readStorage("bls-home-bowler-" + source);
     const requestedA = params.get("a"), requestedB = params.get("b");
     const pair = useMemo(() => resolveRivalry(rows, requestedA, requestedB, savedId), [rows, requestedA, requestedB, savedId]);
     const sharePath = buildRivalryPath(source, pair.a?.id ?? "", pair.b?.id, scope);

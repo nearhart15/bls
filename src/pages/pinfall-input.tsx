@@ -1,3 +1,4 @@
+import {useMyPlayer} from "./components/my-player";
 import "../sass/pinfall.scss";
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
@@ -70,7 +71,8 @@ function PinfallInputForm({token}: {token: string}) {
     const [details, setDetails] = useState<LeagueDetails | null>(null);
     const [teamId, setTeamId] = useState("");
     const [week, setWeek] = useState(0);
-    const [playerId, setPlayerId] = useState("");
+    const preferred = useMyPlayer("frame");
+    const [manualId, setPlayerId] = useState<string>();
     const [drafts, setDrafts] = useState<Record<string, Draft>>({});
     const [activeGame, setActiveGame] = useState(0);
     const [message, setMessage] = useState("");
@@ -116,6 +118,7 @@ function PinfallInputForm({token}: {token: string}) {
     const matchup = matchups.find(item => item.week === week);
     const scoredPlayers = matchup?.scores?.playerScores.filter(player => player.games.length === 3 && player.games.every(game => game.inFrames.length === 10)) ?? [];
     const playerChoices = team?.roster.filter(item => item.id && !savedKeys.has(pinfallKey({leagueId: details?.id ?? "", teamId: team.id ?? "", week, playerId: item.id}))) ?? [];
+    const playerId = manualId ?? playerChoices.find(item => item.id === preferred?.playerId)?.id ?? "";
     const draft = drafts[playerId];
     const issueList = useRef<HTMLDivElement>(null);
     const lastIssue = useRef(-1);
@@ -252,7 +255,7 @@ function PinfallInputForm({token}: {token: string}) {
             <div className="row g-3">
                 <Form.Group className="col-md-6"><Form.Label>League</Form.Label><Form.Select value={leagueId} disabled={!leagues.length} onChange={event => { setDetails(null); setLeagueId(event.target.value); setTeamId(""); setWeek(0); setPlayerId(""); setDrafts({}); }}>{!leagues.length && <option value="">Awaiting next season</option>}{leagues.map(league => <option value={league.id} key={league.id}>{league.name}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>Team</Form.Label><Form.Select value={teamId} onChange={event => { setTeamId(event.target.value); setWeek(0); setPlayerId(""); setDrafts({}); }}><option value="">Choose a team</option>{details?.teams.filter(item => isFocusTeam(item.name)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</Form.Select></Form.Group>
-                <Form.Group className="col-md-6"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(""); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(undefined); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
                 <Form.Group className="col-md-6"><Form.Label>Bowler</Form.Label><Form.Select value={playerId} disabled={busy} onChange={event => { setPlayerId(event.target.value); setActiveGame(0); }}><option value="">Choose a bowler</option>{playerChoices.map(item => <option value={item.id} key={item.id}>{item.name ?? item.id}{drafts[item.id ?? ""]?.confirmed ? " ✓" : ""}</option>)}</Form.Select></Form.Group>
             </div>
             {player && <div className="mt-4"><Form.Group><Form.Label>Scorecard image for {team?.roster.find(item => item.id === playerId)?.name ?? playerId}</Form.Label><Form.Control type="file" accept="image/*" disabled={busy} onChange={selectPhoto} /><Form.Text>One image shows this bowler’s three games. Up to four bowlers can be added for the selected night.</Form.Text></Form.Group></div>}

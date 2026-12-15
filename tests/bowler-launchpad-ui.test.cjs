@@ -8,10 +8,10 @@ const playerIndex = load('src/pages/components/player/use-player-index-data.ts')
 
 function bowler(id, name, team) {
     const slice = {season: '2026 - 27', average: 190, games: 6, pinfall: 1140, highGame: 240, highSeries: 630, games200: 2};
-    return {id, name, appearanceSlices: [{...slice, teamName: team}], seasonSlices: [slice]};
+    return {id, name, appearanceSlices: [{...slice, teamName: team, teamId: team, leagueId: "league", leagueName: "League"}], seasonSlices: [slice]};
 }
 
-async function fixture(t, getResult) {
+async function fixture(t, getResult, extra = null) {
     const {dom, restoreDom} = createTestDom({url: 'https://example.test', pretendToBeVisual: true});
     const previousStorage = Object.getOwnPropertyDescriptor(global, 'localStorage');
     Object.defineProperty(global, 'localStorage', {configurable: true, value: dom.window.localStorage});
@@ -27,7 +27,8 @@ async function fixture(t, getResult) {
         return React.createElement(React.Fragment, null,
             React.createElement('button', {id: 'use-api', onClick: () => setSource('api')}, 'Use API'),
             React.createElement('button', {id: 'use-frame', onClick: () => setSource('frame')}, 'Use frame'),
-            React.createElement(BowlerLaunchpad));
+            React.createElement(load('src/pages/components/player-settings.tsx').default),
+            React.createElement(BowlerLaunchpad), extra);
     }
     const render = async () => act(async () => {
         root ??= createRoot(container);
@@ -102,4 +103,50 @@ test('loading, failed, and empty source states preserve directory access without
     await view.render();
     assert.match(view.container.querySelector('.bls-bowler-results').textContent, /No bowlers are available/);
     assert.equal(view.profile(), null);
+});
+
+test('My player filters teammates, updates Home and survives browsing, source changes and reload', async t => {
+    const frame = [bowler('amy', 'Amy', 'Blue'), bowler('lee', 'Lee', 'Red'), bowler('sam', 'Sam', 'Red')];
+    const api = [bowler('api-kim', 'Kim', 'Green')];
+    const Practice = load('src/pages/practice.tsx').default;
+    const view = await fixture(t, source => ({data: source === 'api' ? api : frame}), React.createElement(Practice));
+    const find = selector => view.container.querySelector(selector);
+    const open = () => act(async () => {
+        const details = find('details.bls-appearance');
+        details.open = true;
+        details.dispatchEvent(new view.dom.window.Event('toggle'));
+    });
+    const change = (selector, value) => act(async () => {
+        const input = find(selector);
+        input.value = value;
+        input.dispatchEvent(new view.dom.window.Event('change', {bubbles: true}));
+    });
+    await open();
+    assert.equal(find('#my-player').disabled, true);
+    await change('#my-team', find('#my-team').options[2].value);
+    assert.deepEqual([...find('#my-player').options].map(option => option.value), ['', 'lee', 'sam']);
+    await change('#my-player', 'sam');
+    assert.equal(view.profile().getAttribute('href'), '/player/sam');
+    assert.equal(find('#practice-player').value, 'sam');
+    await change('#practice-player', 'lee');
+    assert.equal(find('#practice-player').value, 'lee');
+    assert.equal(find('#my-player').value, 'sam');
+    await view.click(view.choices().find(button => button.textContent.includes('Amy')));
+    assert.equal(view.profile().getAttribute('href'), '/player/amy');
+    await change('#my-source', 'api');
+    assert.equal(find('#my-player').value, '');
+    assert.equal(find('#practice-player').value, 'lee', 'explicit practice link keeps its player and source');
+    await change('#my-team', find('#my-team').options[1].value);
+    await change('#my-player', 'api-kim');
+    await change('#my-source', 'frame');
+    assert.equal(find('#my-player').value, 'sam');
+    await view.unmount();
+    await view.render();
+    await open();
+    assert.equal(view.profile().getAttribute('href'), '/player/sam');
+    await view.click(find('details.bls-appearance button'));
+    assert.equal(find('#my-team').value, '');
+    assert.equal(view.profile().getAttribute('href'), '/player/amy');
+    await change('#my-source', 'api');
+    assert.equal(find('#my-player').value, 'api-kim');
 });

@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "../comparison/comparison-ui";
 import {beerSheetFetcher as fetchApiTeams, type BeerStanding as ApiStanding, type BeerPlayer as ApiRosterPlayer, type BeerLeagueData as ApiLeagueData} from "../../../data/league/beer-sheet";
 import {type FC, useCallback, useMemo, useState} from "react";
@@ -118,9 +119,11 @@ const ApiTeamCompare: FC = () => {
     const {data: context, isLoading: contextLoading, error: contextError} = useCachedFetcher(contextFetcher, "api-comparison-context", requestedLeague || "current");
     const [tab, setTab] = useState<TabId>("scoring");
     const teams = useMemo(() => [...(data?.standings ?? [])].sort((a, b) => a.name.localeCompare(b.name)), [data]);
+    const preferred = useMyPlayer("api");
     const requestedA = Number(params.get("a"));
     const requestedB = Number(params.get("b"));
-    const teamA = params.has("a") ? teams.find(team => team.number === requestedA) : teams[0];
+    const teamA = params.has("a") ? teams.find(team => team.number === requestedA) : teams.find(team =>
+        preferred?.teamId === "beer-team-" + team.number && team.number !== requestedB) ?? teams.find(team => team.number !== requestedB);
     const teamB = params.has("b") ? teams.find(team => team.number === requestedB && team.number !== teamA?.number) : teams.find(team => team.number !== teamA?.number);
     const activeMetrics = tab === "scoring" ? SCORING : RECORD;
 

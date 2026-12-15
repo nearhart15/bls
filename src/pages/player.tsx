@@ -3,7 +3,8 @@
  */
 
 import {lazy, type FC, useCallback} from "react";
-import {Navigate, useParams, useSearchParams} from "react-router";
+import {useMyPlayer} from "./components/my-player";
+import {Link, Navigate, useParams, useSearchParams} from "react-router";
 
 import Loader from "./components/loader";
 import ErrorDisplay from "./components/error-display";
@@ -78,6 +79,8 @@ const Player: FC = () => {
     const {playerId} = useParams();
     const {source} = useDataSource();
     const [params] = useSearchParams();
+    const preferred = useMyPlayer(source);
+    const myStats = preferred && <Link className="btn btn-outline-primary mb-2" to={"/player/" + encodeURIComponent(preferred.playerId)}>My stats</Link>;
     const linkedSource = params.get("source");
     const compareSource = linkedSource === "api" || linkedSource === "frame" ? linkedSource : source;
     if (playerId === "compare") return compareSource === "api" ? <ApiPlayerCompare key="api"/> : <PlayerCompare key="frame"/>;
@@ -88,12 +91,12 @@ const Player: FC = () => {
     if (source === "api") {
         if (playerId === "leaderboard") return <ApiPlayerLeaderboard />;
         if (playerId) return <ApiPlayerDetailBridge key={playerId} playerId={playerId} />;
-        return <div className="container-md"><ApiPlayerList /></div>;
+        return <div className="container-md">{myStats}<ApiPlayerList /></div>;
     }
 
     if (playerId === "leaderboard") return <PlayerLeaderboard />;
     if (playerId) return <PlayerDetailPage key={playerId} playerId={playerId} />;
-    return <div className="container-md bls-player-directory"><PlayerList /></div>;
+    return <div className="container-md bls-player-directory">{myStats}<PlayerList /></div>;
 };
 
 export default Player;

@@ -1,3 +1,4 @@
+import {useMyPlayer} from "./components/my-player";
 import LeagueStandings from "./components/league/league-standings";
 import "../sass/league-standings.scss";
 import {useDesign} from "./components/theme";
@@ -39,6 +40,7 @@ function errorMessage(error:unknown){return error instanceof Error?error.message
 
 const BeerLeague:FC=()=>{
  const design = useDesign();
+ const preferred = useMyPlayer("api");
  const [activeTab, setActiveTab] = useState("overview");
  const[playerSearch,setPlayerSearch]=useState("");
  const[playerSort,setPlayerSort]=useState<{key:PlayerSortKey;direction:"asc"|"desc"}>({key:"games",direction:"desc"});
@@ -106,7 +108,7 @@ const BeerLeague:FC=()=>{
         }}/>
    </Tab.Pane>
    <Tab.Pane eventKey="teams">
-    <Accordion alwaysOpen>{data.teams.map((team,index) => <Accordion.Item eventKey={String(index)} key={team.number}>
+    <Accordion alwaysOpen key={preferred?.teamId} defaultActiveKey={[String(data.teams.findIndex(team => preferred?.teamId === "beer-team-" + team.number))]}>{data.teams.map((team,index) => <Accordion.Item eventKey={String(index)} key={team.number}>
      <Accordion.Header>
       <span className="fw-semibold me-2">#{team.number} {team.name}</span>
       {team.place != null && <span className="text-body-secondary small">

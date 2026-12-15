@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowRight, Bullseye, Calendar3, Search, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
@@ -11,10 +12,10 @@ import {bowlerSeasonPreview, bowlerTeamNames, currentBowlerSeason, findBowlers} 
 
 const averageFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
-function BowlerFinder({source, compact}: {source: DataSource; compact: boolean}) {
+function BowlerFinder({source, compact, preferred}: {source: DataSource; compact: boolean; preferred?: string}) {
     const {data, isLoading, error} = usePlayerIndexData(source);
     const [query, setQuery] = useState("");
-    const [selectedId, setSelectedId] = useState(() => readStorage(`bls-home-bowler-${source}`));
+    const [selectedId, setSelectedId] = useState(() => preferred ?? readStorage(`bls-home-bowler-${source}`));
     const switcher = useRef<HTMLDetailsElement>(null);
     const inputId = useId();
     const resultsId = useId();
@@ -32,7 +33,7 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
 
     function choose(player: PlayerListEntry) {
         setSelectedId(player.id);
-        writeStorage(`bls-home-bowler-${source}`, player.id);
+        if (!preferred) writeStorage(`bls-home-bowler-${source}`, player.id);
         if (compact) closeSwitcher();
     }
 
@@ -132,7 +133,7 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
                     </dl>
                     {stats.games === 0 && <p className="bls-bowler-no-games">No games recorded this season. Your profile has the full story.</p>}
                     <Link className="bls-bowler-profile" to={`/player/${encodeURIComponent(selected.id)}`}>Open {selected.name}’s stats <ArrowRight aria-hidden="true"/></Link>
-                    <p className="bls-bowler-pass-note">Choose a bowler once. Jump back in next visit.</p>
+                    <p className="bls-bowler-pass-note">Set your default in Settings → My player.</p>
                 </> : <div className="bls-bowler-pass-empty"><Trophy aria-hidden="true"/><h2>Your next bragging right starts here.</h2><p>Pick a bowler to see their season at a glance.</p><Link to="/player">Explore the player directory <ArrowRight aria-hidden="true"/></Link></div>}
             </div>
             {shortcuts}
@@ -142,5 +143,6 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
 
 export default function BowlerLaunchpad({compact = false}: {compact?: boolean}) {
     const {source} = useDataSource();
-    return <BowlerFinder key={source} source={source} compact={compact}/>;
+    const player = useMyPlayer(source);
+    return <BowlerFinder key={source + ":" + (player?.playerId ?? "")} source={source} compact={compact} preferred={player?.playerId}/>;
 }

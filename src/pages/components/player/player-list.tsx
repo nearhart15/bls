@@ -17,6 +17,7 @@ import {useCachedFetcher} from "../cache/data-loader";
 import Loader from "../loader";
 import ErrorDisplay from "../error-display";
 import {useTheme} from "../theme";
+import {useMyPlayer} from "../my-player";
 import {comparePinnedThen} from "../../../data/player/player-pin";
 import {availableSeasons, slicesForSeason} from "../../../data/player/season-scope";
 import {MicroBarChart, RatingBadge, Sparkline} from "../charts/mini-charts";
@@ -161,6 +162,7 @@ const PlayerList: FC<PlayerListProps> = ({
     const [scope, setScope] = useState<PlayerScope>(defaultScope);
     const [sortKey, setSortKey] = useState<SortKey>("games");
     const [sortDir, setSortDir] = useState<SortDir>("desc");
+    const preferredId = useMyPlayer("frame")?.playerId;
     const [explicitSort, setExplicitSort] = useState(false);
     const sortControlId = useId();
 
@@ -185,8 +187,14 @@ const PlayerList: FC<PlayerListProps> = ({
                 if (excludeFirstNames?.length && firstNameMatches(row.name, excludeFirstNames)) return false;
                 return true;
             })
-            .sort((a, b) => compareRows(a, b, sortKey, sortDir, pinDefaultOrder));
-    }, [data, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
+            .sort((a, b) => {
+                if (pinDefaultOrder && preferredId) {
+                    const priority = Number(b.id === preferredId) - Number(a.id === preferredId);
+                    if (priority) return priority;
+                }
+                return compareRows(a, b, sortKey, sortDir, pinDefaultOrder);
+            });
+    }, [data, preferredId, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
 
     return (
         <Card className="mb-0 h-100 bls-perf-card">

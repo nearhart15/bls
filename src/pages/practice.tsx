@@ -1,3 +1,5 @@
+import {useDataSource} from "./components/data-source";
+import {useMyPlayer} from "./components/my-player";
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
 import {Link, useSearchParams} from "react-router";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
@@ -28,9 +30,11 @@ function drawPhoto(canvas: HTMLCanvasElement, bitmap: ImageBitmap, selection: Ph
 
 export default function Practice() {
     const [params, setParams] = useSearchParams();
-    const source: PracticeSource = params.get("source") === "api" ? "api" : "frame";
-    const playerId = params.get("player") ?? "";
+    const {source: activeSource} = useDataSource();
+    const source: PracticeSource = params.has("source") ? (params.get("source") === "api" ? "api" : "frame") : activeSource;
+    const preferred = useMyPlayer(source);
     const {data: players, isLoading, error: playerError} = usePlayerIndexData(source);
+    const playerId = params.get("player") ?? players?.find(player => player.id === preferred?.playerId)?.id ?? "";
     const [date, setDate] = useState(today);
     const [method, setMethod] = useState<"frames" | "photo">("frames");
     const [frameMarks, setFrameMarks] = useState(() => Array<string>(10).fill(""));

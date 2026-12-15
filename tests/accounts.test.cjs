@@ -39,10 +39,13 @@ test("guest choices survive reload without changing production preferences", asy
     await guest.store.initialize();
     assert.equal(guest.store.getProfile(), "Guest");
     guest.storage.writeStorage("bls-design", "clubhouse");
+    const choice = JSON.stringify({leagueId:"league", teamId:"red", playerId:"sam"});
+    guest.storage.writeStorage("bls-my-player-frame", choice);
     assert.equal(localStorage.getItem("bls-design"), "classic");
     const reload = boot();
     await reload.store.initialize();
     assert.equal(reload.storage.readStorage("bls-design"), "clubhouse");
+    assert.equal(reload.storage.readStorage("bls-my-player-frame"), choice);
 });
 
 test("signed-in settings use the Firebase UID, exclude other data and retry a failed save", async t => {
@@ -68,8 +71,10 @@ test("signed-in settings use the Firebase UID, exclude other data and retry a fa
     assert.equal(storage.readStorage("bls-design"), "scoreboard");
     storage.writeStorage("bls-theme", null);
     storage.writeStorage("bls-home-bowler-frame", "123");
+    const choice = JSON.stringify({leagueId:"beer-league-api", teamId:"beer-team-2", playerId:"api-2-kim-0"});
+    storage.writeStorage("bls-my-player-api", choice);
     await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(calls.at(-1), {"bls-design":"scoreboard", "bls-home-bowler-frame":"123"});
+    assert.deepEqual(calls.at(-1), {"bls-design":"scoreboard", "bls-home-bowler-frame":"123", "bls-my-player-api":choice});
     assert.equal(localStorage.getItem("bb-preview-Guest"), null);
     reject = true;
     storage.writeStorage("bls-motion", "Reduced");

@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {mergeStats} from "../../../data/player/merge-stats";
 /*
  * Handicap guide - expected stats vs an optional bowler
@@ -208,7 +209,8 @@ const SCOPE_OPTIONS: {id: HdcpScope; label: string; hint: string}[] = [
 
 const HandicapGuide: FC = () => {
     const [hdcp, setHdcp] = useState(36);
-    const [playerId, setPlayerId] = useState("");
+    const preferred = useMyPlayer("frame");
+    const [manualId, setPlayerId] = useState<string>();
     const [scope, setScope] = useState<HdcpScope>("career");
     const expected = useMemo(() => predictHandicapStats(hdcp), [hdcp]);
 
@@ -220,6 +222,7 @@ const HandicapGuide: FC = () => {
         return rows;
     }, [list]);
 
+    const playerId = manualId ?? players.find(player => player.id === preferred?.playerId)?.id ?? "";
     const detailFetcher = useCallback(async () => {
         if (!playerId) {
             return {player: emptyPlayer, careerStats: null} as unknown as AggregatedPlayerData;

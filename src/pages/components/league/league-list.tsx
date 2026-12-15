@@ -1,4 +1,5 @@
 /* Modern league list © 2026 */
+import {useMyPlayer} from "../my-player";
 import {type FC, useCallback} from "react";
 import {Link} from "react-router";
 import {Badge, Card, CardBody, CardFooter, CardHeader, ListGroup, ListGroupItem} from "react-bootstrap";
@@ -24,8 +25,11 @@ const League: FC<{league: LeagueInfo}> = ({league}) => {
 };
 
 const LeagueList: FC = () => {
+    const preferred = useMyPlayer("frame");
     const fetcher=useCallback(()=>leagueInfoListFetcher(),[]);
     const {data,isLoading,error}=useCachedFetcher<AvailableLeagues>(fetcher,LEAGUE_LIST_CACHE_CATEGORY);
-    return <Card className="mb-0 h-100"><CardHeader className="bls-league-list-header d-flex align-items-center justify-content-between"><span>Leagues & Teams</span></CardHeader>{isLoading&&<div className="card-body"><Loader/></div>}{error!=null&&<ErrorDisplay message="Error loading leagues. Nothing else on the site will probably work." error={error}/>} {data?.seasons.map(season=><CardBody className="py-2 px-3" key={season.season}><div className="bls-section-title mb-1">{season.season} Season</div><ListGroup variant="flush" className="bls-league-list-compact">{season.leagues.map(league=><League league={league} key={league.id}/>)}</ListGroup></CardBody>)}<CardFooter className="text-center">USBC seasons run September → August</CardFooter></Card>;
+    return <Card className="mb-0 h-100"><CardHeader className="bls-league-list-header d-flex align-items-center justify-content-between"><span>Leagues & Teams</span>
+        {preferred && data?.findLeague(preferred.leagueId)?.teams.some(team => team.id === preferred.teamId) &&
+            <Link className="bls-link fw-semibold" to={"/league/" + encodeURIComponent(preferred.leagueId) + "/" + encodeURIComponent(preferred.teamId)}>My team</Link>}</CardHeader>{isLoading&&<div className="card-body"><Loader/></div>}{error!=null&&<ErrorDisplay message="Error loading leagues. Nothing else on the site will probably work." error={error}/>} {data?.seasons.map(season=><CardBody className="py-2 px-3" key={season.season}><div className="bls-section-title mb-1">{season.season} Season</div><ListGroup variant="flush" className="bls-league-list-compact">{season.leagues.map(league=><League league={league} key={league.id}/>)}</ListGroup></CardBody>)}<CardFooter className="text-center">USBC seasons run September → August</CardFooter></Card>;
 };
 export default LeagueList;

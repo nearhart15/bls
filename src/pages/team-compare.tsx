@@ -1,3 +1,4 @@
+import {useMyPlayer} from "./components/my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "./components/comparison/comparison-ui";
 import {type FC, useCallback, useEffect, useMemo, useState} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
@@ -110,8 +111,9 @@ const BinBinTeamCompare: FC = () => {
     const [params, setParams] = useSearchParams();
     const {data: leagueList, isLoading: listLoading, error: listError} = useCachedFetcher<AvailableLeagues>(leagueInfoListFetcher, LEAGUE_LIST_CACHE_CATEGORY);
     const availableLeagues = useMemo(() => leagueList?.seasons.flatMap(season => season.leagues.filter(league => league.hasData() && league.teams.length > 1)) ?? [], [leagueList]);
+    const preferred = useMyPlayer("frame");
     const requestedLeague = params.get("league") ?? "";
-    const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues[0];
+    const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues.find(league => league.id === preferred?.leagueId) ?? availableLeagues[0];
     const fetcher = useCallback((dataLoc: string) => leagueDetailsFetcher(dataLoc, leagueInfo?.id), [leagueInfo?.id]);
     const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? "will-fail.json"), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id ?? "team-compare");
     const [tab, setTab] = useState<TabId>("scoring");
@@ -127,7 +129,8 @@ const BinBinTeamCompare: FC = () => {
     const teams = leagueDetails?.teams.filter(team => team.teamStats != null) ?? [];
     const requestedA = params.get("a") ?? "";
     const requestedB = params.get("b") ?? "";
-    const teamA = requestedA ? teams.find(team => team.id === requestedA) : teams[0];
+    const teamA = requestedA ? teams.find(team => team.id === requestedA) : teams.find(team =>
+        preferred && preferred.leagueId === leagueInfo?.id && team.id === preferred.teamId && team.id !== requestedB) ?? teams.find(team => team.id !== requestedB);
     const teamB = requestedB ? teams.find(team => team.id === requestedB && team.id !== teamA?.id) : teams.find(team => team.id !== teamA?.id);
     const activeMetrics = tab === "scoring" ? SCORING : RECORD;
 

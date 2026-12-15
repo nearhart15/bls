@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {useId, useState, type ReactNode} from "react";
 import {Card, Table} from "react-bootstrap";
 import {Link} from "react-router";
@@ -79,6 +80,7 @@ function DivisionComparison({selected, opponent, comparison}: {selected: BeerSta
 export default function LeagueStandings({standings, teams, sheetDate, renderPlayerName}: StandingsProps) {
     const id = useId();
     const custom = useDesign() !== undefined;
+    const preferred = useMyPlayer("api");
     const [teamNumber, setTeamNumber] = useState<number>();
     const grouped = new Map<string | null, BeerStanding[]>();
     for (const row of standings) {
@@ -91,6 +93,7 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
     if (divisions.length === 0) return <p className="text-body-secondary" role="status">Standings are unavailable for this sheet.</p>;
 
     const selected = standings.find(row => row.number === teamNumber)
+        ?? standings.find(row => preferred?.teamId === "beer-team-" + row.number)
         ?? standings.find(row => normalizePlayerName(row.name) === "pinsgoboom")
         ?? divisions[0].rows[0];
     const divisionIndex = divisions.findIndex(division => division.rows.includes(selected));
@@ -120,7 +123,8 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                         const next = divisions[Number(event.target.value)];
                         if (next) {
                             const home = custom && next.rows.find(row => ["pinsgoboom", "hookersbowl", "hookersandbowl"].includes(normalizePlayerName(row.name)));
-                            setTeamNumber(home ? home.number : next.rows[0].number);
+                            const mine = next.rows.find(row => preferred?.teamId === "beer-team-" + row.number);
+                            setTeamNumber(mine?.number ?? (home ? home.number : next.rows[0].number));
                         }
                     }}>
                         {divisions.map(({name}, index) => <option key={index} value={index}>{divisionName(name)}</option>)}

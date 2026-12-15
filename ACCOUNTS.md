@@ -23,8 +23,10 @@ the single-use state, audience and nonce.
 
 Production guests keep
 their original device settings. Preview guests use a separate key. A first login starts
-with defaults. Choose a bowler on the home page, then set the theme and
-motion under Settings. The site saves each change automatically.
+with defaults. Under **Settings → My player**, pick a data source, team and name.
+BinBin and A.B.C. each remember a separate default. Switching bowlers on
+Home leaves your saved default in place. Use **Clear default** to return
+to the previous Home behavior. The site saves each change automatically.
 
 Each account has one Firestore document at `previewPreferences/{uid}`.
 Only the home bowler IDs for each source, selected source, design, theme
