@@ -336,6 +336,54 @@ html[data-design] {
 }
 
 html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
+  // Keep the full swatch for fills in either mode. Standalone links and
+  // chart labels still need the mode-specific accent on neutral surfaces.
+  .bls-main :is(.bb-home-hero, .bb-sheet-heading, .bls-match-night-heading) {
+    --bb-accent: white;
+    --bb-on-accent: var(--lane-deep);
+    --bb-muted: white;
+    --bb-line: #ffffff70;
+    --night-accent: white;
+    --night-muted: white;
+    --night-border: var(--bb-line);
+    background: var(--lane-color);
+    border-color: var(--lane-color);
+    color: white;
+  }
+  .bls-main .bb-sheet-heading {
+    padding-inline: 1rem;
+    border-radius: var(--bls-radius);
+  }
+
+  .btn-primary, .nav-pills .nav-link.active, .btn-outline-primary:is(:active,.active) {
+    --bb-accent: var(--lane-color);
+    --bb-on-accent: white;
+    border-color: var(--lane-color);
+  }
+  .bls-main :is(.bb-home-total, tr.is-selected, .bb-selected, .bb-division-highlight,
+                .bb-match-games strong, .bb-sheet-roster tbody th div > span),
+  .bls-main .nav-tabs .nav-link.active,
+  .bls-main :is(.bls-scope-pill, .bls-fifa-tab).is-active,
+  .bls-series-chase-presets button[aria-pressed="true"],
+  .bls-nav .bls-header-sources button[aria-pressed="true"],
+  .bls-appearance label:has(:checked) {
+    --bb-accent: white;
+    --bb-muted: white;
+    --bls-accent: white;
+    --bls-text-muted: white;
+    background: var(--lane-color);
+    color: white;
+    .bls-scope-pill-sub { opacity: 1; }
+  }
+  @media (max-width: 991.98px) {
+    .bls-quick-links {
+      background: var(--lane-color);
+      border-color: var(--lane-deep);
+      a, a.active { color: white; }
+      a.active { background: var(--lane-deep); }
+    }
+  }
+
   .bls-nav.navbar {
     --masthead-accent: white;
     background: var(--lane-color);
