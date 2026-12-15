@@ -6,7 +6,7 @@ import {radarOptions} from "../charts/radar-options";
 
 import {type FC, useEffect, useState} from "react";
 import PlayerScorecard from "./player-scorecard";
-import {FrameLegend, FrameStrip, RecordedGame} from "../league/frame-data";
+import {FrameLegend, FrameStrip} from "../league/frame-data";
 import Chart from "../charts/safe-chart";
 import type {ApexOptions} from "apexcharts";
 import {Card, CardBody} from "react-bootstrap";
@@ -190,7 +190,7 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
                 <span>Game {i + 1}</span>
                 {!game.blind && !game.vacant && (game.hasRecordedScore || hasFrames(game)) && <strong>{game.scratchScore}</strong>}
             </div>
-            {hasFrames(game) ? i === selected ? <RecordedGame frames={game.frames} score={game.scratchScore}/> : <FrameStrip frames={game.frames}/>
+            {hasFrames(game) ? <FrameStrip frames={game.frames}/>
                 : <span>{game.blind ? "Absent" : game.vacant ? "Vacant" : "No frame details recorded."}</span>}
         </div>)}
         <FrameLegend/>
