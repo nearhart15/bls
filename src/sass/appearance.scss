@@ -318,8 +318,9 @@ html[data-design] {
   }
   @media (max-width: 991.98px) {
     // Some phone browsers report a zero inset even with a visible home indicator.
-    --quick-links-inset: max(1rem, env(safe-area-inset-bottom, 0px));
-    --quick-links-space: calc(6rem + var(--quick-links-inset));
+    --quick-links-inset: max(.75rem, env(safe-area-inset-bottom, 0px));
+    --quick-links-height: max(54px, 3.4rem);
+    --quick-links-space: calc(var(--quick-links-height) + var(--quick-links-inset) + 1rem);
     scroll-padding-bottom: var(--quick-links-space);
     .bls-shell { padding-bottom: var(--quick-links-space); }
     .bls-nav.navbar { padding-inline: .3rem; }
@@ -338,15 +339,19 @@ html[data-design] {
       z-index: 100;
       background: var(--bb-surface);
       border-top: 1px solid var(--bb-line);
-      padding-bottom: var(--quick-links-inset);
+      padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
       a {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: .26rem;
-        padding: .75rem 0;
+        justify-content: center;
+        gap: .2rem;
+        min-height: calc(var(--quick-links-height) + var(--quick-links-inset));
+        // Extend the selected tab's background through the phone's bottom inset.
+        padding: .25rem 0 calc(.25rem + var(--quick-links-inset));
         border-top: 3px solid transparent;
-        font-size: .73rem;
+        font-size: clamp(.6875rem, 3vw, .75rem);
+        line-height: 1.2;
         font-weight: 600;
         text-decoration: none;
         color: var(--bb-muted);

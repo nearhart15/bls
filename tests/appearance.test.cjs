@@ -79,6 +79,7 @@ test('all themes retain the same main menu, Stats and Utilities links and open t
         await click('.bls-appearance summary');
         await pick(id);
         await pick('dark');
+        assert.equal(find('.bls-quick-links a:last-child').textContent, 'Settings');
         assert.deepEqual(links('.bls-quick-links a'), {
             Home: '/', Teams: '/league', Standings: '/beer-league', Players: '/player', Settings: '/settings'
         });

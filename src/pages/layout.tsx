@@ -86,7 +86,7 @@ const Layout :FC = () => {
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
                             </NavDropdown>
-                            <Nav.Link as={Link} className="d-none d-lg-block" eventKey="/settings" to="/settings" active={location.pathname === "/settings"}>Settings</Nav.Link>
+                            <Nav.Link as={Link} className="d-none d-lg-flex" eventKey="/settings" to="/settings" active={location.pathname === "/settings"}>Settings</Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
                     {showDataSourceToggle && (

@@ -4,7 +4,7 @@ import {designIds} from "./pages/components/theme";
 
 const keys = new Set([
     "bls-home-order-frame",
-    "bls-my-player-frame", "bls-my-player-api",
+    "bls-my-player-frame", "bls-my-player-api", "bls-my-player-pair",
     "bls-home-bowler-api", "bls-home-bowler-frame", "bls-data-source", "bls-motion", "bls-design",
     ...designIds.map(id => id === "classic" ? "bls-theme" : "bls-theme." + id),
 ]);

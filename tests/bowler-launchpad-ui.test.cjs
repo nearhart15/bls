@@ -107,7 +107,7 @@ test('loading, failed, and empty source states preserve directory access without
 
 test('My player filters teammates, updates Home and survives browsing, source changes and reload', async t => {
     const frame = [bowler('amy', 'Amy', 'Blue'), bowler('lee', 'Lee', 'Red'), bowler('sam', 'Sam', 'Red')];
-    const api = [bowler('api-kim', 'Kim', 'Green')];
+    const api = [bowler('api-kim', 'Kim', 'Green'), bowler('api-sam', 'Sam Smith', 'Red!')];
     const Practice = load('src/pages/practice.tsx').default;
     const view = await fixture(t, source => ({data: source === 'api' ? api : frame}), React.createElement(Practice));
     const find = selector => view.container.querySelector(selector);
@@ -123,7 +123,7 @@ test('My player filters teammates, updates Home and survives browsing, source ch
     });
     await open();
     assert.equal(find('#my-player').disabled, true);
-    await change('#my-team', find('#my-team').options[2].value);
+    await change('#my-team', 'red');
     assert.deepEqual([...find('#my-player').options].map(option => option.value), ['', 'lee', 'sam']);
     await change('#my-player', 'sam');
     assert.equal(view.profile().getAttribute('href'), '/player/sam');
@@ -133,13 +133,12 @@ test('My player filters teammates, updates Home and survives browsing, source ch
     assert.equal(find('#my-player').value, 'sam');
     await view.click(view.choices().find(button => button.textContent.includes('Amy')));
     assert.equal(view.profile().getAttribute('href'), '/player/amy');
-    await change('#my-source', 'api');
-    assert.equal(find('#my-player').value, '');
-    assert.equal(find('#practice-player').value, 'lee', 'explicit practice link keeps its player and source');
-    await change('#my-team', find('#my-team').options[1].value);
-    await change('#my-player', 'api-kim');
-    await change('#my-source', 'frame');
+    assert.equal(find('#my-source'), null);
+    await view.click(find('#use-api'));
+    assert.equal(view.profile().getAttribute('href'), '/player/api-sam');
     assert.equal(find('#my-player').value, 'sam');
+    assert.equal(find('#practice-player').value, 'lee', 'explicit practice link keeps its player and source');
+    await view.click(find('#use-frame'));
     await view.unmount();
     await view.render();
     await open();
@@ -147,6 +146,33 @@ test('My player filters teammates, updates Home and survives browsing, source ch
     await view.click(find('details.bls-appearance button'));
     assert.equal(find('#my-team').value, '');
     assert.equal(view.profile().getAttribute('href'), '/player/amy');
-    await change('#my-source', 'api');
-    assert.equal(find('#my-player').value, 'api-kim');
+    await view.click(find('#use-api'));
+    assert.equal(find('#my-player').value, '');
+});
+
+test('team matching keeps the newest appearance and resolves a surname initial only on the same team', () => {
+    const {playerTeams} = load('src/pages/components/player-teams.ts');
+    const greg = bowler('gz', 'Greg Z', 'Hookers and Bowl');
+    greg.appearanceSlices.unshift({...greg.appearanceSlices[0], season:'2024 - 25', teamId:'old'});
+    const teams = playerTeams([greg], [
+        bowler('api-z', 'Greg Zick', 'Hookers & Bowl'),
+        bowler('api-w', 'Greg Wilson', 'Hookers & Bowl'),
+        bowler('other', 'Greg Zick', 'Blue'),
+    ]);
+    assert.equal(teams.length, 2);
+    const linked = teams[0].players.find(row => row.id === 'gz');
+    assert.equal(linked.pair.frame.teamId, 'Hookers and Bowl');
+    assert.equal(linked.pair.api.playerId, 'api-z');
+    assert.equal(teams[1].players[0].pair.frame, undefined);
+});
+
+test('ambiguous first names and substitutes stay separate', () => {
+    const {playerTeams} = load('src/pages/components/player-teams.ts');
+    const teams = playerTeams([bowler('sam', 'Sam', 'Red'), bowler('joe', 'Joe', 'Red')], [
+        bowler('api-a', 'Sam Adams', 'Red'),
+        bowler('api-b', 'Sam Baker', 'Red'),
+        bowler('api-joe', 'Joe', 'Substitutes'),
+    ]);
+    assert.equal(teams.flatMap(team => team.players).length, 5);
+    assert.ok(teams.every(team => team.players.every(row => !row.pair.frame || !row.pair.api)));
 });

@@ -1,87 +1,69 @@
 import {useMemo, useState} from "react";
 import {ChevronDown} from "react-bootstrap-icons";
-import {Link} from "react-router";
-import type {PlayerAppearanceSlice} from "../../data/player/player-aggregate";
-import {type DataSource, useDataSource} from "./data-source";
 import {usePlayerIndexData} from "./player/use-player-index-data";
-import {saveMyPlayer, useMyPlayer} from "./my-player";
+import {saveMyPlayer, useMyPlayer, type PlayerPair} from "./my-player";
+import {playerTeams} from "./player-teams";
 
-const teamKey = (team: {leagueId: string; teamId: string}) => JSON.stringify([team.leagueId, team.teamId]);
-
-function Roster({source}: {source: DataSource}) {
-    const {data, isLoading, error} = usePlayerIndexData(source);
-    const saved = useMyPlayer(source);
+function Roster() {
+    const frame = usePlayerIndexData("frame");
+    const api = usePlayerIndexData("api");
+    const savedFrame = useMyPlayer("frame");
+    const savedApi = useMyPlayer("api");
     const [draft, setDraft] = useState<string>();
     const [failed, setFailed] = useState(false);
-    const teams = useMemo(() => {
-        const unique = new Map<string, PlayerAppearanceSlice>();
-        for (const player of data ?? []) {
-            for (const team of player.appearanceSlices) {
-                if (team.teamId && team.leagueId) unique.set(teamKey(team), team);
-            }
-        }
-        return [...unique.values()].sort((a, b) => b.season.localeCompare(a.season) || a.teamName.localeCompare(b.teamName));
-    }, [data]);
-    const key = draft ?? (saved ? teamKey(saved) : "");
-    const team = teams.find(item => teamKey(item) === key);
-    const roster = (data ?? []).filter(player => player.appearanceSlices.some(item => teamKey(item) === key))
-        .sort((a, b) => a.name.localeCompare(b.name));
-    const current = saved && data?.find(player => player.id === saved.playerId &&
-        player.appearanceSlices.some(item => teamKey(item) === teamKey(saved)));
+    const teams = useMemo(() => playerTeams(frame.data, api.data), [frame.data, api.data]);
+    const saved = savedFrame ?? savedApi;
+    const samePlayer = ({pair}: {pair: PlayerPair}) => {
+        const record = savedFrame ? pair.frame : pair.api;
+        return saved && record && record.playerId === saved.playerId && record.teamId === saved.teamId;
+    };
+    const selected = teams.find(team => team.players.some(samePlayer));
+    const team = draft === undefined ? selected : teams.find(item => item.id === draft);
+    const current = draft === undefined ? selected?.players.find(samePlayer) : undefined;
+    function save(pair: PlayerPair) {
+        const ok = saveMyPlayer(pair);
+        setFailed(!ok);
+        if (ok) setDraft(undefined);
+    }
 
     return <div className="px-2 pb-2 d-grid gap-2">
-        {isLoading ? <small role="status">Loading teams…</small>
-            : error || !teams.length ? <small role="status">No rosters available for this source.</small>
+        {(frame.error != null || api.error != null) && <small role="status">One roster is unavailable. Try again later to match both.</small>}
+        {frame.isLoading || api.isLoading ? <small role="status">Loading teams…</small>
+            : !teams.length ? <small role="status">No rosters available.</small>
             : <>
-                <label className="p-0" htmlFor="my-team">My team</label>
-                <select className="form-select form-select-sm" id="my-team" value={team ? key : ""}
+                <label className="p-0" htmlFor="my-team">Team</label>
+                <select className="form-select" id="my-team" value={team?.id ?? ""}
                     onChange={event => { setDraft(event.target.value); }}>
                     <option value="">Choose a team</option>
-                    {teams.map(item => <option key={teamKey(item)} value={teamKey(item)}>
-                        {item.teamName || item.teamId}{source === "frame" && " · " + item.season + " · " + item.leagueName}
-                    </option>)}
+                    {teams.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
-                <label className="p-0" htmlFor="my-player">My name</label>
-                <select className="form-select form-select-sm" id="my-player" disabled={!team}
-                    value={saved && teamKey(saved) === key ? current?.id ?? "" : ""}
+                <label className="p-0" htmlFor="my-player">Player</label>
+                <select className="form-select" id="my-player" disabled={!team} value={current?.id ?? ""}
                     onChange={event => {
-                        if (!team || !event.target.value) return;
-                        const ok = saveMyPlayer(source, {leagueId: team.leagueId, teamId: team.teamId, playerId: event.target.value});
-                        setFailed(!ok);
-                        if (ok) setDraft(undefined);
+                        const player = team?.players.find(item => item.id === event.target.value);
+                        if (player) save(player.pair);
                     }}>
                     <option value="" disabled>Choose a player</option>
-                    {roster.map(player => <option key={player.id} value={player.id}>{player.name}</option>)}
+                    {team?.players.map(({id, name, pair}) => <option key={id} value={id}>
+                        {name}{pair.frame && pair.api ? "" : pair.frame ? " · BinBin only" : " · A.B.C. only"}
+                    </option>)}
                 </select>
-                <small role="status">{draft !== undefined ? "Choose your name to save this team and player." : current ? <>Default player · <Link to={"/player/" + encodeURIComponent(current.id)}>{current.name}</Link></>
-                    : saved ? "Your saved player is no longer on this roster. Choose again." : "Choose your name to save your default for this data source."}</small>
+                {current?.pair.frame && current.pair.api &&
+                    (current.pair.api.playerId !== savedApi?.playerId || current.pair.frame.playerId !== savedFrame?.playerId) &&
+                    <button className="btn btn-outline-primary" onClick={() => { save(current.pair); }}>Use this player for both</button>}
+                {saved && !selected && draft === undefined && <small role="status">Choose a player from the updated roster.</small>}
             </>}
-        {saved && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => {
-            setFailed(!saveMyPlayer(source, null));
-            setDraft(undefined);
-        }}>Clear default</button>}
+        {saved && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { save({}); }}>Clear default</button>}
         {failed && <small role="alert">Couldn’t save this change on your device.</small>}
     </div>;
 }
 
 export default function PlayerSettings() {
-    const {source, setSource} = useDataSource();
     const [open, setOpen] = useState(false);
     return <details className="bls-appearance" onToggle={event => { setOpen(event.currentTarget.open); }}>
         <summary className="dropdown-item">My player
-            <span className="bls-theme-current">{source === "api" ? "A.B.C." : "BinBin"}</span>
-            <ChevronDown size={14} aria-hidden="true"/>
+            <ChevronDown className="ms-auto" size={14} aria-hidden="true"/>
         </summary>
-        {open && <>
-            <div className="px-2">
-                <label className="p-0" htmlFor="my-source">Stats data source</label>
-                <select className="form-select form-select-sm" id="my-source" value={source}
-                    onChange={event => { setSource(event.target.value === "api" ? "api" : "frame"); }}>
-                    <option value="frame">BinBin Data</option>
-                    <option value="api">A.B.C. Data</option>
-                </select>
-            </div>
-            <Roster key={source} source={source}/>
-        </>}
+        {open && <Roster/>}
     </details>;
 }
