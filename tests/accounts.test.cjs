@@ -126,3 +126,62 @@ test("an unresponsive Google popup releases the sign-in button", async t => {
     t.mock.timers.tick(60000);
     assert.match(store.getStatus(), /Try again/);
 });
+
+test("BinBin portrait order saves to the account, survives a reload and resets", async t => {
+    browser(t);
+    const {createTestDom} = require("./dom-fixture.cjs");
+    const {dom, restoreDom} = createTestDom({pretendToBeVisual:true});
+    const React = require("react");
+    const {act} = React;
+    const {createRoot} = require("react-dom/client");
+    const media = {matches:true, addEventListener() {}, removeEventListener() {}};
+    dom.window.matchMedia = query => {
+        assert.equal(query, "(max-width: 767px) and (orientation: portrait)");
+        return media;
+    };
+    let saved = {};
+    mockFirebase(t, {async preferences() {
+        return {saved, async save(values) { saved = values; }};
+    }});
+    const {store} = boot();
+    const Layout = load("src/pages/components/home/home-layout.tsx").default;
+    const root = createRoot(document.getElementById("root"));
+    t.after(async () => { await act(async () => root.unmount()); restoreDom(); });
+    const render = async source => act(async () => root.render(React.createElement(Layout, {source}, "Home")));
+    const grid = () => document.querySelector(".home-portrait");
+    const click = async name => act(async () => {
+        const button = [...document.querySelectorAll("button")].find(el =>
+            el.getAttribute("aria-label") === name || el.textContent.trim() === name);
+        assert.ok(button, name);
+        button.click();
+    });
+    await render("frame");
+    assert.equal(grid(), null);
+    await store.initialize();
+    await render("api");
+    assert.equal(grid(), null);
+    await render("frame");
+    await click("Arrange panels");
+    await click("Move Bowler & season stats up");
+    await click("Save");
+    assert.match(saved["bls-home-order-frame"], /^bowler,lanes,/);
+    assert.equal(localStorage.getItem("bls-home-order-frame"), null);
+    const otherDevice = boot();
+    await otherDevice.store.initialize();
+    assert.equal(otherDevice.storage.readStorage("bls-home-order-frame"), saved["bls-home-order-frame"]);
+    media.matches = false;
+    await render("frame");
+    assert.equal(grid(), null);
+    media.matches = true;
+    await render("api");
+    assert.equal(grid(), null);
+    await render("frame");
+    assert.equal(grid().style.getPropertyValue("--order-bowler"), "0");
+    await click("Arrange panels");
+    await click("Reset");
+    await click("Save");
+    assert.equal(saved["bls-home-order-frame"], undefined);
+    const reload = boot();
+    await reload.store.initialize();
+    assert.equal(reload.storage.readStorage("bls-home-order-frame"), null);
+});

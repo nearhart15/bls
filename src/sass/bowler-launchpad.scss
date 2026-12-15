@@ -327,3 +327,28 @@
     .bb-home-hero .bb-home-values > div { display: flex; flex-direction: column; justify-content: space-between; }
     .bb-home .bls-bowler-choices { grid-template-columns: 1fr; }
 }
+
+// Keep dashboard data and the bowler picker together while exposing cards as grid items.
+.home-portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    reading-flow: grid-rows;
+    gap: 1rem;
+
+    .bb-home, .bb-home-recap, .bb-home-recap > div, .home-rosters, .home-teams {
+        display: contents !important;
+    }
+    > .bls-profile-card { order: var(--order-lanes); margin-bottom: 0 !important; }
+    .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
+    .bb-home-tools { margin-bottom: -1rem; z-index: 2; }
+    .bb-home-latest { order: var(--order-latest); }
+    .bb-home-division > :first-child { order: var(--order-standings); }
+    .bb-home-trend { order: var(--order-trend); }
+    .bb-home-record { order: var(--order-record); }
+    .bb-home .bls-launchpad-shortcuts { order: var(--order-shortcuts); margin: 0; }
+    .home-news { order: var(--order-news); margin-bottom: 0 !important; }
+    .home-leagues { order: var(--order-leagues); padding: 0; margin: 0; }
+    .home-pins { order: var(--order-pins); }
+    .home-hookers { order: var(--order-hookers); }
+    .home-subs { order: var(--order-subs); }
+}

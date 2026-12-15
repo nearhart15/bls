@@ -14,9 +14,13 @@ export function useBreakpoint() {
 }
 
 export function useIsNarrow(maxWidth = 767): boolean {
+    return useMediaQuery(`(max-width: ${maxWidth}px)`);
+}
+
+export function useMediaQuery(query: string): boolean {
     const media = useMemo(
-        () => typeof window === "undefined" ? null : window.matchMedia(`(max-width: ${maxWidth}px)`),
-        [maxWidth]
+        () => typeof window === "undefined" ? null : window.matchMedia(query),
+        [query]
     );
     const subscribe = useCallback((listener: () => void) => {
         media?.addEventListener("change", listener);

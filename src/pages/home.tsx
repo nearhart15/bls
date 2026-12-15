@@ -13,6 +13,7 @@ const ApiPlayerList = lazy(async () => ({default: (await import("./components/pl
 import {useDataSource} from "./components/data-source";
 import TodaysLanes from "./components/home/todays-lanes";
 import BowlerLaunchpad from "./components/home/bowler-launchpad";
+import HomeLayout from "./components/home/home-layout";
 import "../sass/bowler-launchpad.scss";
 
 const PINS_GO_BOOM = ["Nick", "Bindul", "Luke", "Brian"];
@@ -22,24 +23,30 @@ const REGULAR_BOWLERS = [...PINS_GO_BOOM, ...HOOKERS_AND_BOWL];
 const Home: FC = () => {
     const {source} = useDataSource();
     return (
-        <>
+        <HomeLayout source={source}>
             <TodaysLanes/>
             <BowlerLaunchpad compact/>
-            <div className="mb-3"><NewsHighlights shoutOuts /></div>
+            <div className="mb-3 home-news"><NewsHighlights shoutOuts /></div>
 
             {source === "api" ? (
                 <Suspense fallback={<Loader/>}><ApiPlayerList title="Beer League Bowlers" /></Suspense>
             ) : (
-                <div className="row g-3">
-                    <div className="col-lg-5"><LeagueList /></div>
-                    <div className="col-lg-7 d-grid gap-3">
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={PINS_GO_BOOM} title="Pins Go Boom" />
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={HOOKERS_AND_BOWL} title="Hookers and Bowl" />
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} excludeFirstNames={REGULAR_BOWLERS} title="Subs" />
+                <div className="row g-3 home-rosters">
+                    <div className="col-lg-5 home-leagues"><LeagueList /></div>
+                    <div className="col-lg-7 d-grid gap-3 home-teams">
+                        <div className="home-pins">
+                            <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={PINS_GO_BOOM} title="Pins Go Boom" />
+                        </div>
+                        <div className="home-hookers">
+                            <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={HOOKERS_AND_BOWL} title="Hookers and Bowl" />
+                        </div>
+                        <div className="home-subs">
+                            <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} excludeFirstNames={REGULAR_BOWLERS} title="Subs" />
+                        </div>
                     </div>
                 </div>
             )}
-        </>
+        </HomeLayout>
     );
 };
 
