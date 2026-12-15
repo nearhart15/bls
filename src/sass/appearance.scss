@@ -167,9 +167,30 @@ html[data-design="cardinal"] {
   --bb-art: url("../assets/themes/cardinal.webp");
   --lane-color: #9d2235;
   --lane-deep: #761729;
-  @include palette(#efeff1, #fff, #f6f6f7, #202124, #595b63, #d9d9de, #9d2235, #fff, #f9e5e8);
+  @include palette(#efeff1, #fff, #f6f6f7, #202124, #595b63, #d9d9de, #9d2235, #fff, #e4e5e8);
   &[data-bs-theme="dark"] {
-    @include palette(#131416, #202124, #292a2e, #fff, #c9c9cf, #48494f, #ff8897, #29050c, #50212b);
+    @include palette(#131416, #202124, #292a2e, #fff, #c9c9cf, #48494f, #fff, #761729, #36373c);
+    .bls-main a:not([class]), .bb-home-card header a, .bb-sheet-source a {
+      text-decoration: underline;
+      text-decoration-color: #e42b36;
+      text-underline-offset: .2em;
+    }
+  }
+  .bls-player-directory {
+    --player-heading-tint: var(--bb-tint);
+    --player-row-tint: var(--bb-panel);
+  }
+  .bb-home-trend li + li span span { opacity: 1; }
+  .bls-main :is(.bls-player-scorecard-rival, .bb-game-picker button[aria-pressed="true"],
+                .bls-chase-retarget, .bls-match-night-lanes, .bls-standing-track > span,
+                .bb-home-trend li span span) {
+    background: var(--lane-color);
+    color: white;
+  }
+  .bls-main :is(.bls-player-directory, .bls-perf-card) {
+    --bls-header-gradient: var(--lane-color);
+    --bls-header-text: white;
+    --bls-header-border: var(--lane-deep);
   }
 }
 
