@@ -1,4 +1,3 @@
-import DataQualityNotice from "./components/data-quality-notice";
 /*
  * Layout - glass nav + OLED shell (c) 2026
  */
@@ -17,6 +16,7 @@ import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
+const DataQualityNotice = lazy(() => import("./components/data-quality-notice"));
 const PlayerSettings = lazy(() => import("./components/player-settings"));
 const ThemeSelector = lazy(() => import("./components/theme-selector"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
@@ -26,6 +26,7 @@ const Layout :FC = () => {
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
+    const [homeSettings, setHomeSettings] = useState<HTMLDivElement | null>(null);
     const location = useLocation();
     const navigate = useNavigate();
     const isPlayerCompare = location.pathname === "/player/compare";
@@ -91,6 +92,7 @@ const Layout :FC = () => {
                             </NavDropdown>
                             <NavDropdown title="Settings" className="bls-settings" align="end" id="settings-nav"
                                 show={settingsOpen} onToggle={setSettingsOpen}>
+                                {settingsOpen && <div ref={setHomeSettings}/>}
                                 {settingsOpen && <Suspense fallback={<span role="status">Loading settings…</span>}>
                                     <ThemeSelector {...motion} />
                                     <PlayerSettings/>
@@ -120,8 +122,11 @@ const Layout :FC = () => {
                     {isTeamLeagueData && <h1 className="visually-hidden">Team League Data</h1>}
                     {pageTitle && <header className="bls-page-header"><h1>{pageTitle}</h1></header>}
                     <PageErrorBoundary page={location.key + displayedSource}>
-                        <DataQualityNotice/>
-                        <Suspense fallback={<Loader/>}><Outlet/></Suspense>
+                        <Suspense fallback={null}><DataQualityNotice/></Suspense>
+                        <Suspense fallback={<Loader/>}><Outlet context={{homeSettings, closeMenu() {
+                            setSettingsOpen(false);
+                            setNavigationExpanded(false);
+                        }}}/></Suspense>
                     </PageErrorBoundary>
                 </main>
                 <Suspense fallback={null}>
