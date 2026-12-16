@@ -40,11 +40,12 @@ const Layout :FC = () => {
         setSource(next);
         if (isPlayerCompare && next !== displayedSource) void navigate({pathname: location.pathname, search: "?source=" + next}, {replace: true});
     }
-    const showDataSourceToggle = !isScoreLab && !isFullLeagueInfo && !isTeamLeagueData && !isFrameOnlyStatsPage && !isApiOnlyPlayer;
+    const isStudio = location.pathname.startsWith("/studio/");
+    const showDataSourceToggle = !isStudio && !isScoreLab && !isFullLeagueInfo && !isTeamLeagueData && !isFrameOnlyStatsPage && !isApiOnlyPlayer;
 
     const pageTitle = isFrameOnlyStatsPage ? "Handicap Guide" : location.pathname === "/player" ? "Players" : null;
 
-    const isStats = location.pathname === "/player" || location.pathname.startsWith("/player/") || location.pathname === "/team/compare";
+    const isStats = isStudio || location.pathname === "/player" || location.pathname.startsWith("/player/") || location.pathname === "/team/compare";
 
     const refreshApp = () => {
         window.location.reload();
@@ -76,6 +77,7 @@ const Layout :FC = () => {
                             <Nav.Link as={Link} eventKey="/beer-league" to="/beer-league" active={isFullLeagueInfo} aria-current={isFullLeagueInfo ? "page" : undefined}>Full League Info</Nav.Link>
                             <NavDropdown title="Stats" align="end" active={isStats} id="players-nav">
                                 <NavDropdown.Item as={Link} eventKey="/player" to="/player">Players</NavDropdown.Item>
+                                <NavDropdown.Item as={Link} eventKey="/studio" to="/studio/binbin/ne1">Stat Lab</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/leaderboard" to="/player/leaderboard">Leaderboard</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/compare" to="/player/compare">Player Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/team/compare" to="/team/compare">Team Compare</NavDropdown.Item>

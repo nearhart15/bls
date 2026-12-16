@@ -4,6 +4,7 @@ import {buildRivalryPath} from "../comparison/rivalry-data";
  */
 
 import {type FC, useEffect, useState} from "react";
+import {Link} from "react-router";
 import PlayerScorecard from "./player-scorecard";
 import {FrameLegend, FrameStrip} from "../league/frame-data";
 import {Card, CardBody} from "react-bootstrap";
@@ -41,7 +42,7 @@ const RateBar: FC<{label: string; hits: number; attempts: number}> = ({label, hi
     </div>;
 };
 
-function CareerRates({stats}: {stats: PlayerStats}) {
+function ConversionRates({stats}: {stats: PlayerStats}) {
     const games = stats.firstBallCount / 10;
     return <>
         <p className="small text-body-secondary">Frames recorded for {games} of {stats.gameStats.count} games</p>
@@ -143,7 +144,12 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
 
 const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
 
-    const {player, careerStats: stats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
+    const {player, careerStats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
+    const current = seasonSlicesFull?.find(slice => slice.season && slice.stats.gameStats.count > 0);
+    const [showCareer, setShowCareer] = useState(false);
+    const overview = showCareer ? undefined : current;
+    const stats = overview?.stats ?? careerStats;
+    const period = overview?.season ?? "Career";
     const displayName = player.name ?? player.id;
     const tracked = stats.firstBallCount / 10;
     const hasGames = stats.gameStats.count > 0;
@@ -170,12 +176,18 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     return (
         <div className="bls-player-profile">
             <div className="bls-player-profile-main">
+                {current && <select aria-label="Overview timeframe" className="form-select w-auto d-inline-block me-2 mb-2" value={showCareer ? "career" : "season"}
+                    onChange={event => { setShowCareer(event.target.value === "career"); }}>
+                    <option value="season">Current season · {current.season}</option>
+                    <option value="career">Career</option>
+                </select>}
+                <Link className="btn btn-primary mb-2" to={"/studio/binbin/" + player.id}>Explore interactive stats ↗</Link>
                 <PlayerScorecard
                     name={displayName}
                     source={blsScores ? "BLS pinfall data" : "BinBin Data"}
-                    context="Your game, across every recorded league and season."
-                    rivalryPath={buildRivalryPath("frame", player.id, undefined, {mode: "career"})}
-                    recordsLabel="Career records"
+                    context={overview ? "Season " + period : "All recorded leagues and seasons"}
+                    rivalryPath={buildRivalryPath("frame", player.id, undefined, overview ? {mode: "season", season: overview.season} : {mode: "career"})}
+                    recordsLabel={period + " records"}
                     records={[
                         {label: "Scratch average", value: hasGames ? numberFormat.format(stats.gameStats.average) : "—"},
                         {label: "Games bowled", value: intFormat.format(stats.gameStats.count)},
@@ -209,7 +221,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                         </button>
                         <button type="button" role="tab" aria-selected={tab === "all"} className={`bls-scope-pill${tab === "all" ? " is-active" : ""}`} onClick={() => { setTab("all"); }}>
                             <span className="bls-scope-pill-label">All stats</span>
-                            <span className="bls-scope-pill-sub">Career</span>
+                            <span className="bls-scope-pill-sub">By season</span>
                         </button>
                         <button type="button" role="tab" aria-selected={tab === "insights"} className={`bls-scope-pill${tab === "insights" ? " is-active" : ""}`} onClick={() => { setTab("insights"); }}>
                             <span className="bls-scope-pill-label">Insights</span>
@@ -222,7 +234,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                 )}
                 {tab === "all" && (
                     <AllStatsPanel
-                        careerStats={stats}
+                        careerStats={careerStats}
                         seasonSlicesFull={seasonSlicesFull ?? []}
                         appearanceSlicesFull={appearanceSlicesFull ?? []}
                         appearances={appearances}
@@ -232,7 +244,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                 <div className="row g-3 mb-3">
                     <div className="col-md-5">
                         <Card className="bls-profile-card bls-kpi-hero h-100">
-                            <div className="bls-profile-card-head">Career highlight</div>
+                            <div className="bls-profile-card-head">{period} highlight</div>
                             <CardBody>
                                 <div className="bls-kpi-big">{hasGames ? numberFormat.format(stats.gameStats.average) : "--"}</div>
                                 <div className="bls-kpi-big-label">Scratch average</div>
@@ -251,7 +263,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                             <div className="bls-profile-card-head">League trend</div>
                             <CardBody>
                                 {appearances.some((a) => (a.stats?.gameStats.count ?? 0) > 0)
-                                    ? <LeagueTrendChart slices={appearanceSlicesFull ?? []} />
+                                    ? <LeagueTrendChart slices={(appearanceSlicesFull ?? []).filter(slice => !overview || slice.season === overview.season)} />
                                     : <p className="text-body-secondary mb-0 fs-sm">Not enough league history for a trend chart.</p>}
                             </CardBody>
                         </Card>
@@ -261,12 +273,12 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     <div className="col-lg-7">
                         <Card className="bls-profile-card">
                             <div className="bls-profile-card-head">{displayName} · conversion rates</div>
-                            <CardBody><CareerRates stats={stats} /></CardBody>
+                            <CardBody><ConversionRates stats={stats} /></CardBody>
                         </Card>
                     </div>
                     <div className="col-lg-5">
                         <Card className="bls-profile-card h-100">
-                            <div className="bls-profile-card-head">Career snapshot</div>
+                            <div className="bls-profile-card-head">{period} snapshot</div>
                             <CardBody>
                                 <div className="bls-radar-callouts">
                                     <div><strong>{intFormat.format(stats.pinfall)}</strong><span>Total pins</span></div>

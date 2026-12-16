@@ -66,7 +66,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
     const p=data?.find(c=>c.id===canonicalPlayerId(playerId));
     const recent = useRecentSeries(p);
     const currentTeamName=p?.appearanceSlices[0]?.teamName;
-    const[timeframe,setTimeframe]=useState<ApiPlayerTimeframe>("career");
+    const[timeframe,setTimeframe]=useState<ApiPlayerTimeframe>("this-season");
 
     const indexFetcher=useCallback(()=>apiPlayerHistoryIndexFetcher(),[]);
     const{data:indexData,isLoading:indexLoading,error:indexError}=useCachedFetcher<ApiPlayerHistoryIndexFile>(
@@ -120,6 +120,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
+        {historicalEntry && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)}>Explore interactive stats ↗</Link>}
         <PlayerScorecard
             name={p.name}
             source="A.B.C. Data"

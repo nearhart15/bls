@@ -210,7 +210,7 @@ const SCOPE_OPTIONS: {id: HdcpScope; label: string; hint: string}[] = [
 const HandicapGuide: FC = () => {
     const preferred = useMyPlayer("frame");
     const [manualId, setPlayerId] = useState<string>();
-    const [scope, setScope] = useState<HdcpScope>("career");
+    const [scope, setScope] = useState<HdcpScope>("current-season");
 
     const listFetcher = useCallback(() => buildFullPlayerList(), []);
     const {data: list} = useCachedFetcher<PlayerListEntry[]>(listFetcher, PLAYER_INDEX_CACHE_CATEGORY);

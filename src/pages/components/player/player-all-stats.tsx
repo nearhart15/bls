@@ -134,16 +134,10 @@ export const AllStatsPanel: FC<{
     const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName + " · " + a.season])).entries()], [appearances]);
     const currentYear = String(new Date().getFullYear());
     const lastYear = String(Number(currentYear) - 1);
-    const [timeframe, setTimeframe] = useState("career");
+    const [timeframe, setTimeframe] = useState(currentSeason || "career");
     const [leagueId, setLeagueId] = useState("all");
     const calendarYear = timeframe === "current-year" ? currentYear : timeframe === "last-year" ? lastYear : undefined;
     const viewingCurrentSeason = currentSeason.length > 0 && timeframe === currentSeason;
-    const currentSeasonLeagueId = useMemo(() => {
-        const mostRecent = appearanceSlicesFull
-            .filter((slice) => slice.season === currentSeason && Boolean(slice.leagueId))
-            .sort((a, b) => (b.lastBowled ?? 0) - (a.lastBowled ?? 0))[0]?.leagueId;
-        return mostRecent ?? appearances.find((appearance) => appearance.season === currentSeason)?.leagueId ?? "all";
-    }, [appearanceSlicesFull, appearances, currentSeason]);
     const applicableLeagueIds = useMemo(() => {
         if (timeframe === "career") return new Set(allLeagues.map(([id]) => id));
         if (calendarYear) {
@@ -201,7 +195,7 @@ export const AllStatsPanel: FC<{
                     className="bg-transparent border-0 p-0 link-primary text-decoration-underline fw-normal"
                     onClick={() => {
                         setTimeframe(currentSeason);
-                        setLeagueId(currentSeasonLeagueId);
+                        setLeagueId("all");
                     }}
                 >
                     Jump to current season
@@ -211,11 +205,11 @@ export const AllStatsPanel: FC<{
                 <div className="bls-allstats-filters">
                     <label className="bls-allstats-filter">
                         <span>Timeframe</span>
-                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); }}>
+                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); setLeagueId("all"); }}>
                             <option value="career">Career</option>
                             <option value="current-year">This calendar year ({currentYear})</option>
                             <option value="last-year">Last calendar year ({lastYear})</option>
-                            {seasons.map((s) => <option key={s} value={s}>{s}</option>)}
+                            {seasons.map((s) => <option key={s} value={s}>{s === currentSeason ? "Current season · " + s : s}</option>)}
                         </select>
                     </label>
                     <label className="bls-allstats-filter">

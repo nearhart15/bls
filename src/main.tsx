@@ -34,6 +34,7 @@ import Layout from "./pages/layout";
 const Settings = lazy(() => import("./pages/settings"));
 const Home = lazy(() => import("./pages/home"));
 const League = lazy(() => import("./pages/league"));
+const Studio = lazy(() => import("./pages/studio/studio"));
 const Player = lazy(() => import("./pages/player"));
 const TeamCompare = lazy(() => import("./pages/team-compare"));
 const NoPage = lazy(() => import("./pages/nopage"));
@@ -49,6 +50,7 @@ export default function App() {
                 <Route index element={<Home/>}/>
                 <Route path="/settings" element={<Settings/>}/>
                 <Route path="/league/:leagueId?/:teamId?" element={<League/>}/>
+                <Route path="/studio/:source/:id" element={<Studio/>}/>
                 <Route path="/player/:playerId?" element={<Player/>}/>
                 <Route path="/team/compare" element={<TeamCompare/>}/>
                 <Route path="/score-utils" element={<ScoreUtils/>}/>
