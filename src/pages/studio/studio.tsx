@@ -276,7 +276,7 @@ function Dashboard({
           {search.trim()&&!people.some(([,n])=>n.toLowerCase().includes(search.trim().toLowerCase()))&&<small role="status">No matches{all.length?" · Still viewing "+all[0].name:""}</small>}
           <small>
             {archive
-              ? "A.B.C. · LeagueSecretary archive"
+              ? "A.B.C. sheets and LeagueSecretary recaps"
               : "BinBin · Recorded leagues"}{" "}
             ·{" "}
             {all.length

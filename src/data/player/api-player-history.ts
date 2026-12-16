@@ -98,9 +98,9 @@ interface CompactHistoricalLeagueHistory {
     weeks: [date: string, week: number, bowlers: CompactLeagueBowler[]][];
 }
 
-export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v3";
-export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v3";
-export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v2";
+export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v4";
+export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v4";
+export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v3";
 
 export function normalizeHistoricalPlayerName(name: string): string {
     return name.toLocaleLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");

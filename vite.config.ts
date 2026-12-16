@@ -1,3 +1,4 @@
+import {combinedHistory} from "./scripts/combined-history.mjs";
 import {copyRuntimeAssets} from "./scripts/public-assets.ts";
 import {defineConfig, type Plugin} from "vite";
 import react from "@vitejs/plugin-react";
@@ -12,6 +13,30 @@ const localServerOptions = {
     cors: false,
     allowedHosts: ["localhost", "127.0.0.1"],
 };
+
+function historyPlugin(): Plugin {
+  const prefix = "data/leaguesecretary-beer-history/";
+  return {
+    name: "bls-combined-history",
+    generateBundle() {
+      for (const [path, source] of combinedHistory()) {
+        this.emitFile({type: "asset", fileName: prefix + path, source});
+      }
+    },
+    configureServer(server) {
+      const files = combinedHistory();
+      server.middlewares.use(server.config.base + prefix, (req, res, next) => {
+        const json = files.get((req.url ?? "").split("?")[0].slice(1));
+        if (!json) {
+          next();
+          return;
+        }
+        res.setHeader("Content-Type", "application/json");
+        res.end(json);
+      });
+    },
+  };
+}
 
 function accountsPlugin(): Plugin {
   let enabled = false;
@@ -35,7 +60,8 @@ export default defineConfig(({command}) => ({
   base: "/bls/",
   plugins: [
     react(),
-    {name:"bls-runtime-assets",closeBundle(){if(command === "build")copyRuntimeAssets();}},
+    historyPlugin(),
+    {name:"bls-runtime-assets",closeBundle(){if(command === "build")copyRuntimeAssets("public", "dist", true);}},
     {
       name: "bls-dev-csp",
       transformIndexHtml(html) {
