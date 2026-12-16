@@ -15,7 +15,6 @@ const labels = {
     standings: "Division standings",
     trend: "Recent series",
     record: "Team shout-out",
-    shortcuts: "Quick links",
     news: "Shout outs",
     leagues: "Bowler search",
 };

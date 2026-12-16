@@ -60,19 +60,11 @@
 .bls-bowler-pass-empty h2 { font-size: 2rem; letter-spacing: -.04em; }
 .bls-bowler-pass-empty p { color: #afc8e8; font-size: .85rem; }
 .bls-bowler-pass-empty a { color: #a6d0ff; font-size: .8rem; }
-.bls-launchpad-shortcuts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: -2rem; border-top: 1px solid var(--bls-border); background: var(--bls-surface-2); }
-.bls-launchpad-shortcuts a { display: flex; align-items: center; gap: .75rem; min-width: 0; padding: 1.1rem 2rem; color: var(--bls-text); text-decoration: none; font-size: .8rem; font-weight: 600; }
-.bls-launchpad-shortcuts a + a { border-left: 1px solid var(--bls-border); }
-.bls-launchpad-shortcuts a > svg:first-child,.bls-launchpad-vs { color: var(--bls-accent); }
-.bls-launchpad-shortcuts a > svg:last-child { margin-left: auto; flex-shrink: 0; color: var(--bls-text-muted); }
-.bls-launchpad-vs { font-size: .65rem; font-weight: 800; }
 @media (max-width: 991.98px) {
     .bls-launchpad { gap: 1.5rem; padding: 1.5rem 1.25rem 0; }
     .bls-launchpad h1 { font-size: 2.65rem; }
     .bls-bowler-pass { padding: 1.25rem; }
     .bls-bowler-choices { grid-template-columns: 1fr; }
-    .bls-launchpad-shortcuts { margin-inline: -1.25rem; }
-    .bls-launchpad-shortcuts a { padding-inline: 1.25rem; }
 }
 @media (max-width: 767.98px) {
     .bls-launchpad { grid-template-columns: 1fr; padding: 1.5rem 1rem 0; gap: 1.25rem; }
@@ -89,12 +81,8 @@
     .bls-bowler-numbers > div:not(.bls-bowler-average) { border: 0; padding: 0 0 .15rem .6rem; border-left: 1px solid #ffffff24; }
     .bls-bowler-numbers dt { font-size: .57rem; }
     .bls-bowler-numbers dd { margin-top: .3rem; }
-    .bls-launchpad-shortcuts { margin-inline: -1rem; }
-    .bls-launchpad-shortcuts a { padding: 1rem .9rem; font-size: .7rem; gap: .5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .bls-bowler-choice { transition: none; } }
-
-@media (max-width: 767.98px) { .bls-launchpad-shortcuts { grid-template-columns: 1fr; } .bls-launchpad-shortcuts a + a { border-left: 0; border-top: 1px solid var(--bls-border); } }
 
 // The redesigned home is loaded with the route. Classic retains its original layout.
 .bb-home {
@@ -120,13 +108,6 @@
     .bls-bowler-choices { max-height: min(18rem, 40vh); overflow-y: auto; padding: 3px; }
     .bls-bowler-choice-text small, .bls-bowler-results-label { font-size: .78rem; }
     .bls-bowler-directory { min-height: 44px; font-size: .875rem; margin-top: .25rem; }
-    .bls-launchpad-shortcuts {
-        margin: var(--gap) 0 0;
-        border: 1px solid var(--bb-line);
-        border-radius: var(--corner);
-        background: var(--bb-surface);
-        a { padding: .9rem var(--gap); font-size: .875rem; color: var(--bb-text); }
-    }
 }
 
 .bb-home-tools {
@@ -345,7 +326,6 @@
     .bb-home-division > :first-child { order: var(--order-standings); }
     .bb-home-trend { order: var(--order-trend); }
     .bb-home-record { order: var(--order-record); }
-    .bb-home .bls-launchpad-shortcuts { order: var(--order-shortcuts); margin: 0; }
     .home-news { order: var(--order-news); margin-bottom: 0 !important; }
     .home-leagues { order: var(--order-leagues); padding: 0; margin: 0; }
     .home-pins { order: var(--order-pins); }

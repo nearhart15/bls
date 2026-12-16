@@ -74,14 +74,6 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
         </form>
     );
 
-    const shortcuts = (
-        <nav className="bls-launchpad-shortcuts" aria-label="Explore bowling stats">
-            <Link to="/beer-league"><Trophy aria-hidden="true"/><span>League standings</span><ArrowRight aria-hidden="true"/></Link>
-            <Link to="/score-utils"><Bullseye aria-hidden="true"/><span>Chase a series</span><ArrowRight aria-hidden="true"/></Link>
-            <Link to="/player/compare"><span className="bls-launchpad-vs" aria-hidden="true">VS</span><span>Settle the rivalry</span><ArrowRight aria-hidden="true"/></Link>
-        </nav>
-    );
-
     if (compact) {
         return (
             <section className="bb-home" aria-labelledby="launchpad-title">
@@ -105,7 +97,6 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                         </div>
                         <Link to="/player" className="bb-home-action">Player directory <ArrowRight aria-hidden="true"/></Link>
                     </div>}
-                {shortcuts}
             </section>
         );
     }
@@ -141,7 +132,6 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                     <p className="bls-bowler-pass-note">Set your default in Settings → My player.</p>
                 </> : <div className="bls-bowler-pass-empty"><Trophy aria-hidden="true"/><h2>Your next bragging right starts here.</h2><p>Pick a bowler to see their season at a glance.</p><Link to="/player">Explore the player directory <ArrowRight aria-hidden="true"/></Link></div>}
             </div>
-            {shortcuts}
         </section>
     );
 }
