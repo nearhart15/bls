@@ -15,7 +15,7 @@ import {reportDataQuality, type DataQuality} from "../../../data/utils/data-qual
  *  limitations under the License.
  */
 
-import {useEffect, useState, useRef, useId} from "react";
+import {useEffect, useState, useRef, useId, useMemo} from "react";
 import {useContextCache} from "./context-cache";
 
 export interface CachedFetcherReturn<T> {
@@ -24,49 +24,41 @@ export interface CachedFetcherReturn<T> {
     error: unknown;
 }
 export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, category: string, key?:string): CachedFetcherReturn<T> {
-    const [data, setData] = useState<T | null>(null);
-    const [isLoading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<unknown>(null);
     const contextCache = useContextCache();
+    // Returning to the same key after a switch starts a distinct load.
+    const source = useMemo(() => ({category, key, contextCache}), [category, key, contextCache]);
+    const [result, setResult] = useState<{source: typeof source; value: CachedFetcherReturn<T>}>();
     const noticeId = useId();
     const fetcherRef = useRef(fetcher);
     useEffect(() => { fetcherRef.current = fetcher; }, [fetcher]);
 
     useEffect(() => {
         let cancelled = false;
-        setError(null);
-        reportDataQuality(noticeId, []);
-        if (contextCache != null) {
-            const value = contextCache.get(category, key) as T;
-            if (value != null) {
-                setData(value);
-                setLoading(false);
-                return;
+        const {category, key, contextCache} = source;
+        async function load() {
+            const cached = contextCache?.get(category, key) as T | null | undefined;
+            if (cached != null) return cached;
+            const generation = contextCache?.version;
+            const data = await (contextCache
+                ? contextCache.getOrFetch(category, key, () => fetcherRef.current())
+                : fetcherRef.current());
+            if (cancelled) return data;
+            const warnings = (data as DataQuality).warnings ?? [];
+            reportDataQuality(noticeId, warnings);
+            if (contextCache && contextCache.version === generation && warnings.length === 0) {
+                contextCache.put(category, key, data);
             }
+            return data;
         }
-        setData(null);
-        setLoading(true);
-        const generation = contextCache?.version;
-        const request = contextCache != null
-            ? contextCache.getOrFetch(category, key, () => fetcherRef.current())
-            : fetcherRef.current();
-        request.then((data) => {
-                if (cancelled) return;
-                const warnings = (data as DataQuality).warnings ?? [];
-                reportDataQuality(noticeId, warnings);
-                if (contextCache != null && contextCache.version === generation && warnings.length === 0) {
-                    contextCache.put(category, key, data);
-                }
-                setData(data);
-            })
-            .catch((error :unknown) => {
-                if (cancelled) return;
-                console.error(error);
-                setError(error);
-            })
-            .finally(() => { if (!cancelled) setLoading(false); });
+        void load().then(data => {
+            if (!cancelled) setResult({source, value: {data, isLoading: false, error: null}});
+        }).catch((error: unknown) => {
+            if (cancelled) return;
+            console.error(error);
+            setResult({source, value: {data: null, isLoading: false, error}});
+        });
         return () => { cancelled = true; reportDataQuality(noticeId, []); };
-    }, [category, key, contextCache, noticeId]);
+    }, [source, noticeId]);
 
-    return {data, isLoading, error};
+    return result?.source === source ? result.value : {data: null, isLoading: true, error: null};
 }
