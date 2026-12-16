@@ -26,7 +26,7 @@ export default function TeamSheetRoster({number, players, heading, renderPlayerN
             </tr></thead>
             <tbody>{players.map((player, index) => {
                 const initials = player.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("");
-                const playerId = apiPlayerId(number, player.name, index);
+                const playerId = apiPlayerId(number, player.name, index, players);
                 return <tr key={playerId}>
                     <th scope="row"><div>
                         <span aria-hidden="true">{initials}</span>

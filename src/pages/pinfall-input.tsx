@@ -8,11 +8,11 @@ import type {LeagueDetails} from "../data/league/league-details";
 import type {LeagueMatchup} from "../data/league/league-matchup";
 import {LeagueTeamPlayerScore, TeamPlayerGameScore} from "../data/league/league-matchup";
 import {scorePracticeFrames} from "../data/practice/practice-frames";
-import {deckIssue, EMPTY_DECK, entryFromDecks, FIRST_PINFALL_LEAGUE_ID, pinfallKey, pinfallLeagueIsOnOrAfter, pinfallNightIsOpen, publishedPinfall, type PinDeck, type PinfallEntry, type PinState} from "../data/pinfall/pinfall-data";
+import {validatePinfallFile, deckIssue, EMPTY_DECK, entryFromDecks, FIRST_PINFALL_LEAGUE_ID, pinfallKey, pinfallLeagueIsOnOrAfter, pinfallNightIsOpen, publishedPinfall, type PinDeck, type PinfallEntry, type PinState} from "../data/pinfall/pinfall-data";
 import {savePinfallEntries, verifyPinfallToken} from "../data/pinfall/pinfall-github";
 import {PIN_POINTS, readPinfallPhoto, suggestedRegions, type PinfallRegion} from "../data/pinfall/pinfall-photo";
 
-interface Draft {file: File; regions: PinfallRegion[]; decks: PinDeck[][] | null; marks: string[][]; reviewedGames: boolean[]; confirmed: boolean}
+interface Draft {file?: File; regions: PinfallRegion[]; decks: PinDeck[][] | null; marks: string[][]; reviewedGames: boolean[]; confirmed: boolean}
 
 function playerFromMarks(playerId: string, draft: Draft | undefined): LeagueTeamPlayerScore {
     const result = new LeagueTeamPlayerScore();
@@ -64,7 +64,16 @@ function PinDeckEditor({deck, rolls, onChange}: {deck: PinDeck; rolls: string[];
     </div>;
 }
 
-function PinfallInputForm({token}: {token: string}) {
+function downloadEntries(entries: PinfallEntry[]) {
+    const file = validatePinfallFile({version: 1, entries});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], {type: "application/json"}));
+    link.download = "pinfall-week-" + entries[0].week + ".json";
+    link.click();
+    setTimeout(() => { URL.revokeObjectURL(link.href); }, 1000);
+}
+
+function PinfallInputForm({token}: {token?: string}) {
     const [leagues, setLeagues] = useState<LeagueInfo[]>([]);
     const [leagueStatus, setLeagueStatus] = useState<"loading" | "ready" | "error">("loading");
     const [leagueId, setLeagueId] = useState("");
@@ -79,6 +88,7 @@ function PinfallInputForm({token}: {token: string}) {
     const [busy, setBusy] = useState(false);
     const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [preview, setPreview] = useState<ImageBitmap>();
     const bitmapRef = useRef<ImageBitmap | null>(null);
     const dragStart = useRef<{x: number; y: number} | null>(null);
 
@@ -95,7 +105,7 @@ function PinfallInputForm({token}: {token: string}) {
     }, []);
     useEffect(() => {
         let active = true;
-        void publishedPinfall().then(file => { if (active) setSavedKeys(new Set(file.entries.map(pinfallKey))); }).catch(() => { if (active) setMessage("Could not check previously saved pinfall entries. Saving will still check GitHub before writing."); });
+        void publishedPinfall().then(file => { if (active) setSavedKeys(current => new Set([...current, ...file.entries.map(pinfallKey)])); }).catch(() => { if (active) setMessage("Could not check previously saved pinfall entries. Saving will still check GitHub before writing."); });
         return () => { active = false; };
     }, []);
     useEffect(() => {
@@ -140,6 +150,7 @@ function PinfallInputForm({token}: {token: string}) {
             if (!active || !canvasRef.current) { bitmap.close(); return; }
             bitmapRef.current?.close();
             bitmapRef.current = bitmap;
+            setPreview(bitmap);
             canvasRef.current.width = bitmap.width;
             canvasRef.current.height = bitmap.height;
             setDrafts(current => {
@@ -150,8 +161,8 @@ function PinfallInputForm({token}: {token: string}) {
         return () => { active = false; bitmapRef.current?.close(); bitmapRef.current = null; };
     }, [draft?.file, playerId]);
     useEffect(() => {
-        if (canvasRef.current && bitmapRef.current && draft) drawPreview(canvasRef.current, bitmapRef.current, draft.regions, activeGame);
-    }, [draft, activeGame]);
+        if (canvasRef.current && preview && bitmapRef.current === preview && draft) drawPreview(canvasRef.current, preview, draft.regions, activeGame);
+    }, [draft, activeGame, preview]);
 
     function updateDraft(next: Draft) { setDrafts(current => ({...current, [playerId]: next})); }
     function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -159,7 +170,7 @@ function PinfallInputForm({token}: {token: string}) {
         if (!file || !playerId) return;
         if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) { setMessage("Choose an image smaller than 20 MB."); return; }
         if (!draft && Object.keys(drafts).length >= 4) { setMessage("This entry accepts up to four bowlers."); return; }
-        updateDraft({file, regions: [], decks: null, marks: recordedPlayer?.games.map(game => game.inFrames.map(frame => frame.join(""))) ?? Array.from({length: 3}, () => Array<string>(10).fill("")), reviewedGames: [false, false, false], confirmed: false});
+        updateDraft({file, regions: [], decks: null, marks: recordedPlayer?.games.map(game => game.inFrames.map(frame => frame.map(mark => mark === "10" ? "X" : mark).join(""))) ?? Array.from({length: 3}, () => Array<string>(10).fill("")), reviewedGames: [false, false, false], confirmed: false});
         setMessage("");
         event.target.value = "";
     }
@@ -176,7 +187,7 @@ function PinfallInputForm({token}: {token: string}) {
     function finishDrag(event: PointerEvent<HTMLCanvasElement>) {
         const start = dragStart.current;
         dragStart.current = null;
-        if (!start || !draft) return;
+        if (busy || !start || !draft) return;
         const end = point(event);
         const region = {x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y)};
         if (region.width < 100 || region.height < 8) return;
@@ -213,7 +224,7 @@ function PinfallInputForm({token}: {token: string}) {
         } catch (error) { setMessage(error instanceof Error ? error.message : "Could not read the pin diagrams."); }
     }
     function changeDeck(game: number, frame: number, next: PinDeck) {
-        if (!draft?.decks) return;
+        if (busy || !draft?.decks) return;
         const decks = draft.decks.map((row, rowIndex) => rowIndex === game ? row.map((value, column) => column === frame ? next : value) : row);
         updateDraft({...draft, decks, reviewedGames: draft.reviewedGames.map((value, index) => index === game ? false : value), confirmed: false});
     }
@@ -226,8 +237,47 @@ function PinfallInputForm({token}: {token: string}) {
             setMessage("Bowler confirmed. Select another bowler, or download the reviewed data.");
         } catch (error) { setMessage(error instanceof Error ? error.message : "Check the pin diagrams."); }
     }
+    async function importData(event: ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file || !details || !team || !matchup || !token) return;
+        setBusy(true);
+        try {
+            if (file.size > 256 * 1024) throw new Error("Choose a pinfall export smaller than 256 KiB.");
+            const {entries} = validatePinfallFile(JSON.parse(await file.text()) as unknown);
+            if (!entries.length || entries.length + Object.keys(drafts).length > 4) throw new Error("Review one to four bowlers at a time.");
+            const next = {...drafts};
+            const date = (matchup.bowlDate ?? matchup.scheduledDate)?.format("YYYY-MM-DD");
+            for (const entry of entries) {
+                const id = entry.playerId;
+                if (entry.leagueId !== details.id || entry.teamId !== team.id || entry.week !== week ||
+                    entry.date !== date || !pinfallNightIsOpen(entry.date) || !playerChoices.some(row => row.id === id) || next[id]) {
+                    throw new Error("Check the selected night, team and roster. Existing drafts and published scores cannot be replaced.");
+                }
+                const recorded = scoredPlayers.find(row => row.player === id);
+                const marks = entry.games.map(game => game.frames.map(frame => frame.rolls.map(mark => mark === "10" ? "X" : mark).join("")));
+                const decks = entry.games.map(game => game.frames.map(frame => {
+                    const deck = EMPTY_DECK();
+                    for (const pin of frame.standing) deck[pin - 1] = 1;
+                    for (const pin of frame.converted) deck[pin - 1] = 2;
+                    return deck;
+                }));
+                if (recorded) {
+                    const expected = recorded.games.map(game => game.inFrames.map(frame => frame.map(mark => mark === "10" ? "X" : mark).join("")));
+                    if (JSON.stringify(marks) !== JSON.stringify(expected)) throw new Error("Imported scores differ from the recorded games.");
+                }
+                next[id] = {regions: [], decks, marks, reviewedGames: [false, false, false], confirmed: false};
+            }
+            setDrafts(next);
+            setPlayerId(entries[0].playerId);
+            setActiveGame(0);
+            setMessage("Imported " + entries.length + " bowler(s). Review each game and confirm each bowler before publishing.");
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Could not read the selected file.");
+        } finally { setBusy(false); }
+    }
     async function saveData() {
-        if (!details || !team || !matchup) return;
+        if (busy || !details || !team || !matchup) return;
         setBusy(true);
         try {
             const entries: PinfallEntry[] = Object.entries(drafts).filter(([, item]) => item.confirmed).map(([id, item]) => {
@@ -236,11 +286,20 @@ function PinfallInputForm({token}: {token: string}) {
                 return entryFromDecks({leagueId: details.id!, teamId: team.id!, week: matchup.week, date: matchup.bowlDate?.format("YYYY-MM-DD") ?? matchup.scheduledDate?.format("YYYY-MM-DD") ?? "", playerId: id, playerName: team.roster.find(row => row.id === id)?.name ?? id}, matched, item.decks);
             });
             if (!entries.length) throw new Error("Confirm at least one bowler first.");
+            if (entries.some(entry => !pinfallNightIsOpen(entry.date))) throw new Error("The selected night is no longer open.");
+            if (!token) {
+                downloadEntries(entries);
+                setMessage("Downloaded the confirmed scores. Give the JSON file to the league owner for review. Your drafts remain open.");
+                return;
+            }
             await savePinfallEntries(token, entries);
             setSavedKeys(current => new Set([...current, ...entries.map(pinfallKey)]));
-            setDrafts({});
-            setPlayerId("");
-            setMessage("Saved pinfall data to BLS GitHub. It will appear on the site after GitHub Pages updates; photos were not saved.");
+            const submitted = new Set(entries.map(entry => entry.playerId));
+            setDrafts(current => Object.fromEntries(Object.entries(current).filter(([id, item]) =>
+                !submitted.has(id) || item !== drafts[id])));
+            if (submitted.has(playerId)) setPlayerId("");
+            const remaining = Object.keys(drafts).length - entries.length;
+            setMessage(`Saved pinfall data for ${entries.length} bowler(s). ${remaining} draft(s) remain. Scores appear after GitHub Pages updates.`);
         } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save pin leaves."); }
         finally { setBusy(false); }
     }
@@ -250,23 +309,28 @@ function PinfallInputForm({token}: {token: string}) {
         <p>Starting with the Winter 2026–27 league, add frame scores and pins left after each first ball for Pins Go Boom! or Hookers &amp; Bowl. Existing BinBin results and opponent data are left intact.</p>
         {leagueStatus === "loading" && <Alert variant="info">Loading BinBin leagues…</Alert>}
         {leagueStatus === "ready" && !leagues.length && <Alert variant="info">The next beer league is not yet available in BinBin. This form will show it when Bindul publishes it.</Alert>}
-        <Alert variant="info">Images stay on this device while you work. Reviewed data is saved to BLS GitHub; photos are not saved.</Alert>
+        <Alert variant="info">Photos stay on this device. {token ? "Review scores before publishing to GitHub." : "Download confirmed scores and give the file to the league owner."}</Alert>
         <Card className="bls-profile-card mb-4"><CardBody>
+            <fieldset disabled={busy}>
             <div className="row g-3">
-                <Form.Group className="col-md-6"><Form.Label>League</Form.Label><Form.Select value={leagueId} disabled={!leagues.length} onChange={event => { setDetails(null); setLeagueId(event.target.value); setTeamId(""); setWeek(0); setPlayerId(""); setDrafts({}); }}>{!leagues.length && <option value="">Awaiting next season</option>}{leagues.map(league => <option value={league.id} key={league.id}>{league.name}</option>)}</Form.Select></Form.Group>
-                <Form.Group className="col-md-6"><Form.Label>Team</Form.Label><Form.Select value={teamId} onChange={event => { setTeamId(event.target.value); setWeek(0); setPlayerId(""); setDrafts({}); }}><option value="">Choose a team</option>{details?.teams.filter(item => isFocusTeam(item.name)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</Form.Select></Form.Group>
-                <Form.Group className="col-md-6"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(undefined); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
-                <Form.Group className="col-md-6"><Form.Label>Bowler</Form.Label><Form.Select value={playerId} disabled={busy} onChange={event => { setPlayerId(event.target.value); setActiveGame(0); }}><option value="">Choose a bowler</option>{playerChoices.map(item => <option value={item.id} key={item.id}>{item.name ?? item.id}{drafts[item.id ?? ""]?.confirmed ? " ✓" : ""}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6" controlId="pinfall-league"><Form.Label>League</Form.Label><Form.Select value={leagueId} disabled={!leagues.length} onChange={event => { setDetails(null); setLeagueId(event.target.value); setTeamId(""); setWeek(0); setPlayerId(""); setDrafts({}); }}>{!leagues.length && <option value="">Awaiting next season</option>}{leagues.map(league => <option value={league.id} key={league.id}>{league.name}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6" controlId="pinfall-team"><Form.Label>Team</Form.Label><Form.Select value={teamId} onChange={event => { setTeamId(event.target.value); setWeek(0); setPlayerId(""); setDrafts({}); }}><option value="">Choose a team</option>{details?.teams.filter(item => isFocusTeam(item.name)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6" controlId="pinfall-league-night"><Form.Label>League night</Form.Label><Form.Select value={week} onChange={event => { setWeek(Number(event.target.value)); setPlayerId(undefined); setDrafts({}); }}><option value={0}>Choose a night</option>{matchups.map(item => <option value={item.week} key={item.week}>Week {item.week} · {dateLabel(item)}{item.opponent?.teamId ? ` · vs ${details?.otherTeams.find(other => other.id === item.opponent?.teamId)?.name ?? "opponent"}` : ""}</option>)}</Form.Select></Form.Group>
+                <Form.Group className="col-md-6" controlId="pinfall-bowler"><Form.Label>Bowler</Form.Label><Form.Select value={playerId} disabled={busy} onChange={event => { setPlayerId(event.target.value); setActiveGame(0); setMessage(""); }}><option value="">Choose a bowler</option>{playerChoices.map(item => <option value={item.id} key={item.id}>{item.name ?? item.id}{drafts[item.id ?? ""]?.confirmed ? " ✓" : drafts[item.id ?? ""] ? " · draft" : ""}</option>)}</Form.Select></Form.Group>
             </div>
-            {player && <div className="mt-4"><Form.Group><Form.Label>Scorecard image for {team?.roster.find(item => item.id === playerId)?.name ?? playerId}</Form.Label><Form.Control type="file" accept="image/*" disabled={busy} onChange={selectPhoto} /><Form.Text>One image shows this bowler’s three games. Up to four bowlers can be added for the selected night.</Form.Text></Form.Group></div>}
-            {draft && player && <div className="mt-4"><h2 className="h5">{draft.file.name}</h2><p className="small">The three boxes should cover only the pin diagrams across frames 1–10. Select a game below, then drag its box on the photo if it needs adjusting.</p>
+            {token && matchup && <Form.Group className="mt-3" controlId="pinfall-import">
+                <Form.Label>Import a scorekeeper’s JSON for this night</Form.Label>
+                <Form.Control type="file" accept=".json,application/json" onChange={event => { void importData(event as ChangeEvent<HTMLInputElement>); }} />
+            </Form.Group>}
+            {player && <div className="mt-4"><Form.Group controlId="pinfall-image"><Form.Label>Scorecard image for {team?.roster.find(item => item.id === playerId)?.name ?? playerId}</Form.Label><Form.Control type="file" accept="image/*" disabled={busy} onChange={selectPhoto} /><Form.Text>One image shows this bowler’s three games. Up to four bowlers can be added for the selected night.</Form.Text></Form.Group></div>}
+            {draft && player && <div className="mt-4"><h2 className="h5">{draft.file?.name ?? "Imported scores"}</h2>{draft.file && <p className="small">The three boxes should cover only the pin diagrams across frames 1–10. Select a game below, then drag its box on the photo if it needs adjusting.</p>}
                 <div className="bb-review-stage" role="status">
                     {draft.confirmed ? "Bowler confirmed" : draft.reviewedGames.every(Boolean) ? "Ready to confirm" :
-                        busy ? "Reading image…" : draft.decks ? "Review · " + draft.reviewedGames.filter(Boolean).length + " of 3 games checked" : "Check the selection"}
+                        busy ? "Working…" : draft.decks ? "Review · " + draft.reviewedGames.filter(Boolean).length + " of 3 games checked" : "Check the selection"}
                 </div>
                 <div className="d-flex gap-2 mb-2">{[0, 1, 2].map(game => <Button type="button" size="sm" key={game} variant={game === activeGame ? "primary" : "outline-primary"} onClick={() => { setActiveGame(game); }}>Game {game + 1}</Button>)}</div>
-                <canvas data-reading={Boolean(draft.decks)} ref={canvasRef} className="bls-pinfall-photo" role="img" aria-label="Scorecard image with adjustable game pin-diagram rows" onPointerDown={startDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} />
-                <div className="mt-2"><Button type="button" variant="outline-primary" disabled={busy} onClick={() => { void readPhoto(); }}>{busy ? "Reading photo…" : recordedPlayer ? "Read pin diagrams" : "Read pin diagrams and scores"}</Button></div>
+                {draft.file && <><canvas data-reading={Boolean(draft.decks)} ref={canvasRef} className="bls-pinfall-photo" role="img" aria-label="Scorecard image with adjustable game pin-diagram rows" onPointerDown={startDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} />
+                <div className="mt-2"><Button type="button" variant="outline-primary" disabled={busy} onClick={() => { void readPhoto(); }}>{busy ? "Reading photo…" : recordedPlayer ? "Read pin diagrams" : "Read pin diagrams and scores"}</Button></div></>}
                 {draft.decks && <div className="mt-4"><p className="small">Tap a pin to cycle through down on first ball, outlined and left standing, then green and hit on the second ball. Correct all frame marks before reviewing.</p>
                     <h3 className="h6">Game {activeGame + 1} · {player.games[activeGame].inFrames.every(frame => frame.length > 0) ? `${player.games[activeGame].scratchScore} pins` : "scores needed"}</h3>
                     {player.games[activeGame].inFrames.some((rolls, frame) => deckIssue(draft.decks![activeGame][frame], rolls)) &&
@@ -276,13 +340,15 @@ function PinfallInputForm({token}: {token: string}) {
                     <Button type="button" onClick={confirmPlayer} disabled={draft.confirmed || !draft.reviewedGames.every(Boolean)}>{draft.confirmed ? "Bowler confirmed" : "Confirm this bowler"}</Button></div>
                 </div>}
             </div>}
+            </fieldset>
             {message && <Alert variant={message.startsWith("Saved pinfall") || message.startsWith("Bowler confirmed") ? "success" : "info"} className="mt-3" role="status">{message.startsWith("Saved pinfall") && <span aria-hidden="true">✓ </span>}{message}</Alert>}
-            {Object.values(drafts).some(item => item.confirmed) && <div className="mt-4"><p>{Object.values(drafts).filter(item => item.confirmed).length} of up to 4 bowlers confirmed.</p><Button type="button" disabled={busy} onClick={() => { void saveData(); }}>{busy ? "Saving…" : "Save reviewed data to BLS"}</Button></div>}
+            {Object.values(drafts).some(item => item.confirmed) && <div className="mt-4"><p>{Object.values(drafts).filter(item => item.confirmed).length} of up to 4 bowlers confirmed.</p><Button type="button" disabled={busy} onClick={() => { void saveData(); }}>{busy ? "Working…" : token ? "Save reviewed data to BLS" : "Download reviewed scores"}</Button></div>}
         </CardBody></Card>
     </div>;
 }
 
 export default function PinfallInput() {
+    const [exportOnly, setExportOnly] = useState(false);
     const [token, setToken] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -303,19 +369,23 @@ export default function PinfallInput() {
         }
     }
 
-    if (token) return <PinfallInputForm token={token} />;
+    if (exportOnly || token) return <PinfallInputForm token={token || undefined} />;
     return <div className="container-md bls-pinfall-page">
         <h1>Pinfall Data Input</h1>
         <Card className="bls-profile-card"><CardBody>
-            <p>Paste the BLS GitHub access string to open this form. It is used only while this page stays open.</p>
+            <h2 className="h5">Scorekeepers</h2>
+            <p>Review games on this device, then download a file for the league owner. No sign-in is required.</p>
+            <Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking}>Enter scores without a token</Button>
+            <details className="mt-4"><summary>Repository owner · review and publish</summary>
+            <p className="mt-2">Use your own GitHub token only. Never share it with scorekeepers.</p>
             <Form onSubmit={event => { void unlock(event); }}>
                 <Form.Group className="mb-3" controlId="pinfall-password">
-                    <Form.Label>BLS access string</Form.Label>
+                    <Form.Label>Owner’s GitHub token</Form.Label>
                     <Form.Control type="password" value={password} onChange={event => { setPassword(event.target.value); setError(""); }} autoComplete="off" required />
                 </Form.Group>
                 {error && <Alert variant="danger" role="alert">{error}</Alert>}
                 <Button type="submit" disabled={checking}>{checking ? "Checking…" : "Open input"}</Button>
-            </Form>
+            </Form></details>
         </CardBody></Card>
     </div>;
 }

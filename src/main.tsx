@@ -63,8 +63,24 @@ export default function App() {
 
 async function start() {
     if (import.meta.env.ACCOUNTS) {
-        const {initialize} = await import("./account-store");
-        await initialize();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+            const {initialize} = await Promise.race([
+                import("./account-store"),
+                new Promise<never>((_, reject) => {
+                    timer = setTimeout(() => { reject(Error("Account module timed out")); }, 8000);
+                }),
+            ]);
+            clearTimeout(timer);
+            await initialize();
+        } catch {
+            // A failed module can also prevent Home from mounting. Keep a usable retry outside the router.
+            const message = document.querySelector("#root p");
+            if (message) message.textContent = "The scoreboard could not start. Check your connection and try again.";
+            return;
+        } finally {
+            clearTimeout(timer);
+        }
     }
     createRoot(document.getElementById('root')!)
         .render(

@@ -1,3 +1,5 @@
+import {validateFrames} from "../utils/bowling-input";
+import {sharedLoad} from "../utils/shared-load";
 import type {LeagueTeamPlayerScore} from "../league/league-matchup";
 import {fetchJson} from "../utils/fetch-json";
 import {scorePracticeFrames} from "../practice/practice-frames";
@@ -90,7 +92,7 @@ export function pinfallLeagueIsOnOrAfter(leagueId: string | undefined, firstLeag
 export function preferredPinfallScores(entries: PinfallEntry[], playerId: string, binBinDate?: string): {entry: PinfallEntry; scores: number[]} | null {
     const entry = entries.filter(item => item.playerId === playerId).sort((a, b) => b.date.localeCompare(a.date))[0];
     if (!entry || (binBinDate && entry.date < binBinDate)) return null;
-    try { return {entry, scores: entry.games.map(game => scorePracticeFrames(game.frames.map(frame => frame.rolls.join(""))).score)}; }
+    try { return {entry, scores: entry.games.map(game => scorePracticeFrames(game.frames.map(frame => frame.rolls.map(mark => mark === "10" ? "X" : mark).join(""))).score)}; }
     catch { return null; }
 }
 
@@ -116,6 +118,7 @@ export function validatePinfallFile(value: unknown): PinfallFile {
         keys.add(key);
         for (const game of entry.games) {
             if (!Array.isArray(game.frames) || game.frames.length !== 10) throw new Error("Pin leave game needs ten frames.");
+            validateFrames(game.frames.map(frame => frame.rolls));
             for (const frame of game.frames) {
                 if (!Array.isArray(frame.rolls) || !Array.isArray(frame.standing) || !Array.isArray(frame.converted)) throw new Error("Pin leave frame is invalid.");
                 const deck = EMPTY_DECK();
@@ -136,5 +139,7 @@ export function validatePinfallFile(value: unknown): PinfallFile {
 }
 
 export async function publishedPinfall(): Promise<PinfallFile> {
-    return validatePinfallFile(await fetchJson(`${import.meta.env.BASE_URL}data/pinfall-leaves.json`, {validateFrameScores: false}));
+    const url = `${import.meta.env.BASE_URL}data/pinfall-leaves.json`;
+    return sharedLoad("published-pinfall", url, async () =>
+        validatePinfallFile(await fetchJson(url, {validateFrameScores: false})));
 }

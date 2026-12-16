@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../../../data/player/api-identity";
 import {comparePinnedThen} from "../../../data/player/player-pin";
 import type {DataSource} from "../data-source";
 
@@ -28,9 +29,9 @@ export function recommendRivals(rows: RivalBowler[], anchorId: string, limit = 3
 }
 export function resolveRivalry(rows: RivalBowler[], requestedA: string | null, requestedB: string | null, savedA: string | null) {
     const eligible = rows.filter(hasGames).sort((a, b) => comparePinnedThen(a.name, b.name, byName(a, b)));
-    const a = eligible.find(row => row.id === requestedA) ?? eligible.find(row => row.id === savedA) ?? eligible[0];
+    const a = eligible.find(row => row.id === canonicalPlayerId(requestedA ?? "")) ?? eligible.find(row => row.id === canonicalPlayerId(savedA ?? "")) ?? eligible[0];
     const suggestions = a ? recommendRivals(eligible, a.id) : [];
-    const b = eligible.find(row => row.id === requestedB && row.id !== a?.id)
+    const b = eligible.find(row => row.id === canonicalPlayerId(requestedB ?? "") && row.id !== a?.id)
         ?? suggestions[0] ?? eligible.find(row => row.id !== a?.id);
     return {a, b, suggestions};
 }

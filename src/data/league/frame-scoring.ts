@@ -69,7 +69,7 @@ export function buildFrames(inFrames: string[][]) {
                 frame.ballScores[b] = [0, lbl];
             } else if (lbl == "/" && b > 0) {
                 frame.ballScores[b] = [10 - frame.ballScores[b - 1][0], lbl];
-            } else if (lbl.endsWith("S") && (b == 0 || (f == 9 && b < 2))) {
+            } else if (lbl.endsWith("S")) {
                 frame.ballScores[b] = [Number.parseInt(lbl.substring(0, 1)), "S"];
             } else if (isNumeric(lbl)) {
                 frame.ballScores[b] = [Number.parseInt(lbl)];

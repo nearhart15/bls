@@ -1,20 +1,14 @@
-import {useEffect, useMemo, useState} from "react";
+import {useMemo} from "react";
 import {Card, CardBody} from "react-bootstrap";
-import {publishedPinfall, type PinfallEntry} from "../../../data/pinfall/pinfall-data";
+import type {PinfallEntry} from "../../../data/pinfall/pinfall-data";
 import {scorePracticeFrames} from "../../../data/practice/practice-frames";
 
 function gameScore(game: PinfallEntry["games"][number]): string {
-    try { return String(scorePracticeFrames(game.frames.map(frame => frame.rolls.join(""))).score); }
+    try { return String(scorePracticeFrames(game.frames.map(frame => frame.rolls.map(mark => mark === "10" ? "X" : mark).join(""))).score); }
     catch { return "score unavailable"; }
 }
 
-export default function PinfallHistory({playerId}: {playerId: string}) {
-    const [entries, setEntries] = useState<PinfallEntry[]>([]);
-    useEffect(() => {
-        let active = true;
-        void publishedPinfall().then(file => { if (active) setEntries(file.entries.filter(entry => entry.playerId === playerId)); }).catch(() => { if (active) setEntries([]); });
-        return () => { active = false; };
-    }, [playerId]);
+export default function PinfallHistory({entries}: {entries: PinfallEntry[]}) {
     const summary = useMemo(() => {
         const leaves = Array<number>(10).fill(0);
         const converted = Array<number>(10).fill(0);

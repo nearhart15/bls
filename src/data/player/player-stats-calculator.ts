@@ -1,3 +1,4 @@
+import {playedGame} from "../league/played-game";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  */
@@ -179,7 +180,7 @@ export function calculatePlayerStats(series: TeamPlayerGameScore[][], stats: Pla
         let hasUnplayedGame = false;
         for (let i = 0; i < serie.length; i++) {
             const gameScore = serie[i];
-            if (!gameScore.blind && !gameScore.vacant && (gameScore.hasRecordedScore || gameScore.scratchScore > 0 || gameScore.frames.length > 0)) {
+            if (playedGame(gameScore)) {
                 gameScoresByGame[i].push(gameScore.scratchScore);
                 allGameScores.push(gameScore.scratchScore);
                 seriesAccum += gameScore.scratchScore;

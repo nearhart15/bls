@@ -44,7 +44,7 @@ function Roster() {
                         if (player) save(player.pair);
                     }}>
                     <option value="" disabled>Choose a player</option>
-                    {team?.players.map(({id, name, pair}) => <option key={id} value={id}>
+                    {team?.players.map(({id, name, pair}) => <option key={id} value={id} disabled={Boolean(pair.api?.playerId.startsWith("api-unresolved-"))}>
                         {name}{pair.frame && pair.api ? "" : pair.frame ? " · BinBin only" : " · A.B.C. only"}
                     </option>)}
                 </select>

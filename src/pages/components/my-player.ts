@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../../data/player/api-identity";
 import {useSyncExternalStore} from "react";
 import type {DataSource} from "./data-source";
 import {readStorage, writeStorage} from "./safe-storage";
@@ -30,6 +31,6 @@ export function useMyPlayer(source: DataSource): MyPlayer | undefined {
     const legacy = useSyncExternalStore(subscribe, () => readStorage("bls-my-player-" + source), () => null);
     try {
         const choice = raw === null ? (legacy && JSON.parse(legacy) as MyPlayer) : (JSON.parse(raw) as PlayerPair)[source];
-        if (choice && [choice.leagueId, choice.teamId, choice.playerId].every(id => typeof id === "string" && id)) return choice;
+        if (choice && [choice.leagueId, choice.teamId, choice.playerId].every(id => typeof id === "string" && id)) return source === "api" ? {...choice, playerId: canonicalPlayerId(choice.playerId)} : choice;
     } catch { /* Ignore damaged preferences. */ }
 }

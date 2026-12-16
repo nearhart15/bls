@@ -11,8 +11,8 @@ export function validateFrames(value: unknown): asserts value is string[][] {
             if (i >= expected || typeof label !== "string" || !/^(X|10|[0-9]S?|F|-|\/)$/.test(label)) throw new Error("Invalid ball in frame " + (frameIndex + 1));
             const strike = label === "X" || label === "10";
             const spare = label === "/";
-            if (strike && remaining !== 10) throw new Error("Strike requires a fresh rack");
             const fresh = i === 0 || (frameIndex === 9 && (balls[i - 1] === "X" || balls[i - 1] === "10" || balls[i - 1] === "/"));
+            if (strike && !fresh) throw new Error("Strike requires a fresh rack");
             if (spare && fresh) throw new Error("Spare requires a second ball");
             if (label.endsWith("S") && (!fresh || label === "0S")) throw new Error("Invalid split marker");
             const pins = strike ? 10 : spare ? remaining : /^[0-9]/.test(label) ? Number(label[0]) : 0;
@@ -26,11 +26,16 @@ export function validateFrames(value: unknown): asserts value is string[][] {
     });
 }
 
-export function convertScore(raw: string): string[][] {
+export function scoreTokens(raw: string): string[] {
     const input = raw.toUpperCase();
     if (input.length > 60 || !/^[X0-9FS/-]+$/.test(input)) throw new Error("Invalid score characters");
     const tokens = input.match(/[0-9]S?|[XF/-]/g) ?? [];
     if (tokens.join("") !== input) throw new Error("Unexpected split marker or trailing input");
+    return tokens;
+}
+
+export function convertScore(raw: string): string[][] {
+    const tokens = scoreTokens(raw);
     const frames: string[][] = [];
     let cursor = 0;
     for (let i = 0; i < 9; i++) {

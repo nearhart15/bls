@@ -56,6 +56,11 @@ export default defineConfig(({command}) => ({
         codeSplitting: {
           groups: [
             {
+              name: "router",
+              includeDependenciesRecursively: false,
+              test: /node_modules\/react-router\//,
+            },
+            {
               name: "apexcharts",
               // Keep shared React out of the chart chunk so the home page can skip it.
               includeDependenciesRecursively: false,

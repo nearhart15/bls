@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../../../data/player/api-identity";
 import {useMyPlayer} from "../my-player";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowRight, Bullseye, Calendar3, Search, Trophy} from "react-bootstrap-icons";
@@ -21,7 +22,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
     const resultsId = useId();
     const players = useMemo(() => findBowlers(data ?? [], query), [data, query]);
     const season = useMemo(() => currentBowlerSeason(data ?? []), [data]);
-    const selected = useMemo(() => data?.find(player => player.id === selectedId)
+    const selected = useMemo(() => data?.find(player => player.id === canonicalPlayerId(selectedId ?? ""))
         ?? findBowlers(data ?? [], "")[0], [data, selectedId]);
 
     function closeSwitcher() {
@@ -33,7 +34,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
 
     function choose(player: PlayerListEntry) {
         setSelectedId(player.id);
-        if (!preferred) writeStorage(`bls-home-bowler-${source}`, player.id);
+        if (!preferred && !player.id.startsWith("api-unresolved-")) writeStorage(`bls-home-bowler-${source}`, player.id);
         if (compact) closeSwitcher();
     }
 

@@ -242,14 +242,14 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     const displayName = player.name ?? player.id;
     const hasGames = stats.gameStats.count > 0;
     const [tab, setTab] = useState<"overview" | "all" | "insights">("overview");
-    const [pinfallLatest, setPinfallLatest] = useState<{playerId: string; entry: PinfallEntry | null} | null>(null);
+    const [pinfall, setPinfall] = useState<{playerId: string; entries: PinfallEntry[]; failed?: boolean} | null>(null);
     useEffect(() => {
         let active = true;
         void publishedPinfall().then(file => {
             if (!active) return;
-            const entry = file.entries.filter(item => item.playerId === player.id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
-            setPinfallLatest({playerId: player.id, entry});
-        }).catch(() => { if (active) setPinfallLatest({playerId: player.id, entry: null}); });
+            const entries = file.entries.filter(item => item.playerId === player.id);
+            setPinfall({playerId: player.id, entries});
+        }).catch(() => { if (active) setPinfall({playerId: player.id, entries: [], failed: true}); });
         return () => { active = false; };
     }, [player.id]);
     const sessions = (data.performanceSessions ?? [])
@@ -257,7 +257,8 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
         .sort((a, b) => b.date.localeCompare(a.date) || a.leagueName.localeCompare(b.leagueName));
     const latestSession = sessions[0];
     const latestDate = latestSession ? new Date(latestSession.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
-    const preferred = pinfallLatest?.playerId === player.id && pinfallLatest.entry ? preferredPinfallScores([pinfallLatest.entry], player.id, latestSession?.date) : null;
+    const pinfallData = pinfall?.playerId === player.id ? pinfall : null;
+    const preferred = preferredPinfallScores(pinfallData?.entries ?? [], player.id, latestSession?.date);
     const blsLatest = preferred?.entry;
     const blsScores = preferred?.scores;
     return (
@@ -294,7 +295,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                 />
                 <PlayerFrameHistory key={player.id} sessions={sessions}/>
                 <PracticeHistory source="frame" playerId={player.id} playerName={displayName} />
-                <PinfallHistory playerId={player.id} />
+                {pinfallData?.failed ? <p role="status">Pin leaves could not be loaded. Refresh to retry.</p> : <PinfallHistory entries={pinfallData?.entries ?? []} />}
                 <div className="bls-profile-hero">
                     <div className="bls-scope-pills mt-3" role="tablist" aria-label="Player views">
                         <button type="button" role="tab" aria-selected={tab === "overview"} className={`bls-scope-pill${tab === "overview" ? " is-active" : ""}`} onClick={() => { setTab("overview"); }}>

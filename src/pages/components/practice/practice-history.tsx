@@ -4,12 +4,22 @@ import {Link} from "react-router";
 import {Button, Card, CardBody} from "react-bootstrap";
 import {deletePracticeSession, listPracticeSessions, PRACTICE_CHANGED, type PracticeSession, type PracticeSource} from "../../../data/practice/practice-store";
 
-const PracticeHistory: FC<{lastSaved?: string; source: PracticeSource; playerId: string; playerName: string}> = ({lastSaved, source, playerId, playerName}) => {
+const PlayerHistory: FC<{lastSaved?: string; source: PracticeSource; playerId: string; playerName: string}> = ({lastSaved, source, playerId, playerName}) => {
     const [sessions, setSessions] = useState<PracticeSession[]>([]);
     const [error, setError] = useState("");
     useEffect(() => {
         let active = true;
-        const refresh = () => { void listPracticeSessions(source, playerId).then(rows => { if (active) { setSessions(rows); setError(""); } }).catch(() => { if (active) setError("Practice sessions could not be loaded from this browser."); }); };
+        let revision = 0;
+        const refresh = () => {
+            const request = ++revision;
+            void listPracticeSessions(source, playerId).then(rows => {
+                if (active && revision === request) { setSessions(rows); setError(""); }
+            }).catch(() => {
+                if (!active || revision !== request) return;
+                setSessions([]);
+                setError("Practice sessions could not be loaded from this browser.");
+            });
+        };
         refresh();
         window.addEventListener(PRACTICE_CHANGED, refresh);
         return () => { active = false; window.removeEventListener(PRACTICE_CHANGED, refresh); };
@@ -28,7 +38,7 @@ const PracticeHistory: FC<{lastSaved?: string; source: PracticeSource; playerId:
         </div>
         <CardBody>
             {error && <p role="alert" className="text-danger">{error}</p>}
-            {!sessions.length && <p className="text-body-secondary mb-0">No practice sessions saved for {playerName} in this browser yet.</p>}
+            {!error && !sessions.length && <p className="text-body-secondary mb-0">No practice sessions saved for {playerName} in this browser yet.</p>}
             <div className="d-grid gap-3">
                 {sessions.map(session => <PracticeSessionCard added={session.id === lastSaved} key={session.id} session={session} onDelete={() => { void remove(session.id); }} />)}
             </div>
@@ -48,4 +58,7 @@ const PracticeSessionCard: FC<{added: boolean; session: PracticeSession; onDelet
     </div>;
 };
 
-export default PracticeHistory;
+export default function PracticeHistory(props: React.ComponentProps<typeof PlayerHistory>) {
+    if (props.playerId.startsWith("api-unresolved-")) return <p>Practice history requires a unique bowler on this roster.</p>;
+    return <PlayerHistory key={props.source + ":" + props.playerId} {...props}/>;
+}

@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../player/api-identity";
 export type PracticeSource = "frame" | "api";
 
 export interface PracticeSession {
@@ -68,8 +69,15 @@ export async function savePracticeSession(session: PracticeSession): Promise<voi
 
 export async function listPracticeSessions(source: PracticeSource, playerId: string): Promise<PracticeSession[]> {
     const sessions = await transact<PracticeSession[]>("readonly", (store, resolve, reject) => {
-        const request = store.index("player").getAll([source, playerId]);
-        request.onsuccess = () => { resolve(request.result as PracticeSession[]); };
+        // Legacy IDs vary only in their last numeric slot. Read aliases without rewriting stored records.
+        const canonical = source === "api" ? canonicalPlayerId(playerId) : playerId;
+        const prefix = canonical.slice(0, -1);
+        const query = source === "api" && /^api-(?:\d+|sub)-.+-0$/.test(canonical)
+            ? IDBKeyRange.bound([source, prefix], [source, prefix + "\uffff"])
+            : [source, canonical];
+        const request = store.index("player").getAll(query);
+        request.onsuccess = () => { resolve((request.result as PracticeSession[]).filter(row =>
+            (source === "api" ? canonicalPlayerId(row.playerId) : row.playerId) === canonical)); };
         request.onerror = () => { reject(request.error ?? new Error("Could not read practice sessions.")); };
     });
     return sessions.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);

@@ -1,6 +1,6 @@
 import {validateFrames} from "./bowling-input";
 
-const MAX_BYTES = 8 * 1024 * 1024;
+export const MAX_BYTES = 8 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 15_000;
 
 function pageUrl(): URL {
@@ -136,18 +136,24 @@ export async function fetchJson(url: string, options?: {validateFrameScores?: bo
 }
 
 /** The only authenticated browser requests are fixed GitHub endpoints for pinfall publishing. */
-export async function githubPinfallRequest(endpoint: "user" | "repository" | "pinfall", token: string, method: "GET" | "PUT" = "GET", body?: string): Promise<Response> {
+export async function githubPinfallRequest(endpoint: "user" | "repository" | "pinfall", token: string, method: "GET" | "PUT" = "GET", body?: string, blobSha?: string): Promise<Response> {
+    if (blobSha !== undefined && (endpoint !== "pinfall" || method !== "GET" || !/^[a-f0-9]{40}$/i.test(blobSha))) {
+        throw new Error("Invalid file revision.");
+    }
     const paths = {
         user: "/user",
         repository: "/repos/nearhart15/bls",
         pinfall: "/repos/nearhart15/bls/contents/public/data/pinfall-leaves.json",
     };
+    const path = blobSha ? "/repos/nearhart15/bls/git/blobs/" + blobSha
+        : paths[endpoint] + (endpoint === "pinfall" && method === "GET" ? "?ref=main" : "");
+    const accept = !blobSha && endpoint === "pinfall" && method === "GET" ? "application/vnd.github.object+json" : "application/vnd.github+json";
     if (method === "PUT" && endpoint !== "pinfall") throw new Error("This GitHub endpoint is read only.");
     const controller = new AbortController();
     const timer = setTimeout(() => { controller.abort(); }, REQUEST_TIMEOUT_MS);
     try {
-        return await fetch(`https://api.github.com${paths[endpoint]}${endpoint === "pinfall" && method === "GET" ? "?ref=main" : ""}`, {
-            method, headers: {Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(body ? {"Content-Type": "application/json"} : {})},
+        return await fetch(`https://api.github.com${path}`, {
+            method, headers: {Accept: accept, Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(body ? {"Content-Type": "application/json"} : {})},
             body, signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error",
         });
     } finally { clearTimeout(timer); }

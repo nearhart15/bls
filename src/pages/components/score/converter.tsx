@@ -303,7 +303,7 @@ const ScoreConverter : FC = () => {
                             </Row>
                             <Row>
                                 <Col>
-                                    <Form.Group controlId="raw-score">
+                                    <Form.Group controlId={"raw-score-" + index}>
                                         <Form.Label>Frame Scores (raw)</Form.Label>
                                         <Form.Control type="text" placeholder="Enter Raw Frame Scores" name="raw-score" value={gameScore.rawScore}
                                             onChange={(e :ChangeEvent<HTMLInputElement>) => { handleRawScoreChange(index, e); }}/>

@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../data/player/api-identity";
 import {useDataSource} from "./components/data-source";
 import {useMyPlayer} from "./components/my-player";
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
@@ -34,7 +35,8 @@ export default function Practice() {
     const source: PracticeSource = params.has("source") ? (params.get("source") === "api" ? "api" : "frame") : activeSource;
     const preferred = useMyPlayer(source);
     const {data: players, isLoading, error: playerError} = usePlayerIndexData(source);
-    const playerId = params.get("player") ?? players?.find(player => player.id === preferred?.playerId)?.id ?? "";
+    const requested = params.get("player") ?? preferred?.playerId ?? "";
+    const playerId = source === "api" ? canonicalPlayerId(requested) : requested;
     const [date, setDate] = useState(today);
     const [method, setMethod] = useState<"frames" | "photo">("frames");
     const [frameMarks, setFrameMarks] = useState(() => Array<string>(10).fill(""));
@@ -145,7 +147,8 @@ export default function Practice() {
     }
     async function submit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!selectedPlayer) { setMessage("Choose a player."); return; }
+        if (playerId.startsWith("api-unresolved-")) { setMessage("Choose a uniquely identified bowler before saving."); return; }
+        if (!selectedPlayer) { setMessage("Choose a player from this roster."); return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T12:00:00`))) { setMessage("Choose a valid practice date."); return; }
         let result;
         try { result = scorePracticeFrames(frameMarks); }
@@ -172,7 +175,7 @@ export default function Practice() {
             <Form onSubmit={event => { void submit(event); }}>
                 <div className="row g-3">
                     <Form.Group className="col-md-4" controlId="practice-source"><Form.Label>Player list</Form.Label><Form.Select value={source} onChange={event => { changeSource(event.target.value as PracticeSource); }}><option value="frame">BinBin Data</option><option value="api">A.B.C. Data</option></Form.Select></Form.Group>
-                    <Form.Group className="col-md-8" controlId="practice-player"><Form.Label>Player</Form.Label><Form.Select required value={playerId} onChange={event => { changePlayer(event.target.value); }} disabled={isLoading || !players}><option value="">Choose a player</option>{players?.slice().sort((a, b) => a.name.localeCompare(b.name)).map(player => <option key={player.id} value={player.id}>{player.name}</option>)}</Form.Select></Form.Group>
+                    <Form.Group className="col-md-8" controlId="practice-player"><Form.Label>Player</Form.Label><Form.Select required value={playerId} onChange={event => { changePlayer(event.target.value); }} disabled={isLoading || !players}><option value="">Choose a player</option>{players?.slice().sort((a, b) => a.name.localeCompare(b.name)).map(player => <option key={player.id} value={player.id} disabled={player.id.startsWith("api-unresolved-")}>{player.name}{source === "api" ? " · " + (player.appearanceSlices[0]?.teamName ?? "Substitutes") : ""}</option>)}</Form.Select></Form.Group>
                     <Form.Group className="col-md-4" controlId="practice-date"><Form.Label>Practice date</Form.Label><Form.Control type="date" required value={date} onChange={event => { setDate(event.target.value); }} /></Form.Group>
                 </div>
                 <fieldset className="mt-4"><legend className="h6">Add this game</legend><div className="d-flex flex-wrap gap-2">
