@@ -28,6 +28,7 @@ import {
 interface Props {
     historical: ApiHistoricalPlayer;
     importedWeeks: number;
+    activeSeason: string | null;
     timeframe: ApiPlayerTimeframe;
     onTimeframeChange: (timeframe: ApiPlayerTimeframe) => void;
 }
@@ -36,7 +37,7 @@ function dateValue(date: string): number {
     return Date.parse(`${date}T12:00:00`);
 }
 
-const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe, onTimeframeChange}) => {
+const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSeason, timeframe, onTimeframeChange}) => {
     const {theme, design} = useTheme();
     const plot = useRef<HTMLDivElement>(null);
     const pendingRange = useRef<ApiPlayerTimeframe | null>(null);
@@ -44,8 +45,8 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
     const [showPeak, setShowPeak] = useState(false);
     const [metric, setMetric] = useState<ApiPlayerProgressMetric>("average");
     const points = useMemo(
-        () => pointsForApiPlayerTimeframe(historical.history, timeframe),
-        [historical.history, timeframe],
+        () => pointsForApiPlayerTimeframe(historical.history, timeframe, activeSeason),
+        [historical.history, timeframe, activeSeason],
     );
     const progress = useMemo(
         () => buildApiPlayerProgress(points, metric),
@@ -57,7 +58,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
         API_LEAGUE_HISTORY_CACHE_CATEGORY,
     );
     const leagueProgress = useMemo(
-        () => buildApiLeagueProgress(
+        () => points.length < 2 ? [] : buildApiLeagueProgress(
             leagueData?.weeks ?? [],
             metric,
             points[0]?.date,
@@ -65,7 +66,6 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
         ),
         [leagueData, metric, points],
     );
-    if (points.length < 2) return null;
 
     const palette = chartPalette(theme, design);
     const timeframeLabel = API_PLAYER_TIMEFRAME_OPTIONS.find(option => option.value === timeframe)?.label ?? "Career";
@@ -216,7 +216,9 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, timeframe
                 Choose any player stat to see how it changed during the selected time frame. The League Avg line uses the same dates and calculation rules, so you can see how the player stacked up against the league. Totals, highs and achievement counts rebuild from the first recorded week in that range; absentee or vacant scores stay out.
             </p>
             <div className="bls-surface-card p-2 p-md-3">
-                {hasValues ? (
+                {points.length < 2 ? <p role="status" className="text-center my-4">
+                    {points.length ? "One week is available. A trend needs two weeks." : "No archived scores for this period."}
+                </p> : hasValues ? (
                     <div ref={plot} className="bls-chart pb-3">
                         <div className="d-flex gap-2 flex-wrap align-items-center">
                             {hasLeague && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={overlay}

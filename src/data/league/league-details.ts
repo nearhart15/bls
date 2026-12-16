@@ -65,5 +65,6 @@ export class LeagueDetails {
     @JsonProperty("other-teams", [OtherLeagueTeam])
     otherTeams: OtherLeagueTeam[] = [];
 
+    warnings?: string[];
     leagueAccolades: LeagueAccolade[] = [];
 }

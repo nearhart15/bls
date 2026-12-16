@@ -1,3 +1,4 @@
+import {canonicalPlayerId} from "../../../data/player/api-identity";
 import PlayerScorecard from "./player-scorecard";
 import {useRecentSeries} from "./use-recent-series";
 import PracticeHistory from "../practice/practice-history";
@@ -21,7 +22,7 @@ import {
 } from "../../../data/player/api-player-history";
 import {
     API_PLAYER_TIMEFRAME_OPTIONS,
-    pointsForApiPlayerTimeframe,
+    pointsForApiPlayerTimeframe, sheetSeasonKey,
     summarizeApiPlayerHistory,
     type ApiPlayerTimeframe,
     type ApiPlayerTimeframeSummary,
@@ -63,7 +64,7 @@ function scopedMetricValue(player:PlayerListEntry,metric:DetailMetric,timeframe:
 
 export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
     const{data,isLoading,error}=usePlayerIndexData("api");
-    const p=data?.find(c=>c.id===playerId);
+    const p=data?.find(c=>c.id===canonicalPlayerId(playerId));
     const recent = useRecentSeries(p);
     const currentTeamName=p?.appearanceSlices[0]?.teamName;
     const[timeframe,setTimeframe]=useState<ApiPlayerTimeframe>("career");
@@ -88,9 +89,10 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         historyFile,
     );
     const historical=historyData?.player??null;
+    const activeSeason=sheetSeasonKey(p && apiStats(p)?.sheet?.league);
     const historicalPoints=useMemo(
-        ()=>historical?pointsForApiPlayerTimeframe(historical.history,timeframe):[],
-        [historical,timeframe],
+        ()=>historical?pointsForApiPlayerTimeframe(historical.history,timeframe,activeSeason):[],
+        [historical,timeframe,activeSeason],
     );
     const historicalSummary=useMemo(
         ()=>historical?summarizeApiPlayerHistory(historicalPoints):null,
@@ -114,7 +116,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         :indexError||historyError||!historical
             ?"Historical archive unavailable; current-season data is still available."
             :timeframe==="this-season"
-                ?"Current published league sheet"
+                ?`Season totals from the sheet through ${sheetDate ?? "an unknown date"}. ${historicalPoints.length ? "Chart through " + historicalPoints[historicalPoints.length-1].date + "." : "No matching archive weeks for this season."}`
                 :`${timeframeLabel} · ${historicalPoints.filter(point=>(point.weekGames??0)>0).length} recorded scoring weeks`;
 
     return <div className="container-md">
@@ -154,6 +156,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         <p className="small text-body-secondary mb-3">{archiveStatus}</p>
         {historical&&<Suspense fallback={<Loader/>}><ApiPlayerHistoryCharts
             historical={historical}
+            activeSeason={activeSeason}
             importedWeeks={indexData?.importedWeeks??0}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}

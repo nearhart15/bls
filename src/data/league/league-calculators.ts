@@ -1,3 +1,4 @@
+import {playedGame} from "./played-game";
 import {blindPenalty} from "./blind-penalty";
 import {calculatePercentageHandicap} from "./handicap";
 import {accumulateFrameScores, buildFrames, isCleanGame, analyzeStrikes} from "./frame-scoring";
@@ -344,7 +345,8 @@ function calculatePlayerScores(playerScore: LeagueTeamPlayerScore, hdcpCalculato
     playerScore.series.effectiveScratchScore = seriesEffectiveScratch;
     playerScore.series.hdcp = seriesHdcp;
     playerScore.series.hdcpScore = hdcpSeries;
-    playerScore.series.average = seriesScratch / playerScore.games.length;
+    const played = playerScore.games.filter(playedGame);
+    playerScore.series.average = played.length ? played.reduce((sum, game) => sum + game.scratchScore, 0) / played.length : 0;
     playerScore.series.games = playerScore.games.length;
 }
 
@@ -472,6 +474,17 @@ function rollupTeamScoresAndPoints(team: TrackedLeagueTeam) {
     team.teamStats.lowSeries = lowSeries;
 }
 
+function recordSeriesOverAverage(best: LeagueAccolade, score: LeagueTeamPlayerScore, when: LeagueAccolade["when"]) {
+    if (score.hdcpSettingDay || score.enteringAverage <= 0 || !score.games.length || !score.games.every(playedGame)) return;
+    const baseline = score.enteringAverage * score.games.length;
+    const surplus = score.series.scratchScore - baseline;
+    if (surplus <= best.howMuch) return;
+    best.who = score.player ?? "UNKNOWN";
+    best.when = when;
+    best.howMuch = surplus;
+    best.description = [score.series.scratchScore, "-", baseline, "=", surplus].join(" ");
+}
+
 function calculateLeaguePlayerStats(team: TrackedLeagueTeam, hdcpCalculator: HandicapCalculator, bowlingDays: LeagueBowlingDays | undefined) {
   team.roster.forEach((player) => {
       const playerGames: TeamPlayerGameScore[][] = [];
@@ -525,12 +538,7 @@ function calculateLeaguePlayerStats(team: TrackedLeagueTeam, hdcpCalculator: Han
                       indGameOverAverage.description = String(game.scratchScore) + " - " + String(enteringAvg) + " = " + String(indGameOverAverage.howMuch);
                   }
               })
-              if (playerScore.series.scratchScore - (3 * enteringAvg) > indSeriesOverAverage.howMuch) {
-                  indSeriesOverAverage.howMuch = playerScore.series.scratchScore - (3 * enteringAvg);
-                  indSeriesOverAverage.when = matchup.bowlDate;
-                  indSeriesOverAverage.description = String(playerScore.series.scratchScore) + " - "
-                      + String(enteringAvg * playerScore.series.games) + " = " + String(indSeriesOverAverage.howMuch);
-              }
+              recordSeriesOverAverage(indSeriesOverAverage, playerScore, matchup.bowlDate);
           }
       })
       if (indGameOverAverage.howMuch > 0) {
@@ -594,13 +602,7 @@ function gatherLeagueStatsAndLeaders(league: LeagueDetails) {
                         indScratchSeries.when = bowlDate;
                         indScratchSeries.howMuch = playerScore.series.scratchScore;
                     }
-                    if (!hdcpSettingDay && (playerScore.series.scratchScore - (enteringAverage * playerScore.series.games)) > indSeriesOverAverage.howMuch) {
-                        indSeriesOverAverage.who = player;
-                        indSeriesOverAverage.when = bowlDate;
-                        indSeriesOverAverage.howMuch = playerScore.series.scratchScore - (enteringAverage * playerScore.series.games);
-                        indSeriesOverAverage.description = String(playerScore.series.scratchScore) + " - "
-                            + String(enteringAverage * playerScore.series.games) + " = " + String(indSeriesOverAverage.howMuch);
-                    }
+                    recordSeriesOverAverage(indSeriesOverAverage, playerScore, bowlDate);
                 })
             }
         });

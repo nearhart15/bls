@@ -24,7 +24,7 @@ upcoming matchups, and shared phone/table sorting. For visual checks, use a
 390-pixel phone and an 820-pixel tablet, including the tenth frame, three-digit
 totals, and both themes.
 
-1. Open Players, compare Career, Current season, Last season and Last calendar year, and confirm the partial-data banner is visible. Last season uses the previous available season across all bowlers; with the current data it is 2025–26.
+1. Open Players, compare Career, Current season, Last season and Last calendar year, and confirm a partial-data banner appears if any matchup is excluded. Last season uses the previous available season across all bowlers; with the current data it is 2025–26.
 2. Open Nick's profile: check the charts, All stats filters, season totals, and team appearances.
 3. Compare two bowlers, switch Scoring/Conversion/Volume and season/league scope, and change either player.
 4. Open a league with two teams, switch teams, then try a league URL without a team or with an invalid team ID. Confirm no stale team details remain.
@@ -39,7 +39,7 @@ totals, and both themes.
 - `npm run check` runs lint, all `tests/*.test.cjs` suites, the TypeScript/production build, and bundle-size budgets.
 - Lint allows at most 9 existing warnings. Existing style, defensive-guard, and React migration diagnostics remain visible; correctness/type-safety rules remain enforced.
 - Tests cover chart injection through the actual ApexCharts library, malformed input, JSON field guards, cache expiry, frame scoring, variable series length, vacancy rules, statistics merging, calendar/team separation, partial failures, storage denial, trusted links, and blind-penalty policy.
-- `node tests/live-data.cjs` is an optional read-only upstream check. It intentionally exits nonzero while the invalid winter-league frame remains.
+- `node tests/live-data.cjs` is an optional read-only upstream check. It fails if any league fails to load or a matchup is excluded for invalid frames.
 - Cleanup regression tests cover player/team/calendar aggregation, ratings, responsive subscriptions, missing frame data, and resetting matchup details when switching teams.
 - `npm run budget` checks the generated assets against the limits in `scripts/check-bundle-budget.mjs`; run the build first.
 - GitHub Actions runs dependency audits and `npm run check` on both Windows and Ubuntu. Pull requests also run CodeQL and a dependency audit.

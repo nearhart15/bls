@@ -121,3 +121,21 @@ test("an unresponsive Google popup releases the sign-in button", async t => {
     t.mock.timers.tick(60000);
     assert.match(store.getStatus(), /Try again/);
 });
+test("startup falls back to guest settings and ignores a late authentication result", async t => {
+    browser(t);
+    let finish;
+    const delayed = new Promise(resolve => {finish=resolve;});
+    let reads=0;
+    mockFirebase(t, {currentUser:()=>delayed, async preferences(){reads++;return {saved:{}};}});
+    const {store}=boot();
+    t.mock.timers.enable({apis:["setTimeout"]});
+    const start=store.initialize();
+    await new Promise(resolve=>setImmediate(resolve));
+    t.mock.timers.tick(8000);
+    await start;
+    assert.equal(store.loadFailed(),true);
+    finish({uid:"late",email:"late@example.org"});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(store.getProfile(),"Guest");
+    assert.equal(reads,0);
+});

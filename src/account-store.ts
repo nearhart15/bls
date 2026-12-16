@@ -90,34 +90,35 @@ function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
 
 export async function initialize() {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let expired = false;
     // Production guests keep using the established keys read by theme-init.js.
     if (import.meta.env.MODE !== "production" || import.meta.env.BASE_URL !== "/bls/") guestProfile();
-    try {
+    async function restore() {
         let token: string | null = null;
-        try {
-            token = googleReturn();
-        } catch {
-            report(interrupted);
-        }
-        client = await import("./account-firebase");
+        try { token = googleReturn(); }
+        catch { report(interrupted); }
+        const firebase = await import("./account-firebase");
+        if (expired) return;
+        client = firebase;
         if (token) {
-            try {
-                await client.completeLogin(token);
-            } catch {
-                report(interrupted);
-            }
+            try { await firebase.completeLogin(token); }
+            catch { if (!expired) report(interrupted); }
         }
-        const user = await client.currentUser();
-        if (!user) return;
+        if (expired) return;
+        const user = await firebase.currentUser();
+        if (!user || expired) return;
         profile = user.email ?? "Signed in";
-        client.watchUser(user.uid);
-        const remote = await Promise.race([
-            client.preferences(user.uid),
+        firebase.watchUser(user.uid);
+        const remote = await firebase.preferences(user.uid);
+        if (!expired) cloudProfile(remote);
+    }
+    try {
+        await Promise.race([
+            restore(),
             new Promise<never>((_, reject) => {
-                timer = setTimeout(() => { reject(Error("Timeout")); }, 8000);
+                timer = setTimeout(() => { expired = true; reject(Error("Timeout")); }, 8000);
             }),
         ]);
-        cloudProfile(remote);
     } catch {
         unavailable = true;
         report("Account unavailable. Changes apply to guest settings only.");

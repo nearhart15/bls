@@ -1,3 +1,4 @@
+import {playedGame} from "../league/played-game";
 import {inheritDataExpiry} from "../utils/cache";
 import {leagueEntries} from "../league/league-entries";
 import {sharedLoad} from "../utils/shared-load";
@@ -203,6 +204,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
             try {
                 const details = await leagueDetailsFetcher(dataLoc, leagueId);
                 dependencies.push(details);
+                failures.push(...(details.warnings ?? []));
                 loadedLeagues++;
                 for (const team of details.teams) {
                     for (const rosterPlayer of team.roster) {
@@ -229,7 +231,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
                             weekAvgs: number[] = [];
                         for (const matchup of team.matchups) {
                             const ps = matchup.scores?.playerScores.find((s) => s.player === playerId);
-                            if (ps && ps.games.length > 0) {
+                            if (ps?.games.some(playedGame)) {
                                 const date = matchup.bowlDate ?? matchup.scheduledDate;
                                 if (!date?.isValid()) throw new Error("Scored matchup has no valid date");
                                 const teamId = team.id ?? "";
@@ -252,7 +254,7 @@ async function loadAllRosters(): Promise<RosterScanResult> {
                                     const samples = ratingSamplesByPlayer.get(playerId) ?? [];
                                     const leagueKey = appearanceKey(seasonLabel, leagueId, teamId);
                                     for (const game of ps.games) {
-                                        if (game.blind || game.vacant || !Number.isFinite(game.scratchScore)) continue;
+                                        if (!playedGame(game)) continue;
                                         samples.push({
                                             season: seasonLabel,
                                             year: date.format("YYYY"),

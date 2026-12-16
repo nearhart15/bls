@@ -1,3 +1,4 @@
+import {playedGame} from "../../../data/league/played-game";
 /*
  * Shared week-by-week player series extraction for roster UI © 2026
  */
@@ -31,7 +32,7 @@ export function createGameTableData(
     const matchupPlayerScores: MatchupPlayerScore[] = [];
     teamDetails.matchups.forEach((matchup) => {
         const playerScore = matchup.scores?.playerScores.find((ps) => ps.player === playerId);
-        if (playerScore && playerScore.games.some(game => !game.blind && !game.vacant)) {
+        if (playerScore && playerScore.games.some(playedGame)) {
             matchupPlayerScores.push({
                 matchup,
                 playerScore,
@@ -51,7 +52,7 @@ export function createGameTableData(
             week: mps.matchup.week,
             bowlDate: mps.matchup.scheduledDate?.toDate() ?? new Date(),
             enteringAvg: mps.playerScore.hdcpSettingDay ? 0 : mps.playerScore.enteringAverage,
-            games: mps.playerScore.games.map(game => game.blind || game.vacant ? null : game.scratchScore),
+            games: mps.playerScore.games.map(game => playedGame(game) ? game.scratchScore : null),
             series: mps.playerScore.series.scratchScore,
             average: mps.playerScore.series.average,
             runningAverageAfter: runningAvgAfter,

@@ -18,9 +18,10 @@ function kib(bytes) {
 }
 
 function check(label, file, maxRawKiB, maxGzipKiB) {
-    const content = readFileSync(file);
-    const raw = kib(content.byteLength);
-    const gzip = kib(gzipSync(content).byteLength);
+    const files = Array.isArray(file) ? file : [file];
+    const contents = files.map(path => readFileSync(path));
+    const raw = kib(contents.reduce((sum, bytes) => sum + bytes.length, 0));
+    const gzip = kib(contents.reduce((sum, bytes) => sum + gzipSync(bytes).length, 0));
     console.log(`${label}: ${raw.toFixed(1)} KiB raw / ${gzip.toFixed(1)} KiB gzip`);
     if (raw > maxRawKiB) throw new Error(`${label} exceeds raw budget: ${raw.toFixed(1)} > ${maxRawKiB} KiB`);
     if (gzip > maxGzipKiB) throw new Error(`${label} exceeds gzip budget: ${gzip.toFixed(1)} > ${maxGzipKiB} KiB`);
@@ -31,7 +32,25 @@ const entryCss = assetFromHtml(/<link[^>]+href="[^"]*\/assets\/([^"]+\.css)"/i, 
 const apexName = assetFiles.find(name => /^apexcharts-.*\.js$/i.test(name));
 if (!apexName) throw new Error("Could not locate the ApexCharts lazy chunk");
 
-check("Initial JavaScript", entryJs, 300, 95);
+check("Entry JavaScript", entryJs, 300, 95);
+// Include HTML module preloads, the theme bootstrap, and both pre-mount account imports.
+const startup = new Set([entryJs]);
+for (const [, url] of html.matchAll(/(?:src|href)="([^"]+\.js)"/g)) {
+    const file = url.split("/").at(-1);
+    startup.add(join(url.includes("/assets/") ? assetsDir : distDir, file));
+}
+for (const chunk of ["account-store-", "account-firebase-"]) {
+    const name = assetFiles.find(file => file.startsWith(chunk) && file.endsWith(".js"));
+    if (!name) throw new Error("Missing startup module " + chunk);
+    startup.add(join(assetsDir, name));
+}
+// Follow static imports of those chunks as the bundler repartitions dependencies.
+for (const file of startup) {
+    for (const [, dependency] of readFileSync(file, "utf8").matchAll(/(?:from|import)\s*["']\.\/([^"'\/]+\.js)["']/g)) {
+        startup.add(join(assetsDir, dependency));
+    }
+}
+check("Guest startup JavaScript", [...startup], 440, 145);
 check("Initial CSS", entryCss, 300, 45);
 check("ApexCharts lazy chunk", join(assetsDir, apexName), 650, 180);
 

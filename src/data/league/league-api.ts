@@ -41,8 +41,29 @@ export const leagueTeamDetailsFetcher = async(dataLoc: string) => {
     return team;
 };
 
+export function quarantineInvalidFrames(leagueDetails: LeagueDetails) {
+    for (const team of leagueDetails.teams) {
+        for (const matchup of team.matchups) {
+            try {
+                for (const player of matchup.scores?.playerScores ?? []) {
+                    for (const game of player.games) {
+                        if (game.inFrames.length > 0) validateFrames(game.inFrames);
+                    }
+                }
+            } catch {
+                (leagueDetails.warnings ??= []).push(
+                    [leagueDetails.id, team.name ?? team.id, "week " + matchup.week].join(" · ") +
+                    " has an invalid frame. This matchup was excluded from totals."
+                );
+                matchup.resultsUnavailable = true;
+                matchup.scores = undefined;
+            }
+        }
+    }
+}
+
 const loadLeagueDetails = async(dataLoc: string, expectedLeagueId?: string) => {
-    const leagueDetails: LeagueDetails = await fetchJson(dataUrl(APP_URL_BASE, dataLoc))
+    const leagueDetails: LeagueDetails = await fetchJson(dataUrl(APP_URL_BASE, dataLoc), {validateFrameScores: false})
         .then((json: object) => createJsonConverter().deserialize<LeagueDetails>(json, LeagueDetails));
 
     // Load independent team files concurrently and overlap the heavy calculator chunk with I/O.
@@ -56,20 +77,7 @@ const loadLeagueDetails = async(dataLoc: string, expectedLeagueId?: string) => {
 
     reconcileLeagueMetadata(leagueDetails, expectedLeagueId);
     validateLeague(leagueDetails);
-    for (const team of teams) {
-        for (const matchup of team.matchups) {
-            try {
-                for (const player of matchup.scores?.playerScores ?? []) {
-                    for (const game of player.games) {
-                        if (game.inFrames.length > 0) validateFrames(game.inFrames);
-                    }
-                }
-            } catch {
-                matchup.resultsUnavailable = true;
-                matchup.scores = undefined;
-            }
-        }
-    }
+    quarantineInvalidFrames(leagueDetails);
     // Empty score objects are schedule placeholders, not bowled zero-score series.
     for (const team of leagueDetails.teams) {
         for (const matchup of team.matchups) {
