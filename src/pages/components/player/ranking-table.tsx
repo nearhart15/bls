@@ -2,8 +2,8 @@ import {motionEnabled} from "../motion";
 import {useLayoutEffect, useRef, useState, type ReactNode} from "react";
 import {Table} from "react-bootstrap";
 
-export function RankingTable<Row>({rows,rowKey,renderName,teamName,value,valueLabel,compact=false,emptyMessage="No bowlers match the filters."}:{
-    rows:Row[];rowKey:(row:Row)=>string;renderName:(row:Row)=>ReactNode;teamName:(row:Row)=>string;value:(row:Row)=>ReactNode;valueLabel:string;compact?:boolean;emptyMessage?:string;
+export function RankingTable<Row>({rows,rowKey,renderName,teamName,games,value,valueLabel,compact=false,emptyMessage="No bowlers match the filters."}:{
+    games?:(row:Row)=>number;rows:Row[];rowKey:(row:Row)=>string;renderName:(row:Row)=>ReactNode;teamName:(row:Row)=>string;value:(row:Row)=>ReactNode;valueLabel:string;compact?:boolean;emptyMessage?:string;
 }) {
     const [reverse, setReverse] = useState(false);
     const body = useRef<HTMLTableSectionElement>(null);
@@ -31,10 +31,10 @@ export function RankingTable<Row>({rows,rowKey,renderName,teamName,value,valueLa
     }, [reverse]);
     const sortable = compact && rows.length > 1 && rows.length <= 10;
     const ordered = sortable && reverse ? [...rows].reverse() : rows;
-    return <div className="table-responsive"><Table size={compact?"sm":undefined} className="mb-0 align-middle"><thead><tr><th>#</th><th>Bowler</th><th>Team</th><th className="text-end" aria-sort={sortable ? reverse ? "ascending" : "descending" : undefined}>
+    return <div className="table-responsive"><Table size={compact?"sm":undefined} className="mb-0 align-middle"><thead><tr><th>#</th><th>Bowler</th><th>Team</th>{games && <th>Games</th>}<th className="text-end" aria-sort={sortable ? reverse ? "ascending" : "descending" : undefined}>
         {sortable ? <button type="button" className="bls-table-sort" onClick={changeDirection}>{valueLabel}<span className="bb-sort" aria-hidden>↑</span></button> : valueLabel}
     </th></tr></thead><tbody ref={body}>
-        {rows.length===0&&<tr><td colSpan={4} className="text-center py-4">{emptyMessage}</td></tr>}
-        {ordered.map((row,index)=><tr key={rowKey(row)}><td>{ordered === rows ? index + 1 : rows.length - index}</td><td>{renderName(row)}</td><td>{teamName(row)}</td><td className="text-end fw-semibold">{value(row)}</td></tr>)}
+        {rows.length===0&&<tr><td colSpan={games ? 5 : 4} className="text-center py-4">{emptyMessage}</td></tr>}
+        {ordered.map((row,index)=><tr key={rowKey(row)}><td>{ordered === rows ? index + 1 : rows.length - index}</td><td>{renderName(row)}</td><td>{teamName(row)}</td>{games && <td>{games(row)}</td>}<td className="text-end fw-semibold">{value(row)}</td></tr>)}
     </tbody></Table></div>;
 }

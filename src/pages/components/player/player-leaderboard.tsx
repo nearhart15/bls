@@ -33,7 +33,7 @@ interface StatDef {
 const STATS: StatDef[] = [
     {id: "average", label: "Average", kind: "avg"},
     {id: "firstBall", label: "First-ball average", kind: "avg"},
-    {id: "singlePinPickup", label: "Single-pin average", kind: "avg"},
+    {id: "singlePinPickup", label: "Projected avg with all single pins", kind: "avg"},
     {id: "strikePct", label: "Strike %", kind: "pct"},
     {id: "sparePct", label: "Spare %", kind: "pct"},
     {id: "singlePinPct", label: "Single-pin spare %", kind: "pct"},
@@ -72,7 +72,8 @@ function resolveCurrentSeason(entries: PlayerListEntry[]): string {
 
 function mergeSlices(slices: (PlayerListSeasonSlice | PlayerAppearanceSlice)[]): Omit<Row, "id" | "name"> {
     const values = aggregateSlices(slices);
-    return {games: values.games, seriesCount: values.seriesCount, values};
+    const frameGames = slices.reduce((sum, s) => sum + (s.metrics ? s.metrics.openPct.denominator / 10 : s.games), 0);
+    return {games: values.games, seriesCount: values.seriesCount, values: {...values, frameGames}};
 }
 
 function careerRow(e: PlayerListEntry): Omit<Row, "id" | "name"> {
@@ -149,10 +150,14 @@ function toRows(
     return rows;
 }
 
+function rankedGames(row: Row, def: StatDef) {
+    return ["cleanGames","hungCount","turkeyCount"].includes(def.id) ? row.values.frameGames ?? 0 : row.games;
+}
+
 function statValue(row: Row, def: StatDef): number | null {
     const raw = row.values[def.id];
     if (raw == null) return null;
-    if (def.kind === "perGame") return row.games > 0 ? raw / row.games : null;
+    if (def.kind === "perGame") return rankedGames(row, def) > 0 ? raw / rankedGames(row, def) : null;
     if (def.kind === "perSeries") return row.seriesCount > 0 ? raw / row.seriesCount : null;
     return raw;
 }
@@ -184,7 +189,7 @@ const PlayerLeaderboard: FC = () => {
             for (const a of p.appearanceSlices ?? []) {
                 if (!a.leagueId) continue;
                 if (!seasonMatches(a.season, scope, currentSeason, lastYear)) continue;
-                if (!map.has(a.leagueId)) map.set(a.leagueId, a.leagueName || a.leagueId);
+                if (!map.has(a.leagueId)) map.set(a.leagueId, (a.leagueName || a.leagueId) + " · " + a.season);
             }
         }
         return [...map.entries()].map(([id, name]) => ({id, name})).sort((a, b) => a.name.localeCompare(b.name));
@@ -207,10 +212,10 @@ const PlayerLeaderboard: FC = () => {
 
     const lowerIsBetter = LOWER_IS_BETTER.has(def.id);
     const entries = useMemo(() => toRows(data ?? [], scope, leagueId, teamName)
-        .filter(row => row.games >= minGames)
+        .filter(row => rankedGames(row, def) >= minGames)
         .flatMap(row => {
             const value = statValue(row, def);
-            return value != null && Number.isFinite(value) ? [{id: row.id, name: row.name, games: row.games, value}] : [];
+            return value != null && Number.isFinite(value) ? [{id: row.id, name: row.name, games: rankedGames(row, def), value}] : [];
         })
         .sort((a, b) => (lowerIsBetter ? a.value - b.value : b.value - a.value) || a.name.localeCompare(b.name)),
     [data, scope, leagueId, teamName, minGames, def, lowerIsBetter]);
@@ -220,6 +225,7 @@ const PlayerLeaderboard: FC = () => {
 
     const scopeLabel = scope === "career" ? "Career" : scope === "current" ? currentSeason || "Current season" : lastYear;
     const filters = <>
+        {["cleanGames","hungCount","turkeyCount"].includes(def.id) && <p className="small">Counts, minimum games and rates use games with recorded frames only.</p>}
         <div className="bls-scope-pills mb-3" role="group" aria-label="Ranking period">
             {([
                 ["current", "Current season", currentSeason || "Latest"],

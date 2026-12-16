@@ -1,5 +1,4 @@
 import {buildRivalryPath} from "../comparison/rivalry-data";
-import {radarOptions} from "../charts/radar-options";
 /*
  * Player profile dashboard
  */
@@ -7,20 +6,15 @@ import {radarOptions} from "../charts/radar-options";
 import {type FC, useEffect, useState} from "react";
 import PlayerScorecard from "./player-scorecard";
 import {FrameLegend, FrameStrip, RecordedGame} from "../league/frame-data";
-import Chart from "../charts/safe-chart";
-import type {ApexOptions} from "apexcharts";
 import {Card, CardBody} from "react-bootstrap";
 
 import type {
     AggregatedPlayerData,
-    PlayerLeagueAppearance,
+    PlayerSliceStats,
     PlayerPerformanceSession,
 } from "../../../data/player/player-aggregate";
 import type {TeamPlayerGameScore} from "../../../data/league/league-matchup";
 import type {PlayerStats} from "../../../data/player/player-stats";
-import {useTheme} from "../theme";
-import {chartPalette} from "../charts/chart-theme";
-import {useIsNarrow} from "../use-viewport";
 import {
     AppearancesPanel,
     SeasonBreakdownTable,
@@ -34,134 +28,45 @@ import {preferredPinfallScores, publishedPinfall, type PinfallEntry} from "../..
 const numberFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 1});
 const intFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 0});
 
-function pct(rg: {numerator: number; denominator: number; pct: number}): number {
-    if (rg.denominator <= 0) return 0;
-    return Math.round(rg.pct * 1000) / 10;
-}
-
-function avgScore(avg: number): number {
-    return Math.max(0, Math.min(100, ((avg - 140) / 80) * 100));
-}
-
-function countScore(count: number, games: number): number {
-    return Math.max(0, Math.min(100, (count / Math.max(1, games)) * 100));
-}
-
-
-interface RadialProps {
-    label: string;
-    value: number;
-    display: string;
-    color: string;
-}
-
-const RadialStat: FC<RadialProps> = ({label, value, display, color}) => {
-    const {theme, design} = useTheme();
-    const palette = chartPalette(theme, design);
-    const pctVal = Math.min(100, value);
-    const options: ApexOptions = {
-        chart: {type: "radialBar", sparkline: {enabled: true}, background: "transparent"},
-        plotOptions: {
-            radialBar: {
-                startAngle: -135, endAngle: 135, hollow: {size: "62%"},
-                track: {background: palette.track, strokeWidth: "100%"},
-                dataLabels: {
-                    name: {show: false},
-                    value: {show: true, fontSize: "1.05rem", fontWeight: 700, color: palette.textStrong, offsetY: 6, formatter: () => display},
-                },
-            },
-        },
-        colors: [color],
-        stroke: {lineCap: "round"},
-        labels: [label],
-    };
-    return (
-        <div className="bls-radial-stat">
-            <Chart options={options} series={[pctVal]} type="radialBar" height={120} width={120} />
-            <div className="bls-radial-label">{label}</div>
+const RateBar: FC<{label: string; hits: number; attempts: number}> = ({label, hits, attempts}) => {
+    const value = attempts ? hits / attempts * 100 : 0;
+    return <div className="mb-3">
+        <div className="d-flex justify-content-between gap-2 small">
+            <span>{label}</span>
+            <strong>{attempts ? numberFormat.format(value) + "% · " + hits + "/" + attempts : "—"}</strong>
         </div>
-    );
+        <div className="progress mt-1" style={{height: 7}} aria-hidden="true">
+            <div className="progress-bar" style={{width: value + "%"}}/>
+        </div>
+    </div>;
 };
 
-const CareerRadar: FC<{stats: PlayerStats}> = ({stats}) => {
-    const {theme, design} = useTheme();
-    const narrow = useIsNarrow();
-    const games = Math.max(1, stats.gameStats.count);
-    const displayVals = [
-        numberFormat.format(stats.gameStats.average),
-        `${pct(stats.strikes)}%`,
-        `${pct(stats.spares)}%`,
-        String(stats.hungCount),
-        String(stats.turkeyCount),
-        String(stats.games200),
-    ];
-    const categories = narrow
-        ? ["Avg", "Strike %", "Spare %", "Hung", "Turkey", "200+"]
-        : [
-              `${displayVals[0]} Average`,
-              `${displayVals[1]} Strike %`,
-              `${displayVals[2]} Spare %`,
-              `${displayVals[3]} Got Hung`,
-              `${displayVals[4]} Turkeys`,
-              `${displayVals[5]} 200+ Games`,
-          ];
-    const seriesVals = [
-        avgScore(stats.gameStats.average),
-        pct(stats.strikes),
-        pct(stats.spares),
-        countScore(stats.hungCount, games),
-        countScore(stats.turkeyCount, games),
-        countScore(stats.games200, games),
-    ];
-    const chartHeight = narrow ? 280 : 360;
-    const options = radarOptions(theme, narrow, categories, displayVals, 0.2, design);
-    return (
-        <div className="bls-radar-wrap">
-            <Chart key={narrow ? "radar-sm-v3" : "radar-lg-v3"} options={options} series={[{name: "Career", data: seriesVals}]} type="radar" height={chartHeight} width="100%" />
-            <div className="bls-radar-callouts">
-                <div><strong>{numberFormat.format(stats.gameStats.average)}</strong><span>Average</span></div>
-                <div><strong>{stats.cleanGames}</strong><span>Clean Games</span></div>
-                <div><strong>{stats.hungCount}</strong><span>Got Hung</span></div>
-                <div><strong>{stats.turkeyCount}</strong><span>Turkeys</span></div>
-                <div><strong>{stats.games200}</strong><span>200+ Games</span></div>
-                <div><strong>{intFormat.format(stats.pinfall)}</strong><span>Pinfall</span></div>
+function CareerRates({stats}: {stats: PlayerStats}) {
+    const games = stats.firstBallCount / 10;
+    return <>
+        <p className="small text-body-secondary">Frames recorded for {games} of {stats.gameStats.count} games</p>
+        <RateBar label="Strike" hits={stats.strikes.numerator} attempts={stats.strikes.denominator}/>
+        <RateBar label="Spare" hits={stats.spares.numerator} attempts={stats.spares.denominator}/>
+        <RateBar label="Single-pin spare" hits={stats.singlePinSpares.numerator} attempts={stats.singlePinSpares.denominator}/>
+        <RateBar label="Clean games" hits={stats.cleanGames} attempts={games}/>
+    </>;
+}
+
+const LeagueTrendChart: FC<{slices: PlayerSliceStats[]}> = ({slices}) => {
+    const ordered = slices.filter(s => s.stats.gameStats.count > 0)
+        .sort((a,b) => (a.lastBowled ?? 0) - (b.lastBowled ?? 0));
+    return <div className="small">
+        <p className="text-body-secondary">Scratch average out of 300 · oldest to newest by last game</p>
+        {ordered.map(s => <div key={s.leagueId + "/" + s.teamId} className="mb-2">
+            <div className="d-flex justify-content-between gap-2">
+                <span>{s.leagueName} · {s.lastBowled ? dateFormat.format(s.lastBowled) : s.season}</span>
+                <strong className="text-nowrap">{numberFormat.format(s.stats.gameStats.average)} · {s.stats.gameStats.count} games</strong>
             </div>
-        </div>
-    );
-};
-
-const LeagueTrendChart: FC<{appearances: PlayerLeagueAppearance[]}> = ({appearances}) => {
-    const {theme, design} = useTheme();
-    const palette = chartPalette(theme, design);
-    const ordered = [...appearances]
-        .filter((a) => (a.stats?.gameStats.count ?? 0) > 0)
-        .sort((a, b) => a.season.localeCompare(b.season) || a.leagueName.localeCompare(b.leagueName));
-    if (ordered.length < 1) return null;
-    const nameCounts = new Map<string, number>();
-    for (const a of ordered) nameCounts.set(a.leagueName, (nameCounts.get(a.leagueName) ?? 0) + 1);
-    const labels = ordered.map((a) => nameCounts.get(a.leagueName)! > 1 ? `${a.leagueName} (${a.season})` : a.leagueName);
-    const options: ApexOptions = {
-        chart: {type: "area", background: "transparent", toolbar: {show: false}, fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'},
-        theme: {mode: theme},
-        colors: [palette.series[0], palette.series[2]],
-        dataLabels: {enabled: false},
-        stroke: {curve: "smooth", width: 3},
-        fill: {type: "gradient", gradient: {shadeIntensity: 0.4, opacityFrom: 0.45, opacityTo: 0.05}},
-        grid: {borderColor: palette.grid, strokeDashArray: 3},
-        xaxis: {categories: labels, labels: {show: false}, axisBorder: {show: false}, axisTicks: {show: false}},
-        yaxis: [
-            {title: {text: "Average", style: {color: palette.series[0], fontSize: "11px"}}, labels: {style: {colors: palette.text, fontSize: "11px"}, formatter: (v) => Math.round(v).toString()}},
-            {opposite: true, title: {text: "Games", style: {color: palette.series[2], fontSize: "11px"}}, labels: {style: {colors: palette.text, fontSize: "11px"}, formatter: (v) => Math.round(v).toString()}},
-        ],
-        legend: {position: "top", horizontalAlign: "right", labels: {colors: palette.text}},
-        tooltip: {theme},
-    };
-    return (
-        <Chart options={options} series={[
-            {name: "Average", type: "area", data: ordered.map((a) => Math.round((a.stats?.gameStats.average ?? 0) * 10) / 10)},
-            {name: "Games", type: "column", data: ordered.map((a) => a.stats?.gameStats.count ?? 0)},
-        ]} type="area" height={220} width="100%" />
-    );
+            <div className="progress mt-1" style={{height: 6}} aria-hidden="true">
+                <div className="progress-bar" style={{width: s.stats.gameStats.average / 3 + "%"}}/>
+            </div>
+        </div>)}
+    </div>;
 };
 
 const dateFormat = Intl.DateTimeFormat("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
@@ -236,10 +141,10 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
 }
 
 const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
-    const {theme, design} = useTheme();
-    const palette = chartPalette(theme, design);
+
     const {player, careerStats: stats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
     const displayName = player.name ?? player.id;
+    const tracked = stats.firstBallCount / 10;
     const hasGames = stats.gameStats.count > 0;
     const [tab, setTab] = useState<"overview" | "all" | "insights">("overview");
     const [pinfall, setPinfall] = useState<{playerId: string; entries: PinfallEntry[]; failed?: boolean} | null>(null);
@@ -333,10 +238,10 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                                 <div className="bls-kpi-big-label">Scratch average</div>
                                 <div className="row g-2 mt-3">
                                     <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.gameStats.count || "--"}</div><div className="bls-kpi-mini-lbl">Games</div></div></div>
-                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.games200 || "--"}</div><div className="bls-kpi-mini-lbl">200+ Games</div></div></div>
-                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.cleanGames || "--"}</div><div className="bls-kpi-mini-lbl">Clean Games</div></div></div>
-                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.hungCount || "--"}</div><div className="bls-kpi-mini-lbl">Got Hung</div></div></div>
-                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.turkeyCount || "--"}</div><div className="bls-kpi-mini-lbl">Turkeys</div></div></div>
+                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{stats.games200}</div><div className="bls-kpi-mini-lbl">200+ Games</div></div></div>
+                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{tracked ? stats.cleanGames : "—"}</div><div className="bls-kpi-mini-lbl">Clean Games</div></div></div>
+                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{tracked ? stats.hungCount : "—"}</div><div className="bls-kpi-mini-lbl">Got Hung</div></div></div>
+                                    <div className="col-6 col-lg-4"><div className="bls-kpi-mini"><div className="bls-kpi-mini-val">{tracked ? stats.turkeyCount : "—"}</div><div className="bls-kpi-mini-lbl">Turkeys</div></div></div>
                                 </div>
                             </CardBody>
                         </Card>
@@ -346,7 +251,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                             <div className="bls-profile-card-head">League trend</div>
                             <CardBody>
                                 {appearances.some((a) => (a.stats?.gameStats.count ?? 0) > 0)
-                                    ? <LeagueTrendChart appearances={appearances} />
+                                    ? <LeagueTrendChart slices={appearanceSlicesFull ?? []} />
                                     : <p className="text-body-secondary mb-0 fs-sm">Not enough league history for a trend chart.</p>}
                             </CardBody>
                         </Card>
@@ -355,20 +260,21 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                 <div className="row g-3 mb-3">
                     <div className="col-lg-7">
                         <Card className="bls-profile-card">
-                            <div className="bls-profile-card-head">{displayName} - overall career shape</div>
-                            <CardBody><CareerRadar stats={stats} /></CardBody>
+                            <div className="bls-profile-card-head">{displayName} · conversion rates</div>
+                            <CardBody><CareerRates stats={stats} /></CardBody>
                         </Card>
                     </div>
                     <div className="col-lg-5">
                         <Card className="bls-profile-card h-100">
                             <div className="bls-profile-card-head">Career snapshot</div>
                             <CardBody>
-                                <div className="bls-radial-grid">
-                                    <RadialStat label="Strike %" value={pct(stats.strikes)} display={`${pct(stats.strikes)}%`} color={palette.series[0]} />
-                                    <RadialStat label="Spare %" value={pct(stats.spares)} display={`${pct(stats.spares)}%`} color={palette.series[1]} />
-                                    <RadialStat label="Clean" value={Math.min(100, (stats.cleanGames / Math.max(1, stats.gameStats.count)) * 100)} display={`${stats.cleanGames}`} color={palette.series[2]} />
-                                    <RadialStat label="Turkeys" value={Math.min(100, (stats.turkeyCount / Math.max(1, stats.gameStats.count)) * 25)} display={`${stats.turkeyCount}`} color={palette.series[3]} />
+                                <div className="bls-radar-callouts">
+                                    <div><strong>{intFormat.format(stats.pinfall)}</strong><span>Total pins</span></div>
+                                    <div><strong>{stats.gameStats.count ? numberFormat.format(stats.games200 / stats.gameStats.count * 100) + "%" : "—"}</strong><span>Games of 200+</span></div>
+                                    <div><strong>{tracked ? (stats.turkeyCount / tracked).toFixed(2) : "—"}</strong><span>Turkeys per tracked game</span></div>
+                                    <div><strong>{tracked ? numberFormat.format(stats.firstBallAverage) : "—"}</strong><span>First ball average</span></div>
                                 </div>
+                                <p className="small text-body-secondary mt-3">{tracked ? stats.turkeyCount + " turkeys in " + tracked + " tracked games" : "No recorded frames"}</p>
                             </CardBody>
                         </Card>
                     </div>

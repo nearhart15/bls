@@ -28,6 +28,7 @@ import {
 interface Props {
     historical: ApiHistoricalPlayer;
     importedWeeks: number;
+    sheetGames?: number;
     activeSeason: string | null;
     timeframe: ApiPlayerTimeframe;
     onTimeframeChange: (timeframe: ApiPlayerTimeframe) => void;
@@ -37,7 +38,7 @@ function dateValue(date: string): number {
     return Date.parse(`${date}T12:00:00`);
 }
 
-const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSeason, timeframe, onTimeframeChange}) => {
+const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, sheetGames, activeSeason, timeframe, onTimeframeChange}) => {
     const {theme, design} = useTheme();
     const plot = useRef<HTMLDivElement>(null);
     const pendingRange = useRef<ApiPlayerTimeframe | null>(null);
@@ -67,6 +68,10 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
         [leagueData, metric, points],
     );
 
+    const chartGames = points.reduce((total, p) => total + (p.weekGames ?? p.weekScores?.length ?? 0), 0);
+    const firstDate = points[0]?.date;
+    const lastDate = points[points.length - 1]?.date;
+    const shortRange = firstDate && lastDate && dateValue(lastDate) - dateValue(firstDate) < 86400000 * 100;
     const palette = chartPalette(theme, design);
     const timeframeLabel = API_PLAYER_TIMEFRAME_OPTIONS.find(option => option.value === timeframe)?.label ?? "Career";
     const metricOption = API_PLAYER_PROGRESS_OPTIONS.find(option => option.value === metric) ?? API_PLAYER_PROGRESS_OPTIONS[0];
@@ -131,14 +136,15 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
         },
         series: chartSeries,
         stroke: metric === "average"
-            ? {curve: ["smooth", "straight", "smooth"], width: [3, 2, 2.5]}
-            : {curve: ["smooth", "smooth"], width: [3, 2.5]},
+            ? {curve: ["straight", "straight", "straight"], width: [3, 2, 2.5]}
+            : {curve: ["stepline", "stepline"], width: [3, 2.5]},
         markers: metric === "average"
             ? {size: [2, 4, 0], strokeWidth: 0}
             : {size: [3, 0], strokeWidth: 0},
         xaxis: {
             type: "datetime",
-            labels: {datetimeUTC: false, format: "MMM yy", style: {colors: palette.text, fontSize: "11px"}},
+            tickAmount: shortRange ? Math.min(4, Math.max(1, points.length - 1)) : undefined,
+            labels: {datetimeUTC: false, format: shortRange ? "MMM d" : "MMM yy", hideOverlappingLabels: true, showDuplicates: false, style: {colors: palette.text, fontSize: "11px"}},
             axisBorder: {show: false},
             axisTicks: {show: false},
         },
@@ -178,7 +184,8 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
             <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-2">
                 <div>
                     <h2 className="h5 mb-1">Progress over time</h2>
-                    <span className="text-secondary small">{importedWeeks} Pins Go Boom league weeks · {timeframeLabel}</span>
+                    <span className="text-secondary small">{timeframeLabel} · {chartGames}{timeframe === "this-season" && sheetGames != null ? " of " + sheetGames + " sheet games charted" : " games charted"}
+                        {firstDate && lastDate && <span className="d-block">{firstDate} – {lastDate}</span>}</span>
                 </div>
                 <div
                     className="d-grid gap-2"
@@ -213,7 +220,8 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
                 </div>
             </div>
             <p className="text-secondary small mb-3">
-                Choose any player stat to see how it changed during the selected time frame. The League Avg line uses the same dates and calculation rules, so you can see how the player stacked up against the league. Totals, highs and achievement counts rebuild from the first recorded week in that range; absentee or vacant scores stay out.
+                Archive · {importedWeeks} league weeks overall. Trailing ranges end at this bowler’s latest archive date. High games use dated scores only.
+                {metric === "average" ? " League Avg weights each recorded game equally." : metric === "averageSeries" ? " League Avg weights each recorded series equally." : " League Avg is the mean across bowlers with available data."}
             </p>
             <div className="bls-surface-card p-2 p-md-3">
                 {points.length < 2 ? <p role="status" className="text-center my-4">
@@ -225,7 +233,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
                                 onClick={() => { setOverlay(!overlay); }}>League Avg {overlay ? "on" : "off"}</button>}
                             {peak && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={showPeak}
                                 onClick={() => { setShowPeak(!showPeak); }}>Show peak</button>}
-                            {change != null && <small>{firstValue?.date} → {lastValue?.date} · {change.toLocaleString("en-US", {signDisplay: "exceptZero"})}</small>}
+                            {change != null && <small>{firstValue?.date} → {lastValue?.date} · {change.toLocaleString("en-US", {signDisplay: "exceptZero", maximumFractionDigits: 1})}</small>}
                             {showPeak && peak && <span role="status">A.B.C. · {peak.date} · {metricOption.label} {peak.value?.toLocaleString()}</span>}
                         </div>
                         <Chart
@@ -236,6 +244,12 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, activeSea
                             width="100%"
                             height={390}
                         />
+                        {progress.length <= 5 && <div className="d-flex flex-wrap justify-content-between gap-2 small px-2">
+                            {progress.map(point => <span key={point.date}>
+                                {new Date(dateValue(point.date)).toLocaleDateString("en-US", {month:"short",day:"numeric"})}
+                                {" · "}<strong>{point.value == null ? "—" : point.value.toLocaleString("en-US",{maximumFractionDigits:1})}</strong>
+                            </span>)}
+                        </div>}
                     </div>
                 ) : (
                     <div className="text-secondary small text-center py-5">

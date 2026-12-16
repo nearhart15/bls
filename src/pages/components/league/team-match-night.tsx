@@ -236,11 +236,14 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
             <span>{team.name} · A.B.C. · {snapshot.date.format("MMM D")}</span>
         </p>}
         {custom && snapshot?.players && snapshot.players.length > 0 && <TeamSheetRoster number={team.number} players={snapshot.players} heading="A.B.C. season roster"/>}
+        {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
+            <p className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
+                {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
         {!custom && <dl className="bls-match-night-standing">
             <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
             <div><dt>Current rank</dt><dd>{rank}</dd></div>
-            <div><dt>Season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
-            <div><dt>Season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
+            <div><dt>BinBin season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
+            <div><dt>BinBin season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
         </dl>}
         <details className="bls-match-night-details" onToggle={event => { setDetailsOpen(event.currentTarget.open); }}>
             <summary>{custom && "BinBin · "}Season numbers &amp; trend <span aria-hidden="true" className="bb-disclosure">⌄</span></summary>
@@ -249,8 +252,8 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
                     {custom && <>
                         <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
                         <div><dt>Current rank</dt><dd>{/^[1-9]\d*$/.test(currentRank) ? currentRank : "—"}</dd></div>
-                        <div><dt>Season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
-                        <div><dt>Season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
+                        <div><dt>BinBin season points won</dt><dd>{statValue(team.pointsWonLost[0])}</dd></div>
+                        <div><dt>BinBin season points lost</dt><dd>{statValue(team.pointsWonLost[1])}</dd></div>
                     </>}
                     {seasonStats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{statValue(value)}</dd></div>)}
                 </dl>

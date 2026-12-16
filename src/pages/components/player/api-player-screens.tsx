@@ -117,7 +117,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
             ?"Historical archive unavailable; current-season data is still available."
             :timeframe==="this-season"
                 ?`Season totals from the sheet through ${sheetDate ?? "an unknown date"}. ${historicalPoints.length ? "Chart through " + historicalPoints[historicalPoints.length-1].date + "." : "No matching archive weeks for this season."}`
-                :`${timeframeLabel} · ${historicalPoints.filter(point=>(point.weekGames??0)>0).length} recorded scoring weeks`;
+                :`${timeframeLabel} archive · ${historicalPoints.filter(point=>(point.weekGames??0)>0).length} recorded scoring weeks`;
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
@@ -156,21 +156,30 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         <p className="small text-body-secondary mb-3">{archiveStatus}</p>
         {historical&&<Suspense fallback={<Loader/>}><ApiPlayerHistoryCharts
             historical={historical}
+            sheetGames={p.games}
             activeSeason={activeSeason}
             importedWeeks={indexData?.importedWeeks??0}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}
         /></Suspense>}
+        <h3 className="h5 mt-4">{timeframe === "this-season" || !historical ? "A.B.C. season totals · " + (sheetDate ?? "current sheet") : timeframeLabel + " · recorded weeks"}</h3>
+        {(timeframe === "this-season" || !historical) && <p className="small text-body-secondary mb-1">
+            Weekly sheets cover {d?.verifiedGames ?? 0} of {p.games} games. Series stats use complete nights. ≥ means at least.
+        </p>}
+        {(timeframe === "this-season" || !historical) && <details className="small text-body-secondary mb-3">
+            <summary>How averages and benchmarks work</summary>
+            Official averages drop fractional pins. Comparisons use the mean per active bowler, including substitutes. SD measures the spread. Series and milestone benchmarks include only fully covered bowlers.
+        </details>}
         <Row className="g-3 mb-3">
             {detailMetrics.map(metric=>{
                 const raw=scopedMetricValue(p,metric,timeframe,historicalSummary);
-                const summary=timeframe==="this-season"?populationSummary(players,metric):null;
+                const summary=timeframe==="this-season"?populationSummary(players.filter(row => row.games > 0 && (!(metric.label.startsWith("Known") || metric.label === "Series Bowled" || metric.label === "Avg Series") || apiStats(row)?.verifiedGames === row.games)),metric):null;
                 const display=raw==null||(metric.zeroIsMissing&&raw===0)?"—":formatMetric(raw,metric.integer);
                 return <Col xs={6} md={4} key={metric.label}>
                     <Card className="h-100 bls-profile-card"><CardBody>
-                        <div className="small text-body-secondary">{metric.label}</div>
-                        <div className="fs-4 fw-semibold">{display}</div>
-                        {summary&&<div className="small text-body-secondary mt-1" title={`Across ${summary.n} API bowlers with available data`}>League avg {formatMetric(summary.avg)} · SD {formatMetric(summary.sd)}</div>}
+                        <div className="small text-body-secondary">{metric.label === "Series Bowled" ? "Recorded series" : metric.label === "Avg Series" ? "Recorded series avg" : metric.label}</div>
+                        <div className="fs-4 fw-semibold">{(timeframe==="this-season" || !historical) && (d?.verifiedGames ?? 0)<p.games && raw != null && raw > 0 && metric.label.startsWith("Known") ? "≥ " : ""}{display}</div>
+                        {summary&&<div className="small text-body-secondary mt-1" title={`Across ${summary.n} API bowlers with available data`}>Bowler mean {formatMetric(summary.avg)} · n={summary.n} · SD {formatMetric(summary.sd)}</div>}
                     </CardBody></Card>
                 </Col>;
             })}
@@ -183,8 +192,8 @@ const apiLeaderboardMetrics: {id: ApiSort; label: string}[] = [
     {id: "handicap", label: "Handicap"},
     {id: "games", label: "Games"},
     {id: "pinfall", label: "Total pinfall"},
-    {id: "seriesCount", label: "Series bowled"},
-    {id: "averageSeries", label: "Average series"},
+    {id: "seriesCount", label: "Recorded series"},
+    {id: "averageSeries", label: "Recorded series average"},
     {id: "highGame", label: "High game"},
     {id: "highSeries", label: "High series"},
     {id: "highHandicapGame", label: "High handicap game"},
@@ -197,6 +206,8 @@ const apiLeaderboardMetrics: {id: ApiSort; label: string}[] = [
 ];
 
 function apiLeaderboardValue(player: PlayerListEntry, stat: ApiSort): number | null {
+    if ((stat.startsWith("known") || stat === "seriesCount" || stat === "averageSeries") &&
+        apiStats(player)?.verifiedGames !== player.games) return null;
     switch (stat) {
         case "average": case "games": case "pinfall": return player[stat];
         case "highGame": case "highSeries": return player[stat] || null;
@@ -242,6 +253,6 @@ export const ApiPlayerLeaderboard: FC = () => {
     </div>;
 
     const metric = apiLeaderboardMetrics.find(metric => metric.id === stat)?.label ?? "Average";
-    return <LeaderboardPodium entries={entries} metric={metric} scope="A.B.C. Data · Current sheet"
+    return <LeaderboardPodium entries={entries} metric={metric} scope={"A.B.C. Data · Current sheet" + (stat.startsWith("known") || stat === "seriesCount" || stat === "averageSeries" ? " · Complete weekly game coverage required" : "")}
         filters={filters} formatValue={value => numberFormat.format(value)} />;
 };
