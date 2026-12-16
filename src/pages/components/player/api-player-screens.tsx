@@ -120,6 +120,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
+        {historicalEntry && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)}>Explore interactive stats ↗</Link>}
         <PlayerScorecard
             name={p.name}
             source="A.B.C. Data"

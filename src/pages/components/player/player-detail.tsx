@@ -4,6 +4,7 @@ import {buildRivalryPath} from "../comparison/rivalry-data";
  */
 
 import {type FC, useEffect, useState} from "react";
+import {Link} from "react-router";
 import PlayerScorecard from "./player-scorecard";
 import {FrameLegend, FrameStrip, RecordedGame} from "../league/frame-data";
 import {Card, CardBody} from "react-bootstrap";
@@ -170,6 +171,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     return (
         <div className="bls-player-profile">
             <div className="bls-player-profile-main">
+                <Link className="btn btn-primary mb-2" to={"/studio/binbin/" + player.id}>Explore interactive stats ↗</Link>
                 <PlayerScorecard
                     name={displayName}
                     source={blsScores ? "BLS pinfall data" : "BinBin Data"}

@@ -89,7 +89,7 @@ test('all themes retain the same main menu, Stats and Utilities links and reopen
         await click('#utilities-nav');
         await click('#players-nav');
         assert.deepEqual(links('#players-nav + .dropdown-menu.show a.dropdown-item'), {
-            Players: '/player', Leaderboard: '/player/leaderboard', 'Player Compare': '/player/compare',
+            Players: '/player', 'Stat Lab': '/studio/binbin/ne1', Leaderboard: '/player/leaderboard', 'Player Compare': '/player/compare',
             'Team Compare': '/team/compare', 'Handicap Guide': '/player/handicap'
         });
         await click('#players-nav');
