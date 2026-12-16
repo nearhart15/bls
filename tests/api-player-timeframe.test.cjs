@@ -172,7 +172,7 @@ test("sparse shuffled history preserves reported handicaps and observed score hi
     assert.equal(summary.seriesCount, 1);
     assert.equal(summary.averageSeries, 300);
     assert.equal(summary.handicap, 24);
-    assert.equal(summary.highGame, 240);
+    assert.equal(summary.highGame, 200); // Ignore undated season records on absent weeks.
     assert.equal(summary.highHandicapGame, null);
     assert.equal(summary.known200Games, 1);
     assert.deepEqual(buildApiPlayerProgress(rows, "handicap").map(row => row.value), [24, null, NaN]);

@@ -1,3 +1,5 @@
+import {beerSheetFetcher} from "../data/league/beer-sheet";
+import {apiComparisonIssue} from "../data/league/league-comparison";
 import {useMyPlayer} from "./components/my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "./components/comparison/comparison-ui";
 import {type FC, useCallback, useEffect, useMemo, useState} from "react";
@@ -110,6 +112,7 @@ const TeamCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; teams: TrackedLeag
 const BinBinTeamCompare: FC = () => {
     const [params, setParams] = useSearchParams();
     const {data: leagueList, isLoading: listLoading, error: listError} = useCachedFetcher<AvailableLeagues>(leagueInfoListFetcher, LEAGUE_LIST_CACHE_CATEGORY);
+    const {data: sheet} = useCachedFetcher(beerSheetFetcher, "beer-league-import-v1");
     const availableLeagues = useMemo(() => leagueList?.seasons.flatMap(season => season.leagues.filter(league => league.hasData() && league.teams.length > 1)) ?? [], [leagueList]);
     const preferred = useMyPlayer("frame");
     const requestedLeague = params.get("league") ?? "";
@@ -143,6 +146,9 @@ const BinBinTeamCompare: FC = () => {
         setParams(next);
     };
 
+    const official = (team?: TrackedLeagueTeam) => sheet?.standings.find(s => s.number === team?.number);
+    const a = official(teamA), b = official(teamB);
+    const published = a && b && sheet && leagueDetails && !apiComparisonIssue(sheet,leagueDetails,a,b);
     if (listLoading) return <Loader/>;
     if (listError) return <ErrorDisplay message="Error loading leagues for team comparison." error={listError}/>;
     if (requestedLeague && !leagueInfo) return <ErrorDisplay message="The league in this comparison link is unavailable. Choose a league from Team League Data."/>;
@@ -158,10 +164,24 @@ const BinBinTeamCompare: FC = () => {
         <Card className="bls-profile-card mb-3 bls-fifa-panel"><CardBody>
             <Form.Label>League</Form.Label>
             <Form.Select value={leagueInfo?.id ?? ""} onChange={event => { updateSelection({league: event.target.value, a: "", b: ""}); }}>
-                {availableLeagues.map(league => <option key={league.id} value={league.id}>{league.name}</option>)}
+                {availableLeagues.map(league => <option key={league.id} value={league.id}>{league.name} · {leagueList?.seasons.find(s => s.leagues.includes(league))?.season}</option>)}
             </Form.Select>
         </CardBody></Card>
         {teamA && teamB ? <>
+            {published && <Card className="mb-3 bls-profile-card"><CardBody>
+                <strong>Official A.B.C. standings · {sheet.league?.date}</strong>
+                {[teamA,teamB].map(team => {
+                    const row = official(team)!;
+                    const [won,lost] = team.pointsWonLost;
+                    const pins = team.teamStats?.scratchPins;
+                    return <div key={team.id} className="mt-2">
+                        {row.name} · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
+                        {(won !== row.won || lost !== row.lost || pins !== row.scratchPins) &&
+                            <div className="small text-warning-emphasis">BinBin differs · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
+                    </div>;
+                })}
+            </CardBody></Card>}
+            <p className="small text-body-secondary">Comparisons below are calculated from BinBin, including team credits for absences.</p>
             <div className="bls-fifa-heads mb-3">
                 <TeamCard side="a" team={teamA} teams={teams} otherId={teamB.id ?? ""} onChange={id => { updateSelection({a: id}); }}/>
                 <div className="bls-fifa-vs"><span>VS</span><Badge pill style={{background: "#6e6e73", color: "#fff"}}>TEAM</Badge></div>

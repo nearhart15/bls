@@ -28,6 +28,7 @@ export interface PlayerLeagueAppearance {
     stats?: LeaguePlayerStats;
 }
 export interface PlayerSeasonStats {
+    frameGames: number;
     season: string;
     leagues: number;
     games: number;
@@ -325,6 +326,7 @@ function buildSeasonStats(seriesBySeason: Map<string, PlayerStats>): PlayerSeaso
         rows.push({
             season,
             leagues: 0,
+            frameGames: stats.firstBallCount / 10,
             games: stats.gameStats.count,
             average: stats.gameStats.average,
             pinfall: stats.pinfall,

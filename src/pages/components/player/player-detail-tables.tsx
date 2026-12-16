@@ -81,7 +81,7 @@ export const FullStatsGrid: FC<{stats: PlayerStats; leagueExtras?: LeaguePlayerS
             {label: "Games - Min", value: String(stats.gameStats.min || "\u2014")},
             {label: "Games - Max", value: String(stats.gameStats.max || "\u2014")},
             {label: "Games - SD", value: fmtNum(stats.gameStats.sd)},
-            {label: "200 Games", value: String(stats.games200 ?? "\u2014")},
+            {label: "200+ Games", value: String(stats.games200 ?? "\u2014")},
             {label: "300 Games", value: String(stats.games300 ?? "\u2014")},
             ...gameSlotItems,
             {label: "Series", value: String(stats.seriesStats.count || "\u2014")},
@@ -89,29 +89,29 @@ export const FullStatsGrid: FC<{stats: PlayerStats; leagueExtras?: LeaguePlayerS
             {label: "Series - Min", value: String(stats.seriesStats.min || "\u2014")},
             {label: "Series - Max", value: String(stats.seriesStats.max || "\u2014")},
             {label: "Series - SD", value: fmtNum(stats.seriesStats.sd)},
-            {label: "600 Series", value: String(stats.series600 ?? "\u2014")},
-            {label: "800 Series", value: String(stats.series800 ?? "\u2014")},
-            {label: "First Ball Average", value: fmtNum(stats.firstBallAverage)},
-            {label: "Avg pinfall / frame", value: fmtNum(stats.avgPinfallPerFrame)},
+            {label: "600+ Series", value: String(stats.series600 ?? "\u2014")},
+            {label: "800+ Series", value: String(stats.series800 ?? "\u2014")},
+            {label: "First Ball Average", value: stats.firstBallCount ? fmtNum(stats.firstBallAverage) : "—"},
+            {label: "Avg pinfall / frame", value: stats.firstBallCount ? fmtNum(stats.avgPinfallPerFrame) : "—"},
         ]},
         {group: "Pace & frames", items: [
             {label: "Avg 10th-frame marks", value: stats.tenthMarkGames ? fmtNum(stats.avgTenthMarks) : "\u2014"},
-            {label: "Splits / frame", value: fmtPct(stats.splitsOccurred)},
+            {label: "Frames with splits", value: fmtPct(stats.splitsOccurred)},
             {label: "Opens / frame", value: fmtPct(stats.opens)},
             ...paceItems(stats),
         ]},
         {group: "Conversion", items: [
-            {label: "Clean Games", value: String(stats.cleanGames ?? "\u2014")},
+            {label: "Clean Games", value: stats.firstBallCount ? String(stats.cleanGames) : "—"},
             {label: "Strikes", value: fmtPct(stats.strikes)},
             {label: "Spares", value: fmtPct(stats.spares)},
             {label: "Single Pin Spares", value: fmtPct(stats.singlePinSpares)},
-            {label: "Picked up Splits", value: fmtPct(stats.splits)},
+            {label: "Split conversion", value: fmtPct(stats.splits)},
             {label: "Opens", value: fmtPct(stats.opens)},
             {label: "Consecutive Strikes", value: fmtStreaks(stats.strikesInARow)},
-            {label: "Strike Spare Ratio", value: fmtPct(stats.strikesToSpares)},
-            {label: "Single-pin pickup avg", value: fmtNum(stats.allSinglePinsPickedUpAverage)},
-            {label: "Got hung", value: String(stats.hungCount ?? "\u2014")},
-            {label: "Turkeys", value: String(stats.turkeyCount ?? "\u2014")},
+            {label: "Strike : spare", value: stats.strikesToSpares.denominator ? stats.strikesToSpares.pct.toFixed(2) + " : 1 (" + stats.strikesToSpares.numerator + "/" + stats.strikesToSpares.denominator + ")" : "—"},
+            {label: "Projected avg if all single pins were made", value: stats.singlePinGameCount ? fmtNum(stats.allSinglePinsPickedUpAverage) : "—"},
+            {label: "Got hung", value: stats.firstBallCount ? String(stats.hungCount) : "—"},
+            {label: "Turkeys", value: stats.firstBallCount ? String(stats.turkeyCount) : "—"},
         ]},
     ];
     if (leagueExtras) {
@@ -132,7 +132,7 @@ export const FullStatsGrid: FC<{stats: PlayerStats; leagueExtras?: LeaguePlayerS
     ]});
     return (
         <div className="bls-allstats">
-            {stats.incompleteFrameData && <p className="small text-body-secondary">Some stats may be missing or incomplete as frame data is missing for some games.</p>}
+            {stats.incompleteFrameData && <p className="small text-body-secondary">Frame stats cover {stats.firstBallCount / 10} of {stats.gameStats.count} games.</p>}
             {rows.map((g) => (
                 <div key={g.group} className="bls-allstats-group">
                     <div className="bls-allstats-group-head">{g.group}</div>
@@ -140,7 +140,7 @@ export const FullStatsGrid: FC<{stats: PlayerStats; leagueExtras?: LeaguePlayerS
                         {g.items.map((it) => (
                             <div key={it.label} className="bls-allstats-cell">
                                 <div className="bls-allstats-val">{it.value}</div>
-                                <div className="bls-allstats-lbl" title={g.group === "League book" ? (it.label === "Average Booster" ? "Bowl a series of at least this number to increase average by 1 pin." : "Includes carry-over games") : it.label === "Single-pin pickup avg" ? "Potential Average if all single pin spares were picked up." : undefined}>{it.label}</div>
+                                <div className="bls-allstats-lbl" title={g.group === "League book" ? (it.label === "Average Booster" ? "Bowl a series of at least this number to increase average by 1 pin." : "Includes carry-over games") : it.label === "Projected avg if all single pins were made" ? "Potential Average if all single pin spares were picked up." : undefined}>{it.label}</div>
                             </div>
                         ))}
                     </div>
@@ -284,7 +284,7 @@ const SeasonBreakdownTable: FC<{seasons: PlayerSeasonStats[]}> = ({seasons}) => 
                 <Table className="bls-appear-table mb-0" size="sm">
                     <thead>
                         <tr>
-                            <SortHeader label="Season" sortKey="season" active={sortKey} dir={sortDir} onSort={onSort} />
+                            <SortHeader label="Season" sortKey="season" active={sortKey} dir={sortDir} onSort={onSort} className="position-sticky start-0 bg-body" />
                             <SortHeader label="Leagues" sortKey="leagues" active={sortKey} dir={sortDir} onSort={onSort} className="text-end" />
                             <SortHeader label="Games" sortKey="games" active={sortKey} dir={sortDir} onSort={onSort} className="text-end" />
                             <SortHeader label="Average" sortKey="average" active={sortKey} dir={sortDir} onSort={onSort} className="text-end" />
@@ -300,17 +300,17 @@ const SeasonBreakdownTable: FC<{seasons: PlayerSeasonStats[]}> = ({seasons}) => 
                     <tbody>
                         {sorted.map((s) => (
                             <tr key={s.season}>
-                                <td className="fw-semibold">{s.season}</td>
+                                <td className="fw-semibold position-sticky start-0 bg-body">{s.season}{s.frameGames < s.games && <small className="d-block text-nowrap">{s.frameGames}/{s.games} tracked</small>}</td>
                                 <td className="text-end">{s.leagues || "\u2014"}</td>
                                 <td className="text-end">{s.games || "\u2014"}</td>
                                 <td className="text-end">{s.games > 0 ? numberFormat.format(s.average) : "\u2014"}</td>
                                 <td className="text-end">{s.games > 0 ? s.pinfall : "\u2014"}</td>
                                 <td className="text-end">{s.games > 0 ? s.highGame : "\u2014"}</td>
                                 <td className="text-end">{s.highSeries > 0 ? s.highSeries : "\u2014"}</td>
-                                <td className="text-end">{s.games200 || "\u2014"}</td>
-                                <td className="text-end">{s.cleanGames || "\u2014"}</td>
-                                <td className="text-end">{s.hungCount || "\u2014"}</td>
-                                <td className="text-end">{s.turkeyCount || "\u2014"}</td>
+                                <td className="text-end">{s.games ? s.games200 : "—"}</td>
+                                <td className="text-end">{s.frameGames ? s.cleanGames : "—"}</td>
+                                <td className="text-end">{s.frameGames ? s.hungCount : "—"}</td>
+                                <td className="text-end">{s.frameGames ? s.turkeyCount : "—"}</td>
                             </tr>
                         ))}
                     </tbody>

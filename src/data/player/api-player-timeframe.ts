@@ -21,8 +21,8 @@ export type ApiPlayerProgressMetric =
 export const API_PLAYER_TIMEFRAME_OPTIONS: {value: ApiPlayerTimeframe; label: string}[] = [
     {value: "career", label: "Career"},
     {value: "this-season", label: "This Season"},
-    {value: "last-year", label: "Last Year"},
-    {value: "last-2-years", label: "Last 2 Years"},
+    {value: "last-year", label: "Trailing 12 months"},
+    {value: "last-2-years", label: "Trailing 24 months"},
 ];
 
 export const API_PLAYER_PROGRESS_OPTIONS: {value: ApiPlayerProgressMetric; label: string; integer?: boolean}[] = [
@@ -155,7 +155,7 @@ function createPlayerAccumulator(): PlayerAccumulator {
 
 type WeeklyPlayerStats = Pick<ApiHistoricalPlayerPoint, "weekScores" | "weekGames" | "weekPins" | "weekSeries" | "handicap">;
 
-function accumulatePlayerWeek(current: PlayerAccumulator, point: WeeklyPlayerStats, fallbackHighGame = 0): void {
+function accumulatePlayerWeek(current: PlayerAccumulator, point: WeeklyPlayerStats): void {
     const scores = (point.weekScores ?? []).filter(score => Number.isFinite(score) && score >= 0);
     if (scores.length > 0) current.hasIndividualGames = true;
     const weekGames = point.weekGames ?? scores.length;
@@ -188,9 +188,7 @@ function accumulatePlayerWeek(current: PlayerAccumulator, point: WeeklyPlayerSta
             ? hdcpSeries
             : Math.max(current.highHandicapSeries, hdcpSeries);
     }
-    if (scores.length === 0 && fallbackHighGame > 0) {
-        current.highGame = current.highGame == null ? fallbackHighGame : Math.max(current.highGame, fallbackHighGame);
-    }
+    // Season highs cannot be attributed to a dated game in this range.
 }
 
 function playerSummary(current: PlayerAccumulator): ApiPlayerTimeframeSummary {
@@ -215,7 +213,7 @@ function* playerSnapshots(points: ApiHistoricalPlayerPoint[]) {
     const ordered = [...points].sort((a, b) => pointDate(a) - pointDate(b) || a.week - b.week);
     const current = createPlayerAccumulator();
     for (const point of ordered) {
-        accumulatePlayerWeek(current, point, point.highGame);
+        accumulatePlayerWeek(current, point);
         // Player progress shows each week's reported handicap; league progress retains the last known value.
         yield {
             date: point.date,

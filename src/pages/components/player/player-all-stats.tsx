@@ -35,6 +35,9 @@ function firstBallPct(n: number): number {
 const ConversionRadar: FC<{stats: PlayerStats}> = ({stats}) => {
     const {theme, design} = useTheme();
     const narrow = useIsNarrow();
+    if (!stats.opens.denominator || !stats.spares.denominator || !stats.singlePinSpares.denominator) {
+        return <p className="small text-body-secondary">Insufficient opportunities for a conversion chart. Available rates are listed below.</p>;
+    }
     const strike = pct(stats.strikes);
     const spare = pct(stats.spares);
     const pickup = pct(stats.singlePinSpares);
@@ -68,7 +71,7 @@ const FramePinfallChart: FC<{stats: PlayerStats}> = ({stats}) => {
     const narrow = useIsNarrow();
     const values = (stats.framePinfallAvg ?? []).slice(0, 10);
     if (values.every((v) => !v)) return null;
-    const scored = values.filter((v) => v > 0);
+    const scored = values;
     const minVal = Math.min(...scored);
     const maxVal = Math.max(...scored);
     const classic = design === "classic";
@@ -107,7 +110,7 @@ const FramePinfallChart: FC<{stats: PlayerStats}> = ({stats}) => {
     return (
         <div className="bls-allstats-group">
             <div className="bls-allstats-group-head">Avg pinfall by frame</div>
-            <p className="text-body-secondary fs-sm mb-2">Green is the strongest frame, red is the weakest. Values include strike and spare bonuses credited to that frame.</p>
+            <p className="text-body-secondary fs-sm mb-2">{maxVal === minVal ? "All recorded frames are tied." : "Strongest " + values.flatMap((v,i) => v === maxVal ? ["F" + (i+1)] : []).join(", ") + " · Weakest " + values.flatMap((v,i) => v === minVal ? ["F" + (i+1)] : []).join(", ") + "."} Includes strike and spare bonuses.</p>
             <Chart key={`frame-pf-${narrow ? "sm" : "lg"}-v2`} options={options} series={[{name: "Avg pins", data: values.map((v) => Math.round(v * 10) / 10)}]} type="bar" height={narrow ? 220 : 280} width="100%" />
         </div>
     );
@@ -128,7 +131,7 @@ export const AllStatsPanel: FC<{
 }> = ({careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
     const seasons = useMemo(() => [...new Set(seasonSlicesFull.map((s) => s.season).filter(Boolean) as string[])].sort((a, b) => b.localeCompare(a)), [seasonSlicesFull]);
     const currentSeason = seasons[0] ?? "";
-    const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName])).entries()], [appearances]);
+    const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName + " · " + a.season])).entries()], [appearances]);
     const currentYear = String(new Date().getFullYear());
     const lastYear = String(Number(currentYear) - 1);
     const [timeframe, setTimeframe] = useState("career");

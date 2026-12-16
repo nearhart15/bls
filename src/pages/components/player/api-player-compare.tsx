@@ -25,7 +25,7 @@ interface Metric {
 const SCORING: Metric[] = [
     {key: "average", label: "Average", get: player => player.average},
     {key: "handicap", label: "Handicap", get: player => apiStats(player)?.handicap ?? null, integer: true, lowerIsBetter: true},
-    {key: "averageSeries", label: "Avg Series", get: player => apiStats(player)?.averageSeries ?? null},
+    {key: "averageSeries", label: "Recorded series avg", get: player => apiStats(player)?.averageSeries ?? null},
     {key: "highGame", label: "High Game", get: player => player.highGame || null, integer: true},
     {key: "highSeries", label: "High Series", get: player => player.highSeries || null, integer: true},
     {key: "highHandicapGame", label: "High Hdcp Game", get: player => apiStats(player)?.highHandicapGame || null, integer: true},
@@ -34,7 +34,7 @@ const SCORING: Metric[] = [
 
 const VOLUME: Metric[] = [
     {key: "games", label: "Games", get: player => player.games, integer: true},
-    {key: "seriesCount", label: "Series Bowled", get: player => apiStats(player)?.seriesCount ?? null, integer: true},
+    {key: "seriesCount", label: "Recorded series", get: player => apiStats(player)?.seriesCount ?? null, integer: true},
     {key: "pinfall", label: "Pinfall", get: player => player.pinfall, integer: true},
     {key: "known200Games", label: "Known 200+ Games", get: player => apiStats(player)?.known200Games ?? null, integer: true},
     {key: "known600Series", label: "Known 600+ Series", get: player => apiStats(player)?.known600Series ?? null, integer: true},
@@ -83,7 +83,7 @@ const ApiPlayerCompare: FC = () => {
     return (
         <div className="container-md bls-compare bls-fifa-compare">
             <RivalryStudio source="api" rows={rows} matchup={matchup} scopeLabel={"Current league sheet · " + (availableSeasons(players)[0] ?? "Season unavailable")}/>
-            <p className="small text-body-secondary">Only statistics published by the Arapahoe league sheet are compared.</p>
+            <p className="small text-body-secondary">A.B.C. averages drop fractional pins. Series stats use observed three-game nights. Milestones are minimums if weekly sheets are missing.</p>
             {playerA && playerB && (
                 <>
                     <div className="bls-fifa-heads mb-3">
@@ -96,6 +96,12 @@ const ApiPlayerCompare: FC = () => {
                         <CardBody>
                             <div className="bls-fifa-col">
                                 <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : tab === "volume" ? "Workload & milestones" : "Latest series"}</div>
+                                {tab !== "scoring" && [playerA, playerB].map(p => {
+                                    const info = apiStats(p);
+                                    return <div key={p.id} className="small mb-1">{p.name} · {tab === "volume"
+                                        ? (info?.verifiedGames ?? 0) + " of " + p.games + " games on weekly sheets"
+                                        : "Week " + (info?.sheet?.league?.week ?? "—") + (info?.latestGames.length ? "" : info?.latestSlots?.includes("Absent") ? " · Absent" : " · No scores")}</div>;
+                                })}
                                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} playerA={playerA} playerB={playerB} />)}
                             </div>
                         </CardBody>

@@ -48,7 +48,7 @@ interface StatDef {
 const fmtN = (v: number | null | undefined) => (v != null ? numberFormat.format(v) : "—");
 const fmtI = (v: number | null | undefined) => (v != null ? intFormat.format(v) : "—");
 const fmtP = (v: number | null | undefined) => (v != null ? `${numberFormat.format(v)}%` : "—");
-const fmtR = (v: number | null | undefined) => (v != null ? `${numberFormat.format(v)} : 1` : "—");
+const fmtR = (v: number | null | undefined) => (v != null ? `${v.toFixed(2)} : 1` : "—");
 
 const SCORING: StatDef[] = [
     {key: "average", label: "Average", format: fmtN},
@@ -64,9 +64,9 @@ const CONVERSION: StatDef[] = [
     {key: "sparePct", label: "Spare %", format: fmtP},
     {key: "singlePinPct", label: "Single-pin spare %", format: fmtP},
     {key: "openPct", label: "Open %", format: fmtP},
-    {key: "splitPct", label: "Split %", format: fmtP},
+    {key: "splitPct", label: "Split conversion %", format: fmtP},
     {key: "strikeToSparePct", label: "Strike : spare", format: fmtR},
-    {key: "singlePinPickup", label: "Single-pin avg", format: fmtN},
+    {key: "singlePinPickup", label: "Projected avg with all single pins", format: fmtN},
     {key: "cleanGames", label: "Clean games", format: fmtI},
     {key: "hungCount", label: "Got hung", format: fmtI},
     {key: "turkeyCount", label: "Turkeys", format: fmtI},
