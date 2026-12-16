@@ -1,3 +1,5 @@
+import {useLocation} from "react-router";
+import {getProfile} from "../../account-store";
 import { useMemo, useState } from "react";
 import { ChevronDown } from "react-bootstrap-icons";
 import { usePlayerIndexData } from "./player/use-player-index-data";
@@ -5,6 +7,7 @@ import { saveMyPlayer, useMyPlayer, type PlayerPair } from "./my-player";
 import { playerTeams } from "./player-teams";
 
 export default function PlayerSettings() {
+  const location=useLocation();
   const [query, setQuery] = useState("");
   const frame = usePlayerIndexData("frame");
   const api = usePlayerIndexData("api");
@@ -46,7 +49,7 @@ export default function PlayerSettings() {
   }
 
   return (
-    <details className="bls-appearance">
+    <details key={location.key} open={new URLSearchParams(location.search).get("open")==="player"} className="bls-appearance">
       <summary className="dropdown-item flex-wrap">
         My player
         <ChevronDown className="ms-auto" size={14} aria-hidden="true" />
@@ -57,6 +60,7 @@ export default function PlayerSettings() {
         </small>
       </summary>
       <div className="px-2 pb-2 d-grid gap-2">
+        <small>{getProfile()==="Guest"?"Guest choices are saved in this browser.":"Saved to your player profile."}</small>
         {(frame.error != null || api.error != null) && (
           <small role="status">
             One roster is unavailable. Try again later to match both.
@@ -95,12 +99,12 @@ export default function PlayerSettings() {
                       save(p.pair);
                     }}
                   >
-                    {p.name} · {t.name}
+                    Set as my player · {p.name} · {t.name}
                   </button>
                 ))}
               </div>
             )}
-            <label className="p-0" htmlFor="my-team">
+            <details><summary>Browse teams</summary><label className="p-0" htmlFor="my-team">
               Team
             </label>
             <select
@@ -152,7 +156,7 @@ export default function PlayerSettings() {
                       : " · A.B.C. only"}
                 </option>
               ))}
-            </select>
+            </select></details>
             {current?.pair.frame &&
               current.pair.api &&
               (current.pair.api.playerId !== savedApi?.playerId ||

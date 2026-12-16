@@ -79,6 +79,9 @@ export function frameStats(fs: Frame[]) {
     a.filter((f) => f.ballScores[1]?.[1] === "/").length;
   const opens = tries.length - spares(tries);
   return {
+    strikes: fs.length-tries.length,
+    converted: spares(tries),
+    opens,
     strike: (100 * (fs.length - tries.length)) / fs.length,
     spare: (100 * spares(tries)) / tries.length,
     single: (100 * spares(singles)) / singles.length,

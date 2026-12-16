@@ -412,7 +412,8 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
   const [game, set] = useState("");
   const selected = gs.filter((g) => !game || key(g) === game),
     fs = selected.flatMap((g) => g.frames);
-  const [info, show] = useState("");
+  const [frame, show] = useState(1);
+  const detailStats=frameStats(fs.filter(f=>f.number===frame));
   return (
     <article className="wide">
       <div className="line">
@@ -422,7 +423,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
           value={game}
           onChange={(e) => {
             set(e.target.value);
-            show("");
+            show(1);
           }}
         >
           <option value="">All detailed games</option>
@@ -436,7 +437,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
         </select>
       </div>
       <p>
-        First rack only, including frame 10 · Select a cell for sample size ·
+        First rack only, including frame 10 · Select a frame for counts ·
         Stronger shading is better
       </p>
       <div className="matrix">
@@ -446,7 +447,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
         ))}
         {(["strike", "spare", "open"] as const).map((m) => (
           <div className="contents" key={m}>
-            <span>{m === "spare" ? "Spare %" : m + " %"}</span>
+            <span>{m === "spare" ? "Convert %" : m + " %"}</span>
             {Array.from({ length: 10 }, (_, i) => {
               const f = frameStats(fs.filter((x) => x.number === i + 1)),
                 v = f[m],
@@ -462,7 +463,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
               return (
                 <button
                   key={i}
-                  aria-label={detail}
+                  aria-label={detail} aria-pressed={frame===i+1}
                   title={detail}
                   style={{
                     background: Number.isFinite(v)
@@ -470,7 +471,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
                       : undefined,
                   }}
                   onClick={() => {
-                    show(detail+" · Strikes "+pct(f.strike)+" · Spares "+pct(f.spare)+" · Opens "+pct(f.open));
+                    show(i+1);
                   }}
                 >
                   {Number.isFinite(v) ? Math.round(v) : "—"}
@@ -480,11 +481,17 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
           </div>
         ))}
       </div>
-      <p className="fs-5 fw-semibold" aria-live="polite">
-        {info ||
-          fs.length +
-            " recorded frames · Spare rate uses non-strike opportunities"}
-      </p>
+      <div className="mt-3" aria-live="polite">
+        <strong>Frame {frame} · {detailStats.n} first racks</strong>
+        {detailStats.n>0&&<>
+          <div className="frame-counts" aria-hidden="true">
+            {[detailStats.strikes,detailStats.converted,detailStats.opens].map((count,i)=>
+              <span key={i} style={{flex:count,background:["var(--lab-primary)","var(--lab-secondary)","var(--lab-third)"][i]}}/>)}
+          </div>
+          <p>{detailStats.strikes} strikes · {detailStats.converted} spares · {detailStats.opens} opens</p>
+          <strong>Spare conversion</strong> {detailStats.tries?detailStats.converted+" of "+detailStats.tries+" opportunities · "+pct(detailStats.spare):"No opportunities"}
+        </>}
+      </div>
     </article>
   );
 }

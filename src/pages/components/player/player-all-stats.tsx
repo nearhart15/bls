@@ -125,19 +125,20 @@ function seasonMatchesTimeframe(season: string, timeframe: string, lastYear: str
 
 export const AllStatsPanel: FC<{
     initialPeriod?:string;
-    onPeriod?:(value:string)=>void;
+    initialLeague?:string;
+    onFilters?:(period:string,league:string)=>void;
     careerStats: PlayerStats;
     seasonSlicesFull: PlayerSliceStats[];
     appearanceSlicesFull: PlayerSliceStats[];
     appearances: PlayerLeagueAppearance[];
-}> = ({initialPeriod,onPeriod,careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
+}> = ({initialPeriod,initialLeague,onFilters,careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
     const seasons = useMemo(() => [...new Set(seasonSlicesFull.map((s) => s.season).filter(Boolean) as string[])].sort((a, b) => b.localeCompare(a)), [seasonSlicesFull]);
     const currentSeason = seasons[0] ?? "";
     const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName + " · " + a.season])).entries()], [appearances]);
     const currentYear = String(new Date().getFullYear());
     const lastYear = String(Number(currentYear) - 1);
     const [timeframe, setTimeframe] = useState(initialPeriod || currentSeason || "career");
-    const [leagueId, setLeagueId] = useState("all");
+    const [leagueId, setLeagueId] = useState(initialLeague??"all");
     const calendarYear = timeframe === "current-year" ? currentYear : timeframe === "last-year" ? lastYear : undefined;
     const viewingCurrentSeason = currentSeason.length > 0 && timeframe === currentSeason;
     const applicableLeagueIds = useMemo(() => {
@@ -196,7 +197,7 @@ export const AllStatsPanel: FC<{
                     type="button"
                     className="bg-transparent border-0 p-0 link-primary text-decoration-underline fw-normal"
                     onClick={() => {
-                        setTimeframe(currentSeason);
+                        setTimeframe(currentSeason);onFilters?.(currentSeason,"all");
                         setLeagueId("all");
                     }}
                 >
@@ -207,7 +208,7 @@ export const AllStatsPanel: FC<{
                 <div className="bls-allstats-filters">
                     <label className="bls-allstats-filter">
                         <span>Timeframe</span>
-                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); if(!e.target.value.endsWith("-year"))onPeriod?.(e.target.value); setLeagueId("all"); }}>
+                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); onFilters?.(e.target.value,"all"); setLeagueId("all"); }}>
                             <option value="career">Career</option>
                             <option value="current-year">This calendar year ({currentYear})</option>
                             <option value="last-year">Last calendar year ({lastYear})</option>
@@ -216,7 +217,7 @@ export const AllStatsPanel: FC<{
                     </label>
                     <label className="bls-allstats-filter">
                         <span>League</span>
-                        <select className="form-select form-select-sm" value={leagueId} onChange={(e) => { setLeagueId(e.target.value); }}>
+                        <select className="form-select form-select-sm" value={leagueId} onChange={(e) => { setLeagueId(e.target.value);onFilters?.(timeframe,e.target.value); }}>
                             <option value="all">All leagues</option>
                             {leagues.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                         </select>

@@ -28,7 +28,7 @@ const Layout :FC = () => {
     const [navigationExpanded, setNavigationExpanded] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-    const isPlayerCompare = location.pathname === "/player/compare";
+    const isPlayerCompare = location.pathname === "/player/compare" || location.pathname === "/player/leaderboard";
     const linkedSource = new URLSearchParams(location.search).get("source");
     const isScoreLab = location.pathname === "/score-utils" || location.pathname === "/practice" || location.pathname === "/pinfall-input";
     const isFullLeagueInfo = location.pathname === "/beer-league" || location.pathname.startsWith("/beer-league/");

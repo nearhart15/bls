@@ -245,6 +245,9 @@ const HandicapGuide: FC = () => {
     if (slider.scoped !== scoped) {
         setSlider({scoped, pins: automatic ?? slider.pins,average:automatic==null?slider.average:String(scoped?.stats.gameStats.average.toFixed(2))});
     }
+    const [reverse,setReverse]=useState(false);
+    const valid=Boolean(slider.average.trim())&&Number(slider.average)>=0&&Number(slider.average)<=300;
+    const showResult=valid||(reverse&&!slider.average);
     const hdcp = slider.pins;
     const expected = useMemo(() => predictHandicapStats(hdcp), [hdcp]);
 
@@ -281,10 +284,10 @@ const HandicapGuide: FC = () => {
                     </p>
                     <label htmlFor="direct-average">Scratch average</label>
                     <div className="input-group mb-2"><input id="direct-average" className="form-control" type="number" min="0" max="300" step="any" value={slider.average}
-                        onChange={e=>{const average=e.target.value;setSlider({scoped,average,pins:average&&e.target.validity.valid?handicapForAverage(Number(average)):slider.pins});}}/>
+                        onChange={e=>{const average=e.target.value;setReverse(false);setSlider({scoped,average,pins:average&&e.target.validity.valid?handicapForAverage(Number(average)):slider.pins});}}/>
                     <button className="btn btn-outline-primary" disabled={automatic==null||playerAvg==null} onClick={()=>{if(automatic!=null&&playerAvg!=null)setSlider({scoped,average:playerAvg.toFixed(2),pins:automatic});}}>Use my average</button></div>
                     {!playerId && <small>Select a bowler below to use their average.</small>}
-                    {slider.average && (Number(slider.average)>300||Number(slider.average)<0)?<p role="alert">Enter an average from 0 to 300.</p>:<div className="bls-hdcp-hero mb-3 text-center">
+                    {!showResult?<p role="status">Enter an average from 0 to 300.</p>:<div className="bls-hdcp-hero mb-3 text-center">
                         <div className="bls-hdcp-hero-num tabular-nums">{hdcp}</div>
                         <div className="bls-hdcp-hero-lbl">Handicap pins</div>
                         <div className="bls-hdcp-hero-sub">
@@ -294,7 +297,7 @@ const HandicapGuide: FC = () => {
                             {scoped && scoped.label !== "career" ? ` | ${scoped.label}` : ""}
                         </div>
                     </div>}
-                    <details><summary>Reverse lookup by handicap</summary>
+                    <details onToggle={e=>{setReverse(e.currentTarget.open);}}><summary>Reverse lookup by handicap</summary>
                     <Form.Label htmlFor="hdcp-slider" className="visually-hidden">Handicap</Form.Label>
                     <Form.Range
                         id="hdcp-slider"
@@ -302,7 +305,7 @@ const HandicapGuide: FC = () => {
                         max={MAX_HANDICAP}
                         step={1}
                         value={hdcp}
-                        onChange={(e) => { setSlider({scoped,average:"", pins: normalizeHandicap(Number(e.target.value))}); }}
+                        onChange={(e) => { setReverse(true);setSlider({scoped,average:"", pins: normalizeHandicap(Number(e.target.value))}); }}
                     />
                     <div className="d-flex justify-content-between text-body-secondary fs-sm mb-3">
                         <span>0 hdcp / 210 avg</span>
@@ -359,7 +362,7 @@ const HandicapGuide: FC = () => {
                 </CardBody>
             </Card>
 
-            <Group title="Handicap math">
+            {showResult&&<><Group title="Handicap math">
                 {tile("avg", "Representative book average")}
                 {tile("hdcp", "Whole-pin handicap")}
                 {tile("hdcpGame", "Expected hdcp game")}
@@ -415,7 +418,7 @@ const HandicapGuide: FC = () => {
             </Group>
             <p className="text-body-secondary fs-sm">
                 Scorecard-frame milestones use finalized frame totals, including strike and spare bonuses, and average only games that reached the milestone.
-            </p>
+            </p></>}
         </div>
     );
 };

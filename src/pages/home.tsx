@@ -40,8 +40,8 @@ const Home: FC = () => {
           type="search"
           className="form-control flex-grow-1"
           style={{ width: 160 }}
-          aria-label="Find a bowler"
-          placeholder="Find a bowler"
+          aria-label="Search player directory"
+          placeholder="Search player directory"
         />
         <button className="btn btn-primary">Search</button>
         <Link to="/player">

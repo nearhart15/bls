@@ -12,6 +12,13 @@ test("frame summaries exclude bonus balls and show missing spare opportunities",
   assert.equal(frameStats(perfect).strike, 100);
   assert.ok(Number.isNaN(frameStats(perfect).spare));
 });
+test("frame outcomes sum to all racks and conversion only counts attempts",()=>{
+  const spare=buildFrames([...Array(9).fill(["9","/"]),["9","/","9"]])[0];
+  const open=buildFrames(Array(10).fill(["8","-"]))[0];
+  const result=frameStats([...Array(16).fill(perfect[0]),...Array(4).fill(spare),...Array(7).fill(open)]);
+  assert.deepEqual([result.strikes,result.converted,result.opens,result.n,result.tries],[16,4,7,27,11]);
+  assert.equal(result.spare.toFixed(1),"36.4");
+});
 test("date filters include endpoints, count games separately and exclude incomplete series", () => {
   const games = Array.from({ length: 12 }, (_, i) => ({
     date: ["2026-01-01", "2026-01-08", "2026-01-29", "2026-02-05"][

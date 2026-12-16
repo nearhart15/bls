@@ -28,7 +28,7 @@ interface OtherTeamsProps {
 const OtherTeams: FC<OtherTeamsProps> = ({leagueDetails, leagueDetailsLoading, children}) => {
     const [search,setSearch]=useState("");
     const term=search.trim().toLowerCase().replace(/^#/,"");
-    const matches=leagueDetails?.otherTeams?.filter(team=> String(team.number)===term || [team.name,...(team.players??[])].join(" ").toLowerCase().includes(term));
+    const matches=leagueDetails?.otherTeams?.filter(team=> term.split(/\s+/).every(word=>String(team.number)===word||[team.name,...(team.players??[])].join(" ").toLowerCase().includes(word)));
     return (
         <>
             <Card border="primary" className="mt-2 mb-2 mx-0 px-0">
@@ -40,7 +40,7 @@ const OtherTeams: FC<OtherTeamsProps> = ({leagueDetails, leagueDetailsLoading, c
                         <Container fluid>
                             <p>Coverage usually includes only opponents of our tracked teams.</p>
                             <input type="search" className="form-control" placeholder="Team number, name or bowler" aria-label="Search opponents" value={search} onChange={e=>{setSearch(e.target.value);}}/>
-                            {!matches?.length && <p role="status">No matching teams.</p>}
+                            {!matches?.length && <p role="status">No matching teams. <button className="btn btn-link" onClick={()=>{setSearch("");}}>Clear search</button></p>}
                             <Table className="table-responsive-sm">
                                 <thead>
                                     <tr>

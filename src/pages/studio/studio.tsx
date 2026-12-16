@@ -117,6 +117,8 @@ function Dashboard({
     ),
     [from, start] = useState(params.get("from") ?? ""),
     [to, end] = useState(params.get("to") ?? "");
+  const [rivalQuery,filterRival]=useState("");
+  const rivalMatches=people.filter(([k,n])=>k!==id&&n.toLowerCase().includes(rivalQuery.trim().toLowerCase()));
   const [against, compare] = useState(""),
     [tab, view] = useState(tabs[0]);
   const a = filterGames(all, range, season, from, to);
@@ -271,6 +273,7 @@ function Dashboard({
                 </option>
               ))}
           </select>
+          {search.trim()&&!people.some(([,n])=>n.toLowerCase().includes(search.trim().toLowerCase()))&&<small role="status">No matches{all.length?" · Still viewing "+all[0].name:""}</small>}
           <small>
             {archive
               ? "A.B.C. · LeagueSecretary archive"
@@ -395,7 +398,7 @@ function Dashboard({
               </p>
               <div id="studio-panels">
                 <nav className="tools" aria-label="Stat Lab views">
-                  {tabs.map((t) => (
+                  {tabs.filter(t=>t!=="Frames"||!archive).map((t) => (
                     <button
                       key={t}
                       aria-pressed={tab === t}
@@ -441,7 +444,7 @@ function Dashboard({
                                 Math.max(...a.map((g) => g.score))}
                           </strong>
                         </button>
-                        <button
+                        {!archive&&<button
                           onClick={() => {
                             go("Frames");
                           }}
@@ -454,7 +457,7 @@ function Dashboard({
                                 ? "No attempts recorded"
                                 : "Frames unavailable"}
                           </strong>
-                        </button>
+                        </button>}
                         <button
                           onClick={() => {
                             document.getElementById("slots")?.scrollIntoView();
@@ -489,11 +492,13 @@ function Dashboard({
                   {tab === "Compare" && (
                     <>
                       <article className="wide">
+                        <input type="search" className="form-control mb-2" aria-label="Search comparison bowlers" placeholder="Search comparison bowlers" value={rivalQuery} onChange={e=>{filterRival(e.target.value);}}/>
+                        {rivalQuery.trim()&&<small role="status">{rivalMatches.length? rivalMatches.length+" matching bowlers":"No matching bowlers"}{against&&rival?" · Still comparing with "+rival:""}</small>}
                         <select
                           aria-label="Compare with"
                           value={against}
                           onChange={(e) => {
-                            compare(e.target.value);
+                            compare(e.target.value);filterRival("");
                           }}
                         >
                           <option value="">Compare with…</option>
@@ -509,7 +514,7 @@ function Dashboard({
                           </optgroup>
                           <optgroup label="Bowlers">
                             {people
-                              .filter(([k]) => k !== id)
+                              .filter(person=>person[0]===against||rivalMatches.includes(person))
                               .map(([k, n]) => (
                                 <option key={k} value={k}>
                                   {n}

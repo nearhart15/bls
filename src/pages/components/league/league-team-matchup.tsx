@@ -77,7 +77,7 @@ const MatchupDisplay: FC<MatchupDisplayProps> = ({leagueDetails, matchup, teamDe
         <CardHeader className="bls-matchup-week-header fw-semibold px-2 py-1"><Stack direction="horizontal" gap={3}>
             <div>{weekPrefix} {twoDigitNumberFormat.format(matchup.week)}</div><div>{matchup.scheduledDate?.format("DD MMM")}</div>
             <div className="me-auto">{matchup.bowlDate && !matchup.bowlDate.isSame(matchup.scheduledDate, "day") && <>&nbsp;<small><Badge bg="light">{matchup.bowlDate.isBefore(matchup.scheduledDate, "day") ? "Pre-Bowl" : "Post-Bowl"}</Badge></small></>}</div>
-            <div>Lanes {twoDigitNumberFormat.format(matchup.lanes[0])} - {twoDigitNumberFormat.format(matchup.lanes[1])}</div>
+            <div>Lanes {matchup.lanes.filter(n=>n>0).map(n=>twoDigitNumberFormat.format(n)).join(" - ")||"To be assigned"}</div>
             {showPam && leagueDetails?.id && <PamAttendance leagueId={leagueDetails.id} week={matchup.week}/>}
         </Stack></CardHeader>
         <CardBody className="py-0 px-1 mb-auto">

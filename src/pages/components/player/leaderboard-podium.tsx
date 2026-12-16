@@ -1,4 +1,4 @@
-import {type CSSProperties, type ReactNode, useId} from "react";
+import {type CSSProperties, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
 import "../../../sass/leaderboard-podium.scss";
 
@@ -38,6 +38,8 @@ function PodiumValue({value}: {value: string}) {
 export function LeaderboardPodium({entries, minimum, metric, scope, formatValue, filters, lowerIsBetter}: Props) {
     const resultsId = useId();
     const ranked = rankEntries(entries);
+    const [search,setSearch]=useState("");
+    const matches=search.trim()?ranked.filter(row=>(row.name+" "+(row.team??"")).toLowerCase().includes(search.trim().toLowerCase())):[];
 
     return <div className="bls-podium">
         <header className="bls-podium-header">
@@ -62,6 +64,16 @@ export function LeaderboardPodium({entries, minimum, metric, scope, formatValue,
                 </li>)}
             </ol>
         </section>}
+        {ranked.length>0&&<div className="rank-search py-2">
+            <label className="d-block">{metric} · {minimum??1}+ games
+            <input className="form-control" type="search" aria-label="Find my rank" placeholder="Find my rank by name or team" value={search} onChange={e=>{setSearch(e.target.value);}}/></label>
+            {search.trim()&&<div role="status" style={{maxHeight:"25vh",overflowY:"auto"}}>
+            {!matches.length&&"No eligible bowler matches."}
+            {matches.map(row=><button className="btn d-block text-start" key={row.id} onClick={()=>{
+                setSearch("");
+                window.requestAnimationFrame(()=>{const target=document.getElementById(resultsId+row.id);target?.focus({preventScroll:true});target?.scrollIntoView({block:"center"});});
+            }}>#{row.rank} · {row.name} · {row.team} · {formatValue(row.value)}</button>)}</div>}
+        </div>}
         <section className="bls-podium-results" aria-labelledby={resultsId}>
             <div className="bls-podium-results-header">
                 <h2 id={resultsId}>Full rankings</h2>
@@ -70,7 +82,7 @@ export function LeaderboardPodium({entries, minimum, metric, scope, formatValue,
             {ranked.length === 0 ? <p className="bls-podium-empty">No bowlers match the selected filters.</p> : <table>
                 <thead><tr><th scope="col">Rank</th><th scope="col">Bowler</th><th scope="col">Games</th><th scope="col">{metric}</th></tr></thead>
                 <tbody>
-                    {ranked.map(entry => <tr key={entry.id}>
+                    {ranked.map(entry => <tr key={entry.id} tabIndex={-1} id={resultsId+entry.id}>
                         <td>{entry.rank}</td>
                         <th scope="row"><Link to={"/player/" + entry.id}>{entry.name}</Link>
                             {entry.team && <span className="bls-podium-team">{entry.team}</span>}

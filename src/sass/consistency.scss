@@ -77,3 +77,12 @@
  position:sticky;left:0;z-index:1;background-color:var(--bb-surface,var(--bs-body-bg));max-width:45vw;white-space:normal;
 }
 .sheet-players.compact tr > :not(:first-child,:nth-child(3),:nth-child(5)){display:none}
+
+.compact-standings {
+  .sheet-standings tr > :nth-child(n+5), .bb-division-table tr > :nth-child(n+5),.bb-division-controls + small {display:none}
+  .sheet-standings {min-width:0;width:100%}
+  .sheet-standings tr>:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+}
+.directory-search,.rank-search {position:sticky;top:0;z-index:5;background:var(--bb-surface,var(--bs-body-bg))}
+.bls-podium-results tr:focus {outline:3px solid var(--bb-accent,var(--bs-primary));outline-offset:-3px}
+.bls-perf-card:has(.directory-search),.bls-podium:has(.rank-search),.bls-profile-card:has(.directory-search){overflow:visible}

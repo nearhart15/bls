@@ -75,7 +75,7 @@ export function TeamSwitch({
             <p key={team.id} className="mb-1">
               {row.name} · Official sheet {row.won}–{row.lost} · Calculated from
               BinBin {team.pointsWonLost.join("–")}{" "}
-              <Link to={"/league/" + league.id + "/" + team.id}>
+              <Link to={"/league/" + league.id + "/" + team.id+"?focus=record"}>
                 Record details
               </Link>
             </p>

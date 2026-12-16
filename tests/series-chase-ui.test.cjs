@@ -20,7 +20,7 @@ async function fixture(t){
 test('series chase starts at600 and updates the final-game target from completed scores',async t=>{
  const v=await fixture(t);assert.equal(v.result().dataset.status,'ready');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[200,200,200]);
  await v.set('Game 1 score','195');assert.equal(v.number(),'202.5');
- await v.set('Game 2 score','205');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[200]);assert.match(v.result().textContent,/pins in Game 3/);assert.equal(v.container.querySelector('progress').value,400);assert.match(v.container.querySelector('.bls-chase-result-top').textContent,/2 \/ 3 complete/);
+ await v.set('Game 2 score','205');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[]);assert.match(v.container.textContent,/Game 3 needs 200 · 400 recorded/);assert.match(v.result().textContent,/pins in Game 3/);assert.equal(v.container.querySelector('progress').value,400);assert.match(v.container.querySelector('.bls-chase-result-top').textContent,/2 \/ 3 complete/);
 });
 test('a zero game is completed; an unreachable target offers a bounded replacement',async t=>{
  const v=await fixture(t);await v.set('Game 1 score','0');assert.equal(v.input('Game 1 score').getAttribute('aria-invalid'),'false');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'300');assert.deepEqual(v.finish(),[300,300]);

@@ -498,3 +498,8 @@ html:is([data-design="cardinal"], [data-design="burnt-orange"]) .studio header :
     font-size: 11px;
   }
 }
+
+.studio .matrix {overflow-x:auto;grid-template-columns:76px repeat(10,minmax(44px,1fr));scroll-padding-left:78px}
+.studio .matrix span {position:sticky;left:0;background:var(--bb-surface);z-index:1;font-size:.75rem;align-self:stretch;display:flex;align-items:center}
+.studio .matrix button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--lab-primary)}
+.studio .frame-counts {display:flex;height:14px;border-radius:6px;overflow:hidden;margin:.5rem 0}

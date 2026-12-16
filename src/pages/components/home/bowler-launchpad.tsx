@@ -78,14 +78,14 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
         return (
             <section className="bb-home" aria-labelledby="launchpad-title">
                 <div className="bb-home-tools">
-                    <Link to="/settings">My player</Link>
+                    <Link to="/settings?open=player">My player</Link>
                     <span><Calendar3 aria-hidden="true"/>{season || "Season overview"}</span>
                     <details ref={switcher}
                         onToggle={event => {
                             if (event.currentTarget.open) event.currentTarget.querySelector("input")?.focus();
                         }}
                         onKeyDown={event => { if (event.key === "Escape") closeSwitcher(); }}>
-                        <summary><Search aria-hidden="true"/>Switch bowler</summary>
+                        <summary><Search aria-hidden="true"/>Change bowler</summary>
                         {finder}
                     </details>
                 </div>

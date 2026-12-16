@@ -3,7 +3,7 @@ import {beerSheetFetcher} from "../data/league/beer-sheet";
 import {apiComparisonIssue} from "../data/league/league-comparison";
 import {useMyPlayer} from "./components/my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "./components/comparison/comparison-ui";
-import {type FC, useCallback, useEffect, useMemo} from "react";
+import {type FC, useCallback, useEffect, useMemo,useState} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
 import {Link, useSearchParams} from "react-router";
 
@@ -103,9 +103,11 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; opponent?: T
 
 const TeamCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; teams: TrackedLeagueTeam[]; otherId: string; onChange: (id: string) => void}> = ({side, team, teams, otherId, onChange}) => {
     const color = side === "a" ? COLOR_A : COLOR_B;
+    const [query,setQuery]=useState("");
     return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<>{team.name}</>} metadata={<><span>{team.currentRank || "Team"}</span><span>{display(team.teamStats?.average ?? null)} avg</span></>}>
-        <Form.Select size="sm" className="bls-fifa-change" value={team.id} onChange={event => { onChange(event.target.value); }} style={{borderColor: color}}>
-                {teams.map(candidate => <option key={candidate.id} value={candidate.id} disabled={candidate.id === otherId}>{candidate.name}</option>)}
+        <input className="form-control form-control-sm" aria-label={"Find team "+side} placeholder="Team # or name" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/>
+        <Form.Select aria-label={"Team "+side} size="sm" className="bls-fifa-change" value={team.id} onChange={event => { onChange(event.target.value);setQuery(""); }} style={{borderColor: color}}>
+                {teams.filter(c=>c.id===team.id||("#"+c.number+" "+c.name).toLowerCase().includes(query.trim().toLowerCase())).map(candidate => <option key={candidate.id} value={candidate.id} disabled={candidate.id === otherId}>#{candidate.number} {candidate.name} · BinBin</option>)}
             </Form.Select>
     </ComparisonCard>;
 };
@@ -178,7 +180,7 @@ const BinBinTeamCompare: FC = () => {
                     const [won,lost] = team.pointsWonLost;
                     const pins = team.teamStats?.scratchPins;
                     return <div key={team.id} className="mt-2">
-                        <Link to={"/league/"+leagueInfo?.id+"/"+team.id}>{row.name} · Record details</Link> · Official sheet · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
+                        <Link to={"/league/"+leagueInfo?.id+"/"+team.id+"?focus=record"}>{row.name} · Record details</Link> · Official sheet · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
                         {(won !== row.won || lost !== row.lost || pins !== row.scratchPins) &&
                             <div className="small text-warning-emphasis">Calculated from BinBin · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
                     </div>;

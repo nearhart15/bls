@@ -88,7 +88,7 @@ const Player: FC = () => {
     if (playerId === "handicap") return <HandicapGuide />;
     if (playerId?.startsWith("api-")) return <ApiPlayerDetail key={playerId} playerId={playerId} />;
 
-    if (source === "api") {
+    if ((playerId==="leaderboard"?compareSource:source) === "api") {
         if (playerId === "leaderboard") return <ApiPlayerLeaderboard />;
         if (playerId) return <ApiPlayerDetailBridge key={playerId} playerId={playerId} />;
         return <div className="container-md">{myStats}<ApiPlayerList /></div>;

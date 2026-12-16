@@ -38,8 +38,22 @@ test('API directory team selection filters players and All teams restores them',
         await click([...container.querySelectorAll('.dropdown-item')].find(item => item.textContent === 'All teams'));
         assert.deepEqual(names(), ['Amy', 'Ben', 'Cal']);
         assert.equal(team.checked, false);
+        const {useLocation}=require('react-router');
+        function Route(){return React.createElement('output',null,useLocation().search);}
+        await act(async()=>root.render(React.createElement(MemoryRouter,{key:'search',initialEntries:['/player?q=Amy']},React.createElement(ApiPlayerList),React.createElement(Route))));
+        assert.deepEqual(names(),['Amy']);
+        await click([...container.querySelectorAll('button')].find(b=>b.textContent==='Clear filters'));
+        assert.equal(container.querySelector('output').textContent,'');
+        assert.deepEqual(names(),['Amy','Ben','Cal']);
     } finally {
         await act(async () => root.unmount());
         restoreDom();
     }
+});
+
+test('date-specific series stats distinguish absences, incomplete nights and missing handicaps',()=>{
+    const {nightValues}=load('src/pages/components/player/comparison-nights.tsx');
+    assert.deepEqual(nightValues({scores:[150,192,237]}),[579,193,237,150,null]);
+    assert.deepEqual(nightValues({scores:[],absent:true}),[null,null,null,null,null]);
+    assert.deepEqual(nightValues({scores:[0,100]}),[null,50,100,0,null]);
 });

@@ -42,13 +42,6 @@ const VOLUME: Metric[] = [
     {key: "known700Series", label: "Known 700+ Series", get: player => apiStats(player)?.known700Series ?? null, integer: true},
 ];
 
-const LATEST: Metric[] = [
-    {key: "latestSeries", label: "Latest Series", get: player => apiStats(player)?.latestSeries ?? null, integer: true},
-    {key: "latestAverage", label: "Latest Series Avg", get: player => apiStats(player)?.latestAverage ?? null},
-    {key: "latestHighGame", label: "Latest High Game", get: player => apiStats(player)?.latestHighGame ?? null, integer: true},
-    {key: "latestLowGame", label: "Latest Low Game", get: player => apiStats(player)?.latestLowGame ?? null, integer: true},
-    {key: "latestHandicapSeries", label: "Latest Hdcp Series", get: player => apiStats(player)?.latestHandicapSeries ?? null, integer: true},
-];
 
 function teamName(player: PlayerListEntry): string {
     return player.appearanceSlices[0]?.teamName ?? "Substitute";
@@ -64,7 +57,7 @@ const CompareBar: FC<{metric: Metric; playerA: PlayerListEntry; playerB: PlayerL
 };
 const PlayerCard: FC<{side: "a" | "b"; player: PlayerListEntry}> = ({side, player}) => (
     <ComparisonCard side={side} badge={<>{display(player.average)}</>} name={player.name}
-        metadata={<><span>{teamName(player)}</span><span>{integerFormat.format(player.games)} games</span></>}>{null}</ComparisonCard>
+        metadata={<><span>{teamName(player)}</span><span>{integerFormat.format(player.games)} season games</span></>}>{null}</ComparisonCard>
 );
 
 const ApiPlayerCompare: FC = () => {
@@ -76,7 +69,7 @@ const ApiPlayerCompare: FC = () => {
     const idA = matchup.a?.id ?? "", idB = matchup.b?.id ?? "";
     const playerA = players.find(player => player.id === idA);
     const playerB = players.find(player => player.id === idB);
-    const activeMetrics = tab === "scoring" ? SCORING : tab === "volume" ? VOLUME : LATEST;
+    const activeMetrics = tab === "scoring" ? SCORING : VOLUME;
 
     if (isLoading) return <Loader />;
     if (error != null) return <ErrorDisplay message="Error loading A.B.C. player comparison." error={error} />;
@@ -93,21 +86,19 @@ const ApiPlayerCompare: FC = () => {
                         <PlayerCard side="b" player={playerB}/>
                     </div>
                     <ComparisonTabs<TabId> active={tab} onChange={setTab} tabs={[["scoring","Scoring"],["volume","Volume"],["latest","Latest Series"]]}/>
-                    {tab==="latest"&&<SheetNights a={playerA} b={playerB}/>}
+                    {tab==="latest"?<SheetNights a={playerA} b={playerB}/>:
                     <Card className="bls-profile-card bls-fifa-panel">
                         <CardBody>
                             <div className="bls-fifa-col">
-                                <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : tab === "volume" ? "Workload & milestones" : "Latest league week · "+(apiStats(playerA)?.sheet?.league?.date??"")}</div>
+                                <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : "Workload & milestones"}</div>
                                 {tab !== "scoring" && [playerA, playerB].map(p => {
                                     const info = apiStats(p);
-                                    return <div key={p.id} className="small mb-1">{p.name} · {tab === "volume"
-                                        ? (info?.verifiedGames ?? 0) + " of " + p.games + " games on weekly sheets"
-                                        : "Week " + (info?.sheet?.league?.week ?? "—") + (info?.latestGames.length ? "" : info?.latestSlots?.includes("Absent") ? " · Absent" : " · No scores")}</div>;
+                                    return <div key={p.id} className="small mb-1">{p.name} · {info?.verifiedGames ?? 0} of {p.games} games on weekly sheets</div>;
                                 })}
                                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} playerA={playerA} playerB={playerB} />)}
                             </div>
                         </CardBody>
-                    </Card>
+                    </Card>}
                 </>
             )}
         </div>

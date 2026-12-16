@@ -1,3 +1,4 @@
+import {ComparisonBar} from "../comparison/comparison-ui";
 import { normalizeResultsDate } from "../../../data/utils/source-freshness";
 import { useState } from "react";
 import {
@@ -14,10 +15,16 @@ interface Night {
   date: string;
   scores: number[];
   absent?: boolean;
+  handicapSeries?:number|null;
 }
 interface Side {
   name: string;
   nights: Night[];
+}
+export function nightValues(row?:Night){
+    if(!row?.scores.length)return [null,null,null,null,null];
+    const sum=row.scores.reduce((a,b)=>a+b,0);
+    return [row.scores.length===3?sum:null,sum/row.scores.length,Math.max(...row.scores),Math.min(...row.scores),row.handicapSeries??null];
 }
 function Nights({ a, b, latest }: { a: Side; b: Side; latest?: string }) {
   const [shared, select] = useState(false);
@@ -31,6 +38,7 @@ function Nights({ a, b, latest }: { a: Side; b: Side; latest?: string }) {
         ),
       )
     : (latest ?? dates[0]);
+  const [left,right]=[a,b].map(side=>nightValues(side.nights.find(n=>n.date===date)));
   return (
     <section className="card p-3 mb-3">
       <div className="d-flex gap-2 flex-wrap">
@@ -72,6 +80,11 @@ function Nights({ a, b, latest }: { a: Side; b: Side; latest?: string }) {
               </div>
             );
           })}
+          {latest && <div className="bls-fifa-col mt-3">
+            {["Series","Game average","High game","Low game","Handicap series"].map((label,i)=>
+              <ComparisonBar key={label} label={label} valueA={left[i]} valueB={right[i]} format={n=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:2})}/>)}
+            <small>— means unavailable for this date. Series require three games.</small>
+          </div>}
         </div>
       ) : (
         <p role="status">No matching night in the available records.</p>
@@ -96,12 +109,13 @@ export function SheetNights({
     return {
       name: p.name,
       nights: [
-        ...rows,
+        ...rows.filter(row=>row.date!==latest),
         ...(latest
           ? [
               {
                 date: latest,
                 scores: apiStats(p)?.latestGames ?? [],
+                handicapSeries:apiStats(p)?.latestHandicapSeries,
                 absent: Boolean(
                   slots?.length && slots.every((x) => x === "Absent"),
                 ),

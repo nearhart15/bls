@@ -1,6 +1,6 @@
 import {useReplay} from "../replay";
 import {jumpToScoreboard} from "./jump-to-scoreboard";
-import {type FC, type ReactNode, useId, useState} from "react";
+import {type FC, type ReactNode, useEffect, useId, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
 import {beerSheetFetcher, type BeerLeagueData} from "../../../data/league/beer-sheet";
@@ -101,7 +101,7 @@ function PublishedBriefing(props: BriefingProps) {
 
 const TeamMatchNight: FC<TeamMatchNightProps> = props => {
     const custom = useDesign() !== undefined;
-    const needsSheet = props.leagueOngoing && (custom || !/^[1-9]\d*$/.test(props.team.currentRank.trim()));
+    const needsSheet = props.leagueOngoing;
     return needsSheet ? <PublishedBriefing {...props} custom={custom}/> : <TeamBriefing {...props} custom={custom}/>;
 };
 
@@ -131,12 +131,18 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
     const hasSchedule = team.matchups.some(matchup => matchup.scheduledDate?.isValid());
     const currentRank = team.currentRank.trim();
     const standing = snapshot?.standing;
+    useEffect(()=>{
+        if(!standing||!window.location.hash.includes("focus=record"))return;
+        const target=document.getElementById("record-note")??document.getElementById("team-record");
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"center"});
+    },[standing]);
     const rank = /^[1-9]\d*$/.test(currentRank) ? currentRank : snapshot ? <span>
         {snapshot.standing.place}
         <span className="visually-hidden">{snapshot.standing.division ? ` in ${snapshot.standing.division} division` : ""} as of {snapshot.date.format("MMM D, YYYY")}</span>
     </span> : "—";
     const jump = hasSchedule && <button type="button" className="bls-match-night-jump" onClick={jumpToScoreboard}>
-        Jump to current week <span aria-hidden="true">↓</span>
+        {pendingMatchups.length?"Pending result · W"+Math.max(...pendingMatchups.map(m=>m.week)):"Jump to current week"} <span aria-hidden="true">↓</span>
     </button>;
     const seasonStats = [
         ["Starting average", team.teamStats?.average],
@@ -148,7 +154,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
     ] as const;
 
     return <section className="bls-match-night" aria-labelledby={titleId}>
-        <header className="bls-match-night-heading">
+        <header tabIndex={-1} id="team-record" className="bls-match-night-heading">
             <div>
                 <p className="bls-match-night-kicker">{custom ? [`Team ${team.number}`, standing?.division, snapshot?.leagueName ?? league?.name].filter(Boolean).join("  /  ") : `Team briefing · #${team.number}`}</p>
                 <h2 id={titleId}>{team.name ?? "Your team"}</h2>
@@ -170,7 +176,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
             {jump}
         </div>}
         {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
-            <p className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
+            <p id="record-note" tabIndex={-1} className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
                 {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
         <div className="d-flex flex-wrap gap-2 mb-2">
             {[lastMatchup,nextMatchup].map((match,index)=>match && <button key={match.week} type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{

@@ -1,3 +1,9 @@
+import {normalizeResultsDate} from "../../../data/utils/source-freshness";
+import {useSearchParams} from "react-router";
+function profileDate(value?:string|null){
+    const date=normalizeResultsDate(value);
+    return date?new Date(date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):undefined;
+}
 import {useDirectory, useDirectoryField, useEligibility, thresholds} from "./directory-state";
 import {canonicalPlayerId} from "../../../data/player/api-identity";
 import PlayerScorecard from "./player-scorecard";
@@ -44,7 +50,7 @@ const[sort,setSort]=useDirectoryField<ApiPlayerListSort>("apiSort","average");
 const[sortDir,setSortDir]=useDirectoryField<SortDir>("apiDir","desc");
 const[selectedTeams,setSelectedTeams]=useDirectoryField<string[]>("teams",[]);
 const[expanded,expand]=useDirectoryField("expanded","");
-const teams=useMemo(()=>Array.from(new Set((data??[]).map(teamName))).sort((a,b)=>a.localeCompare(b)),[data]);const onSort=(k:ApiPlayerListSort)=>{if(k===sort)setSortDir(c=>c==="asc"?"desc":"asc");else{setSort(k);setSortDir(k==="name"||k==="team"?"asc":"desc");}};const players=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=(data??[]).filter(p=>selectedTeams.length===0||selectedTeams.includes(teamName(p))).filter(p=>!q||`${p.name} ${teamName(p)}`.toLocaleLowerCase().includes(q)).sort((a,b)=>compare(a,b,sort,sortDir));return rows;},[data,query,sort,sortDir,selectedTeams]);if(isLoading)return <Loader/>;if(error!=null)return <ErrorDisplay message="Error loading API player stats." error={error}/>;return <div><Card className="bls-profile-card bls-dropdown-card"><CardBody className="d-flex flex-wrap gap-2 align-items-center justify-content-between"><div><strong>{title}</strong> <Badge bg="secondary" pill>{players.length} {players.length===1?"bowler":"bowlers"}</Badge></div><div className="d-flex flex-wrap gap-2">{(query||selectedTeams.length>0)&&<button className="btn btn-sm btn-outline-secondary" onClick={()=>{setQuery("");setSelectedTeams([]);}}>Clear filters</button>}
+const teams=useMemo(()=>Array.from(new Set((data??[]).map(teamName))).sort((a,b)=>a.localeCompare(b)),[data]);const onSort=(k:ApiPlayerListSort)=>{if(k===sort)setSortDir(c=>c==="asc"?"desc":"asc");else{setSort(k);setSortDir(k==="name"||k==="team"?"asc":"desc");}};const players=useMemo(()=>{const q=query.trim().toLocaleLowerCase();const rows=(data??[]).filter(p=>selectedTeams.length===0||selectedTeams.includes(teamName(p))).filter(p=>!q||`${p.name} ${teamName(p)}`.toLocaleLowerCase().includes(q)).sort((a,b)=>compare(a,b,sort,sortDir));return rows;},[data,query,sort,sortDir,selectedTeams]);if(isLoading)return <Loader/>;if(error!=null)return <ErrorDisplay message="Error loading API player stats." error={error}/>;return <div><Card className="bls-profile-card bls-dropdown-card"><CardBody className="directory-search d-flex flex-wrap gap-2 align-items-center justify-content-between"><div><strong>{title}</strong> <Badge bg="secondary" pill>{players.length} {players.length===1?"bowler":"bowlers"}</Badge></div><div className="d-flex flex-wrap gap-2">{(query||selectedTeams.length>0)&&<button className="btn btn-sm btn-outline-secondary" onClick={()=>{setQuery("");setSelectedTeams([]);}}>Clear filters</button>}
 <Form.Control aria-label="Search bowler or team" size="sm" type="search" placeholder="Search bowler or team" value={query} onChange={e=>{setQuery(e.target.value);}} style={{maxWidth:240}}/><TeamFilter teams={teams} selected={selectedTeams} onChange={setSelectedTeams} idPrefix="api-team" size="sm"/></div></CardBody><div className="bls-api-mobile-sort"><Form.Select aria-label="Sort A.B.C. players by" value={sort} onChange={e=>{const key=e.target.value as ApiPlayerListSort;setSort(key);setSortDir(key==="name"||key==="team"?"asc":"desc");}}>{[["name","Bowler"],["team","Team"],["average","Average"],["handicap","Handicap"],["games","Games"],["pinfall","Pins"],["highGame","High game"],["highSeries","High series"],["latestSeries","Latest series"]].map(([key,label])=><option key={key} value={key}>{label}</option>)}</Form.Select><Form.Select aria-label="A.B.C. player sort order" value={sortDir} onChange={e=>{setSortDir(e.target.value as SortDir);}}><option value="desc">Descending</option><option value="asc">Ascending</option></Form.Select></div><div className="table-responsive"><Table size="sm" className="bls-api-player-table mb-0 align-middle"><thead><tr><th>#</th><SortHeader label="Bowler" sortKey="name" active={sort} dir={sortDir} onSort={onSort}/><SortHeader label="Team" sortKey="team" active={sort} dir={sortDir} onSort={onSort}/><SortHeader label="Avg" sortKey="average" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="Hdcp" sortKey="handicap" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="Games" sortKey="games" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="Pins" sortKey="pinfall" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="HG" sortKey="highGame" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="HS" sortKey="highSeries" active={sort} dir={sortDir} onSort={onSort} className="text-end"/><SortHeader label="Latest" sortKey="latestSeries" active={sort} dir={sortDir} onSort={onSort} className="text-end"/></tr></thead><tbody>{players.length===0&&<tr><td colSpan={10} className="text-center py-4">No bowlers match the filters.</td></tr>}{players.map((p,i)=><tr key={p.id} data-expanded={expanded===p.id}><td>{i+1}</td><td><Link className="bls-link fw-semibold" to={`/player/${p.id}`}>{p.name}</Link>
 <button type="button" className="btn btn-sm d-sm-none float-end" aria-label={"Details for "+p.name} aria-expanded={expanded===p.id} onClick={()=>{expand(expanded===p.id?"":p.id);}}>{expanded===p.id?"Less":"More"}</button></td><td>{teamName(p)}</td><td className="text-end fw-semibold">{p.average!=null?numberFormat.format(p.average):"—"}</td><td className="text-end">{apiStats(p)?.handicap??"—"}</td><td className="text-end">{p.games||"—"}</td><td className="text-end">{p.pinfall.toLocaleString()}</td><td className="text-end">{p.highGame||"—"}</td><td className="text-end">{p.highSeries||"—"}</td><td className="text-end">{apiStats(p)?.latestSeries??"—"}</td></tr>)}</tbody></Table></div></Card></div>;};
 
@@ -112,7 +118,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
 
     const a=p.appearanceSlices[0],d=apiStats(p),players=data??[];
     const slots = d?.latestSlots ?? d?.latestGames ?? [];
-    const sheetDate = d?.sheet?.league?.date;
+    const sheetDate = profileDate(d?.sheet?.league?.date);
     const prior = d && !d.latestGames.length ? recent[0] : undefined;
     const absent = slots.length > 0 && slots.every(score => score === "Absent");
     const lastPlayedDate = prior ? new Date(prior.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
@@ -126,13 +132,13 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         :indexError||historyError||!historical
             ?"Historical archive unavailable; current-season data is still available."
             :timeframe==="this-season"
-                ?`Season totals from the sheet through ${sheetDate ?? "an unknown date"}. ${historicalPoints.length ? "Chart through " + historicalPoints[historicalPoints.length-1].date + "." : "No matching archive weeks for this season."}`
+                ?`Season totals from the sheet through ${sheetDate ?? "an unknown date"}. ${historicalPoints.length ? "Chart through " + profileDate(historicalPoints[historicalPoints.length-1].date) + "." : "No matching archive weeks for this season."}`
                 :`${timeframeLabel} archive · ${historicalPoints.filter(point=>(point.weekGames??0)>0).length} recorded scoring weeks`;
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
         {historicalEntry && historical && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)+(timeframe==="career"||!gameCount?"?period=Career":timeframe==="this-season"?"":"?period=Custom&from="+(historicalPoints[0]?.date??"")+"&to="+(historicalPoints[historicalPoints.length-1]?.date??""))}>{timeframe!=="this-season"?"Explore archive · "+timeframeLabel:gameCount ? "Explore "+gameCount+" archived games · through "+new Date(String(through)+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "No current games · Explore career archive"} ↗</Link>}
-        {historical && <p>Season archive · {gameCount} of {p.games} games available. {p.games>0 && <>Calculated season average · {(p.pinfall/p.games).toFixed(2)} ({p.pinfall.toLocaleString()} pins)</>}</p>}
+        {historical && <p>Season archive · {gameCount} of {p.games} games available. {through && <>Through {profileDate(through)}.</>}</p>}
         <PlayerScorecard
             name={p.name}
             source={"A.B.C. Data · "+(sheetDate??"current sheet")}
@@ -141,6 +147,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
             recordsLabel="Season records · current sheet"
             records={[
                 {label: "Official sheet average", value: p.average != null ? numberFormat.format(p.average) : "—"},
+                {label:"Calculated average",value:p.games>0?(p.pinfall/p.games).toFixed(2):"—"},
                 {label: "Games bowled", value: p.games.toLocaleString()},
                 {label: "High game", value: p.highGame > 0 ? p.highGame.toLocaleString() : "—"},
                 {label: "High series", value: p.highSeries > 0 ? p.highSeries.toLocaleString() : "—"},
@@ -229,17 +236,21 @@ function apiLeaderboardValue(player: PlayerListEntry, stat: ApiSort): number | n
 
 export const ApiPlayerLeaderboard: FC = () => {
     const {data, isLoading, error} = usePlayerIndexData("api");
-    const [stat, setStat] = useState<ApiSort>("average");
-    const [minGames, setMinGames] = useEligibility();
+    const [params,setParams]=useSearchParams();
+    const regular=params.get("roster")==="regular";
+    const [stat, setStat] = useState<ApiSort>(()=>apiLeaderboardMetrics.find(m=>m.id===params.get("metric"))?.id??"average");
+    const [minimum,updateMinimum]=useEligibility();
+    const minGames=regular?1:minimum;
+    function setMinGames(n:number){updateMinimum(n);if(regular)setParams({source:"api"},{replace:true});}
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
     const teams = useMemo(() => [...new Set((data ?? []).map(teamName))].sort((a, b) => a.localeCompare(b)), [data]);
     const entries = useMemo(() => (data ?? [])
-        .filter(player => player.games >= minGames && (selectedTeams.length === 0 || selectedTeams.includes(teamName(player))))
+        .filter(player => (!regular||apiStats(player)?.sheet?.teamNumber!=null)&&player.games >= minGames && (selectedTeams.length === 0 || selectedTeams.includes(teamName(player))))
         .flatMap(player => {
             const value = apiLeaderboardValue(player, stat);
             return value != null && Number.isFinite(value) ? [{id: player.id, name: player.name, games: player.games, team: teamName(player), value}] : [];
         })
-        .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)), [data, minGames, selectedTeams, stat]);
+        .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)), [data, regular, minGames, selectedTeams, stat]);
 
     if (isLoading) return <Loader />;
     if (error != null) return <ErrorDisplay message="Error loading A.B.C. leaderboard." error={error} />;
@@ -264,6 +275,6 @@ export const ApiPlayerLeaderboard: FC = () => {
     </div>;
 
     const metric = apiLeaderboardMetrics.find(metric => metric.id === stat)?.label ?? "Average";
-    return <LeaderboardPodium entries={entries} minimum={minGames} metric={metric} scope={"A.B.C. Data · Current sheet" + (stat.startsWith("known") || stat === "seriesCount" || stat === "averageSeries" ? " · Complete weekly game coverage required" : "")}
+    return <LeaderboardPodium entries={entries} minimum={minGames} metric={metric} scope={"A.B.C. Data · Current sheet" +(regular?" · Regular roster only · Change minimum to include substitutes":"")+ (stat.startsWith("known") || stat === "seriesCount" || stat === "averageSeries" ? " · Complete weekly game coverage required" : "")}
         filters={filters} formatValue={value => numberFormat.format(value)} />;
 };

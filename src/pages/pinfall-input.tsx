@@ -351,12 +351,13 @@ function eligibleLeagues(index:Awaited<ReturnType<typeof leagueInfoListFetcher>>
     return index.seasons.flatMap(season => season.leagues).filter(league => league.hasData() && pinfallLeagueIsOnOrAfter(league.id, FIRST_PINFALL_LEAGUE_ID) && league.teams.some(team => isFocusTeam(team.name)));
 }
 export default function PinfallInput() {
+    const [attempt,retry]=useState(0);
     const [availability,status]=useState("Checking league availability…");
     useEffect(()=>{
         let active=true;
         void leagueInfoListFetcher().then(index=>{if(active)status(eligibleLeagues(index).length?"":"Waiting for Winter 2026–27");}).catch(()=>{if(active)status("Couldn’t check availability. Refresh to retry.");});
         return ()=>{active=false;};
-    },[]);
+    },[attempt]);
     const [exportOnly, setExportOnly] = useState(false);
     const [token, setToken] = useState("");
     const [password, setPassword] = useState("");
@@ -384,7 +385,8 @@ export default function PinfallInput() {
         <Card className="bls-profile-card"><CardBody>
             <h2 className="h5">Scorekeepers</h2>
             <p>Review games on this device, then download a file for the league owner. No sign-in is required.</p>
-            {availability&&<p role="status">{availability}</p>}<Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking||Boolean(availability)}>Enter scores</Button>
+            {availability&&<><p role="status">{availability}</p><p>Entry opens when a qualifying league publishes scores for a tracked team.</p>
+            <Button className="me-2" variant="outline-secondary" disabled={availability.startsWith("Checking")} onClick={()=>{status("Checking league availability…");retry(n=>n+1);}}>Check again</Button></>}<Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking||Boolean(availability)}>Enter scores</Button>
             <details className="mt-4"><summary>Repository owner · review and publish</summary>
             <p className="mt-2">Use your own GitHub token only. Never share it with scorekeepers.</p>
             <Form onSubmit={event => { void unlock(event); }}>

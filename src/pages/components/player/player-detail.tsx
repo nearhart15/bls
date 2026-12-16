@@ -83,7 +83,7 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
     const next = games.findIndex((game, index) => index > selected && playedGame(game));
     const target = next < 0 ? first : next;
     return <>
-        <div className="bb-game-picker" role="group" aria-label="Select game">
+        <div className="bb-game-picker sticky-top bg-body" role="group" aria-label="Select game">
             {games.map((game, i) => <button key={i} type="button" aria-pressed={i === selected}
                 disabled={!playedGame(game)} onClick={() => { setSelected(i); }}>
                 Game {i + 1}
@@ -110,7 +110,10 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
 
 /** Browse the same dated records that feed the player's career statistics. */
 export function PlayerFrameHistory({sessions,initialSeason}: {sessions: PlayerPerformanceSession[]; initialSeason?:string}) {
-    const available = sessions.filter(session => session.games?.some(playedGame));
+    const [seasonOnly,restrict]=useState(false);
+    const history=sessions.filter(session=>session.games?.some(playedGame));
+    const newest=history[0]?.season;
+    const available=seasonOnly?history.filter(item=>item.season===newest):history;
     const [selected,setSelected]=useState(()=>initialSeason?Math.max(0,available.findIndex(item=>item.season===initialSeason)):0);
     const session = available[selected] ?? available[0];
     if (!session?.games) return null;
@@ -119,7 +122,7 @@ export function PlayerFrameHistory({sessions,initialSeason}: {sessions: PlayerPe
     const priorSeries = Math.max(...earlier.filter(item => item.stats.seriesStats.count).map(item => item.stats.seriesStats.max));
     return <section className="bb-frame-history" aria-label="BinBin scorecards">
         <header>
-            <h2>Scorecard · All history</h2>
+            <h2>Scorecard · {seasonOnly?newest:"All history"}</h2>
             <select className="form-select" aria-label="BinBin series" value={available.indexOf(session)}
                 onChange={event => { setSelected(Number(event.target.value)); }}>
                 {[...new Set(available.map(s=>s.season))].map(season=><optgroup key={season} label={season||"Other"}>{available.map((item, i) => item.season===season && <option key={i} value={i}>
@@ -128,6 +131,11 @@ export function PlayerFrameHistory({sessions,initialSeason}: {sessions: PlayerPe
                 </option>)}</optgroup>)}
             </select>
         </header>
+        <div className="d-flex flex-wrap align-items-center gap-2 my-2">
+            <button className="btn btn-outline-primary btn-sm" disabled={selected>=available.length-1} onClick={()=>{setSelected(selected+1);}}>Previous night</button>
+            <button className="btn btn-outline-primary btn-sm" disabled={!selected} onClick={()=>{setSelected(selected-1);}}>Next night</button>
+            {newest&&<label><input type="checkbox" checked={seasonOnly} onChange={e=>{restrict(e.target.checked);setSelected(0);}}/> {newest} only</label>}
+        </div>
         <div className="bb-frame-summary">
             <span>BinBin · Scratch scores · {session.games.some(hasFrames) ? "Running total below each frame" : "Frame details unavailable"}</span>
             <span>Average <strong>{numberFormat.format(session.stats.gameStats.average)}</strong></span>
@@ -146,6 +154,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
 
     const {player, careerStats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
     const current = seasonSlicesFull?.find(slice => slice.season && slice.stats.gameStats.count > 0);
+    const [allFilters,setAllFilters]=useState<{period:string;league:string}>();
     const [periodKey, setPeriod] = useState(current?.season ?? "career");
     const overview = seasonSlicesFull?.find(slice=>slice.season===periodKey);
     const stats = overview?.stats ?? careerStats;
@@ -193,8 +202,9 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     </div>
                 </div>
                 {tab==="overview" && <>
+                {allFilters?.period.endsWith("-year")&&<p>Overview shows {period}. Your calendar year is saved under All stats.</p>}
                 {current && <select aria-label="Overview timeframe" className="form-select w-auto d-inline-block me-2 mb-2" value={periodKey}
-                    onChange={event => { setPeriod(event.target.value); }}>
+                    onChange={event => { setPeriod(event.target.value);setAllFilters(undefined); }}>
                     {seasonSlicesFull?.map(s=>s.season&&<option key={s.season} value={s.season}>{s===current&&"Current season · "}{s.season}</option>)}
                     <option value="career">Career</option>
                 </select>}
@@ -235,7 +245,8 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     <InsightsPanel name={displayName} sessions={data.performanceSessions ?? []} />
                 )}
                 {tab === "all" && (
-                    <AllStatsPanel initialPeriod={periodKey} onPeriod={setPeriod}
+                    <AllStatsPanel initialPeriod={allFilters?.period??periodKey} initialLeague={allFilters?.league}
+                        onFilters={(period,league)=>{setAllFilters({period,league});if(!period.endsWith("-year"))setPeriod(period);}}
                         careerStats={careerStats}
                         seasonSlicesFull={seasonSlicesFull ?? []}
                         appearanceSlicesFull={appearanceSlicesFull ?? []}

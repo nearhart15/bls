@@ -1,3 +1,5 @@
+import {playerTeams} from "../player-teams";
+import {apiPlayerListFetcher} from "../../../data/player/api-player-data";
 import {useDirectory,useDirectoryField} from "./directory-state";
 import {aggregateSlices as mergeSlices} from "../../../data/player/slice-stats";
 import {SortHeader} from "../sort-header";
@@ -180,12 +182,20 @@ const PlayerList: FC<PlayerListProps> = ({
     const currentSeasonLabel = useMemo(() => (data ? resolveCurrentSeason(data) : ""), [data]);
     const lastSeasonLabel = useMemo(() => (data ? availableSeasons(data)[1] : undefined), [data]);
     const lastYearLabel = String(new Date().getFullYear() - 1);
+    const {data:sheet}=useCachedFetcher(apiPlayerListFetcher,PLAYER_INDEX_CACHE_CATEGORY+"-api",undefined,Boolean(query.trim())&&!lockScope);
+    const aliases=useMemo(()=>{
+        const names=new Map<string,string>();
+        if(query.trim()&&sheet&&data)for(const team of playerTeams(data,sheet)){
+            for(const {name,pair} of team.players)if(pair.api&&pair.frame)names.set(pair.frame.playerId,name);
+        }
+        return names;
+    },[data,sheet,query]);
     const sorted = useMemo(() => {
         if (!data) return [];
         const pinDefaultOrder = !explicitSort;
         return toDisplayRows(data, scope)
             .filter((row) => {
-                if(!lockScope&&!row.name.toLowerCase().includes(query.trim().toLowerCase())) return false;
+                if(!lockScope&&!(row.name+" "+(aliases.get(row.id)??"")).toLowerCase().includes(query.trim().toLowerCase())) return false;
                 if (includeFirstNames?.length && !firstNameMatches(row.name, includeFirstNames)) return false;
                 if (excludeFirstNames?.length && firstNameMatches(row.name, excludeFirstNames)) return false;
                 return true;
@@ -197,11 +207,11 @@ const PlayerList: FC<PlayerListProps> = ({
                 }
                 return compareRows(a, b, sortKey, sortDir, pinDefaultOrder);
             });
-    }, [data, query, lockScope, preferredId, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
+    }, [data, aliases, query, lockScope, preferredId, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
 
     return (
         <Card className="mb-0 h-100 bls-perf-card">
-            <CardHeader className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <CardHeader className="directory-search d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <span>{title}</span>
                 {!lockScope && <><input type="search" className="form-control w-auto" placeholder="Find a bowler" aria-label="Find a bowler" value={query} onChange={e=>{setQuery(e.target.value);}}/>
                 {(query||scope!==defaultScope)&&<button className="btn btn-sm btn-outline-secondary" onClick={()=>{setScope(defaultScope);setQuery("");}}>Clear filters</button>}</>}
@@ -284,7 +294,7 @@ const PlayerList: FC<PlayerListProps> = ({
                         </thead>
                         <tbody>
                             {sorted.length === 0 && (
-                                <tr><td colSpan={10} className="text-center text-body-secondary py-4">No bowlers with games in this scope.</td></tr>
+                                <tr><td colSpan={10} className="text-center text-body-secondary py-4">{query?"No matching bowler here. Try A.B.C. Data for the full league roster.":"No bowlers with games in this scope."}</td></tr>
                             )}
                             {sorted.map((p, idx) => {
                                 const delta = performanceDelta(p);
@@ -328,7 +338,7 @@ const PlayerList: FC<PlayerListProps> = ({
                 </div>
                 <div className="bls-player-cards">
                     {sorted.length === 0 && (
-                        <div className="text-center text-body-secondary py-4">No bowlers with games in this scope.</div>
+                        <div className="text-center text-body-secondary py-4">{query?"No matching bowler here. Try A.B.C. Data for the full league roster.":"No bowlers with games in this scope."}</div>
                     )}
                     {sorted.map((p, idx) => {
                         const delta = performanceDelta(p);

@@ -2,7 +2,7 @@ import {TeamSwitch,useTeamTab} from "./team-switch";
 import {useMyPlayer} from "../my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "../comparison/comparison-ui";
 import {beerSheetFetcher as fetchApiTeams, type BeerStanding as ApiStanding, type BeerPlayer as ApiRosterPlayer, type BeerLeagueData as ApiLeagueData} from "../../../data/league/beer-sheet";
-import {type FC, useCallback, useMemo} from "react";
+import {type FC, useCallback, useMemo,useState} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
 import {Link, useSearchParams} from "react-router";
 import {LEAGUE_DETAILS_CACHE_CATEGORY, LEAGUE_LIST_CACHE_CATEGORY, leagueDetailsFetcher, leagueInfoListFetcher} from "../../../data/league/league-api";
@@ -94,11 +94,13 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: ApiStanding; players: ApiRoster
     </Card>;
 };
 
-const TeamCard: FC<{side: "a" | "b"; team: ApiStanding; teams: ApiStanding[]; otherNumber: number; onChange: (number: number) => void}> = ({side, team, teams, otherNumber, onChange}) => {
+const TeamCard: FC<{side: "a" | "b"; team: ApiStanding; teams: ApiStanding[]; tracked:Set<number>; otherNumber: number; onChange: (number: number) => void}> = ({side, team, teams, tracked, otherNumber, onChange}) => {
+    const [query,setQuery]=useState("");
     const color = side === "a" ? COLOR_A : COLOR_B;
     return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<>{team.name}</>} metadata={<><span>{team.division} · #{team.place}</span><span>{integerFormat.format(team.average)} avg</span></>}>
-        <Form.Select size="sm" className="bls-fifa-change" value={team.number} onChange={event => { onChange(Number(event.target.value)); }} style={{borderColor: color}}>
-                {teams.map(candidate => <option key={candidate.number} value={candidate.number} disabled={candidate.number === otherNumber}>{candidate.name}</option>)}
+        <input className="form-control form-control-sm" aria-label={"Find team "+side} placeholder="Team # or name" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/>
+        <Form.Select aria-label={"Team "+side} size="sm" className="bls-fifa-change" value={team.number} onChange={event => { onChange(Number(event.target.value));setQuery(""); }} style={{borderColor: color}}>
+                {teams.filter(c=>c.number===team.number||("#"+c.number+" "+c.name).toLowerCase().includes(query.trim().toLowerCase())).map(candidate => <option key={candidate.number} value={candidate.number} disabled={candidate.number === otherNumber}>#{candidate.number} {candidate.name}{tracked.has(candidate.number)?" · BinBin":""}</option>)}
             </Form.Select>
     </ComparisonCard>;
 };
@@ -137,6 +139,8 @@ const ApiTeamCompare: FC = () => {
 
     if (isLoading || contextLoading) return <Loader/>;
     if (error) return <ErrorDisplay message="Error loading A.B.C. team comparison data." error={error}/>;
+    const league=context?.league;
+    const tracked=new Set(teams.filter(row=>league&&data&&league.teams.some(t=>t.number===row.number&&t.teamStats)&&teams.some(other=>other!==row&&!apiComparisonIssue(data,league,row,other))).map(row=>row.number));
     const linkedNumbers = params.has("a") || params.has("b");
     const comparisonIssue = requestedLeague&&contextError ? "The league in this comparison link is unavailable."
         : requestedLeague&&data && context?.league ? apiComparisonIssue(data, context.league, teamA, teamB)
@@ -156,9 +160,9 @@ const ApiTeamCompare: FC = () => {
         {comparisonIssue ? <Card className="bls-profile-card"><CardBody><p role="status">{comparisonIssue}</p><Link to="/team/compare?source=api">Choose teams from the current A.B.C. sheet</Link></CardBody></Card> : teamA && teamB ? <>
             <TeamSwitch api league={context?.league} sheet={data??undefined} a={teamA} b={teamB} tab={tab}/>
             <div className="bls-fifa-heads mb-3">
-                <TeamCard side="a" team={teamA} teams={teams} otherNumber={teamB.number} onChange={number => { updateSelection("a", number); }}/>
+                <TeamCard tracked={tracked} side="a" team={teamA} teams={teams} otherNumber={teamB.number} onChange={number => { updateSelection("a", number); }}/>
                 <div className="bls-fifa-vs"><span>VS</span><Badge pill style={{background: "#6e6e73", color: "#fff"}}>A.B.C.</Badge></div>
-                <TeamCard side="b" team={teamB} teams={teams} otherNumber={teamA.number} onChange={number => { updateSelection("b", number); }}/>
+                <TeamCard tracked={tracked} side="b" team={teamB} teams={teams} otherNumber={teamA.number} onChange={number => { updateSelection("b", number); }}/>
             </div>
             <ComparisonTabs<TabId> active={tab} onChange={setTab} tabs={[["scoring","Scoring"],["record","League Record"],["roster","Rosters"]]}/>
             {tab === "roster" ? (() => {
