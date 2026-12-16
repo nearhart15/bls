@@ -3,7 +3,7 @@ import {mergeStats} from "../../../data/player/merge-stats";
  * Handicap guide - expected stats vs an optional bowler
  */
 
-import {type FC, type ReactNode, useCallback, useEffect, useMemo, useState} from "react";
+import {type FC, type ReactNode, useCallback, useMemo, useState} from "react";
 import {Card, CardBody, Form} from "react-bootstrap";
 
 import {
@@ -207,10 +207,8 @@ const SCOPE_OPTIONS: {id: HdcpScope; label: string; hint: string}[] = [
 ];
 
 const HandicapGuide: FC = () => {
-    const [hdcp, setHdcp] = useState(36);
     const [playerId, setPlayerId] = useState("");
     const [scope, setScope] = useState<HdcpScope>("career");
-    const expected = useMemo(() => predictHandicapStats(hdcp), [hdcp]);
 
     const listFetcher = useCallback(() => buildFullPlayerList(), []);
     const {data: list} = useCachedFetcher<PlayerListEntry[]>(listFetcher, PLAYER_INDEX_CACHE_CATEGORY);
@@ -238,10 +236,14 @@ const HandicapGuide: FC = () => {
         return actualHandicapStats(scoped.stats);
     }, [playerId, scoped]);
 
-    useEffect(() => {
-        if (!playerId || !scoped) return;
-        if (scoped.stats.gameStats.count > 0) setHdcp(handicapForAverage(scoped.stats.gameStats.average));
-    }, [playerId, scope, scoped]);
+    const automatic = playerId && scoped && scoped.stats.gameStats.count > 0
+        ? handicapForAverage(scoped.stats.gameStats.average) : undefined;
+    const [slider, setSlider] = useState({scoped, pins: automatic ?? 36});
+    if (slider.scoped !== scoped) {
+        setSlider({scoped, pins: automatic ?? slider.pins});
+    }
+    const hdcp = slider.pins;
+    const expected = useMemo(() => predictHandicapStats(hdcp), [hdcp]);
 
     const selectedName = players.find((p) => p.id === playerId)?.name;
     const showActual = Boolean(actual);
@@ -291,7 +293,7 @@ const HandicapGuide: FC = () => {
                         max={MAX_HANDICAP}
                         step={1}
                         value={hdcp}
-                        onChange={(e) => { setHdcp(normalizeHandicap(Number(e.target.value))); }}
+                        onChange={(e) => { setSlider({scoped, pins: normalizeHandicap(Number(e.target.value))}); }}
                     />
                     <div className="d-flex justify-content-between text-body-secondary fs-sm mb-3">
                         <span>0 hdcp / 210 avg</span>

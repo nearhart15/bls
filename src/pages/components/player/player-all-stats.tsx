@@ -4,7 +4,7 @@ import {mergeStats} from "../../../data/player/merge-stats";
  * Filterable all-stats panel © 2026
  */
 
-import {type FC, useEffect, useMemo, useState} from "react";
+import {type FC, useMemo, useState} from "react";
 import Chart from "../charts/safe-chart";
 import type {ApexOptions} from "apexcharts";
 import {Card, CardBody} from "react-bootstrap";
@@ -126,7 +126,7 @@ export const AllStatsPanel: FC<{
     appearanceSlicesFull: PlayerSliceStats[];
     appearances: PlayerLeagueAppearance[];
 }> = ({careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
-    const seasons = [...new Set(seasonSlicesFull.map((s) => s.season).filter(Boolean) as string[])].sort((a, b) => b.localeCompare(a));
+    const seasons = useMemo(() => [...new Set(seasonSlicesFull.map((s) => s.season).filter(Boolean) as string[])].sort((a, b) => b.localeCompare(a)), [seasonSlicesFull]);
     const currentSeason = seasons[0] ?? "";
     const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName])).entries()], [appearances]);
     const currentYear = String(new Date().getFullYear());
@@ -161,11 +161,9 @@ export const AllStatsPanel: FC<{
         [allLeagues, applicableLeagueIds]
     );
 
-    useEffect(() => {
-        if (leagueId !== "all" && !applicableLeagueIds.has(leagueId)) {
-            setLeagueId("all");
-        }
-    }, [applicableLeagueIds, leagueId]);
+    if (leagueId !== "all" && !applicableLeagueIds.has(leagueId)) {
+        setLeagueId("all");
+    }
 
     const selected = useMemo(() => {
         const candidates = calendarYear ? appearanceSlicesFull.map(s => ({...s, season: calendarYear, stats: s.calendarStats?.[calendarYear] ?? new PlayerStats()})) : appearanceSlicesFull;

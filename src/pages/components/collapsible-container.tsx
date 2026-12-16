@@ -15,7 +15,7 @@
  */
 
 import * as React from "react";
-import {useEffect, useMemo} from "react";
+import {useMemo} from "react";
 import {Link} from "react-router";
 import {CardBody, Collapse} from "react-bootstrap";
 import {ChevronDown, ChevronLeft} from "react-bootstrap-icons";
@@ -31,13 +31,12 @@ export interface CollapsibleContainerProps {
     alwaysShowToggle?: boolean;
 }
 export function CollapsibleContainer({ children, headerTitle, divId, currentBreakpoint, hideBelowBreakpoint, alwaysShowToggle = false }: CollapsibleContainerProps): React.ReactNode {
-    const [open, setOpen] = React.useState(true);
-
-    useEffect(() => {
-        if (isBreakpointSmallerThan(currentBreakpoint, hideBelowBreakpoint)) {
-            setOpen(false);
-        }
-    }, [currentBreakpoint, hideBelowBreakpoint]);
+    const compact = isBreakpointSmallerThan(currentBreakpoint, hideBelowBreakpoint);
+    const [panel, setPanel] = React.useState({currentBreakpoint, hideBelowBreakpoint, open: !compact});
+    const {open} = panel;
+    if (panel.currentBreakpoint !== currentBreakpoint || panel.hideBelowBreakpoint !== hideBelowBreakpoint) {
+        setPanel({currentBreakpoint, hideBelowBreakpoint, open: !compact && open});
+    }
 
     // Create toggle bar visibility classes: https://getbootstrap.com/docs/5.3/utilities/display/#hiding-elements
     const tbvc = useMemo(() => {
@@ -57,7 +56,7 @@ export function CollapsibleContainer({ children, headerTitle, divId, currentBrea
     return (
         <>
             <CardBody className={`my-0 pt-1 pb-0 ${alwaysShowToggle ? "d-block" : tbvc}`}>
-                <Link onClick={() => { setOpen(!open); }} to={`#${divId}`} aria-expanded={open} aria-controls={divId} data-toggle="collapse">
+                <Link onClick={() => { setPanel({...panel, open: !open}); }} to={`#${divId}`} aria-expanded={open} aria-controls={divId} data-toggle="collapse">
                     <span className={`fs-6 lh-sm ${open && !alwaysShowToggle ? 'd-none' : ''}`}>{headerTitle}</span>
                     <span className="float-end">{open ? <ChevronDown width={12} height={12}/> : <ChevronLeft width={12} height={12}/>}</span>
                 </Link>
