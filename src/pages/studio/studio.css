@@ -1,15 +1,9 @@
 .studio {
-  --mint: #47e6c0;
-  --border: #2b4257;
-  --dim: #aec3d6;
-  color-scheme: dark;
-  background: #081420;
-  color: #f3f8ff;
-  font:
-    15px/1.5 system-ui,
-    sans-serif;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  font: 15px/1.5 var(--bls-font);
   font-variant-numeric: tabular-nums;
-  border-radius: 22px;
+  border-radius: var(--bls-radius-lg);
   padding: clamp(12px, 2.5vw, 30px);
   margin: 12px auto 48px;
   max-width: 1280px;
@@ -19,17 +13,17 @@
   min-width: 0;
 }
 .studio header {
-  background:
-    radial-gradient(ellipse at 95% 20%, #15504f, transparent 62%), #102337;
+  background: linear-gradient(120deg, var(--bb-surface), var(--bb-tint));
   padding: 20px;
-  border-radius: 16px;
-  border: 1px solid var(--border);
+  border-radius: var(--bls-radius);
+  border: 1px solid var(--bb-line);
 }
 .studio h1,
 .studio h2,
 .studio h3 {
-  color: #f5fbff;
-  font-weight: 750;
+  color: var(--bb-text);
+  font-family: var(--bb-display);
+  font-weight: var(--bb-weight, 800);
   letter-spacing: -0.04em;
   line-height: 1.2;
   margin: 0 0 8px;
@@ -45,12 +39,12 @@
 }
 .studio p,
 .studio small {
-  color: var(--dim);
+  color: var(--bb-muted);
   font-size: 13px;
   margin: 9px 0;
 }
 .studio header > div:first-child small {
-  color: var(--mint);
+  color: var(--bb-accent);
   letter-spacing: 0.17em;
   font-weight: bold;
   font-size: 11px;
@@ -69,14 +63,14 @@
 .studio button,
 .studio select,
 .studio input[type="date"],
-.studio a {
+.studio header a {
   display: inline-block;
   max-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: #122639;
-  color: #e7f3ff;
-  font: 600 13px/1.4 system-ui;
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bls-radius-sm);
+  background: var(--bb-panel);
+  color: var(--bb-text);
+  font: 600 13px/1.4 var(--bls-font);
   padding: 10px 12px;
   transition:
     background 0.18s,
@@ -90,24 +84,34 @@
 .studio button:hover,
 .studio a:hover,
 .studio select:hover {
-  border-color: #75cfbc;
+  border-color: var(--bb-accent);
 }
 .studio button:disabled {
   opacity: 0.5;
 }
 .studio button[aria-pressed="true"],
-.studio a[aria-current] {
-  color: var(--mint);
-  border-color: #47e6c099;
-  background: #143e40;
+.studio header a[aria-current] {
+  color: var(--bb-text);
+  border-color: var(--bb-accent);
+  background: var(--bb-tint);
 }
-.studio .accent {
-  background: var(--mint);
-  color: #092a29;
+.studio button.accent {
+  background: var(--bb-accent);
+  color: var(--bb-on-accent);
 }
 .studio :focus-visible {
-  outline: 3px solid #ffb764;
+  outline: 3px solid var(--bb-accent);
   outline-offset: 2px;
+}
+/* Match the full-color headers and active controls of the two lane designs. */
+html:is([data-design="cardinal"], [data-design="burnt-orange"]) .studio :is(header, .filters button[aria-pressed="true"], nav button[aria-pressed="true"], button.accent, header a[aria-current]) {
+  background: var(--lane-color);
+  border-color: var(--lane-deep);
+  color: white;
+}
+html:is([data-design="cardinal"], [data-design="burnt-orange"]) .studio header :is(h1, small, a[aria-current]) {
+  color: inherit;
+  border-color: currentColor;
 }
 .studio .filters {
   padding: 16px 0;
@@ -121,9 +125,10 @@
   gap: 6px;
 }
 .studio .kpis > div {
-  background: #122639;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-line);
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--bls-radius);
 }
 .studio .kpis strong {
   font-size: clamp(20px, 2.25vw, 32px);
@@ -131,7 +136,7 @@
   letter-spacing: -0.04em;
 }
 .studio .kpis > div:nth-child(2) strong {
-  color: var(--mint);
+  color: var(--bb-accent);
 }
 .studio nav {
   padding: 10px 0 15px;
@@ -155,9 +160,9 @@
   grid-column: 1/-1;
 }
 .studio article {
-  background: #0e1e2e;
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-line);
+  border-radius: var(--bls-radius);
   padding: clamp(12px, 2vw, 22px);
   height: 100%;
 }
@@ -167,8 +172,8 @@
   overflow: visible;
 }
 .studio text {
-  fill: #b4ccdd;
-  font: 14px system-ui;
+  fill: var(--bb-muted);
+  font: 14px var(--bls-font);
 }
 .studio .timeline {
   touch-action: pan-y;
@@ -185,17 +190,17 @@
 .studio .insights button {
   text-align: left;
   padding: 16px;
-  background: linear-gradient(125deg, #173549, #0e2531);
+  background: var(--bb-surface);
 }
 .studio .insights strong {
   display: block;
-  color: var(--mint);
+  color: var(--bb-accent);
   font-size: 19px;
   margin-top: 6px;
 }
 .studio .track {
   height: 10px;
-  background: #253a4e;
+  background: var(--bls-surface-3);
   border-radius: 8px;
   position: relative;
 }
@@ -203,13 +208,14 @@
   height: 100%;
   border-radius: 8px;
   display: block;
-  background: var(--mint);
+  background: var(--lab-primary);
   transition: width 0.5s;
 }
 .studio .track b {
   position: absolute;
   top: 0;
-  background: white;
+  background: var(--bb-text);
+  box-shadow: 0 0 0 1px var(--bb-surface);
   width: 2px;
   height: 100%;
   opacity: 0.6;
@@ -225,11 +231,11 @@
   display: flex;
   gap: 3px;
   margin: 16px 0 32px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--bb-line);
   background: repeating-linear-gradient(
     to top,
     transparent 0 35px,
-    #233848 35px 36px
+    var(--bb-line) 35px 36px
   );
 }
 .studio .bins div {
@@ -249,7 +255,7 @@
 }
 .studio input[type="range"] {
   width: 100%;
-  accent-color: var(--mint);
+  accent-color: var(--bb-accent);
 }
 .studio label {
   display: block;
@@ -269,13 +275,20 @@
   text-transform: capitalize;
   text-align: left;
 }
+.studio .series-key {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+}
 .studio .matrix button {
   padding: 15px 0;
   border: 0;
   font-size: 15px;
 }
 .studio .matrix button:hover {
-  outline: 2px solid white;
+  outline: 2px solid var(--bb-accent);
 }
 .studio .duel {
   display: grid;
@@ -310,12 +323,13 @@
 }
 
 .studio .deck button[aria-pressed="true"] {
-  outline: 3px solid white;
-  color: white;
+  outline: 3px solid var(--bb-accent);
+  outline-offset: 2px;
+  color: var(--bb-text);
 }
 .studio .deck small {
   display: block;
-  color: white;
+  color: inherit;
   margin: 0;
 }
 .studio .race {
@@ -472,13 +486,6 @@
   .studio article {
     padding: 16px;
   }
-}
-.studio a[aria-current],
-.studio header a[aria-current] {
-  color: var(--mint) !important;
-}
-.studio header a {
-  color: #ddeaff !important;
 }
 .studio .timeline g[transform] text {
   font-size: 14px;

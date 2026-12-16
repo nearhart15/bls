@@ -93,11 +93,7 @@ function DeckView({
                 }}
                 style={{
                   background: Number.isFinite(rate)
-                    ? "hsl(" +
-                      (conversion ? 164 : 35) +
-                      " 70% " +
-                      (18 + rate * 40) +
-                      "%)"
+                    ? `color-mix(in srgb, var(--lab-primary) ${rate * 32}%, var(--bb-surface))`
                     : undefined,
                 }}
               >
@@ -277,7 +273,10 @@ export function Race({ games, id }: { games: Game[]; id: string }) {
                 <i
                   style={{
                     width: (100 * p.value) / high + "%",
-                    background: p.id === id ? "#ffb764" : "#43dabc",
+                    background:
+                      p.id === id
+                        ? "var(--lab-secondary)"
+                        : "var(--lab-primary)",
                   }}
                 />
               </div>

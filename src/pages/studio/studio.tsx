@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { useTheme } from "../components/theme";
+import { chartPalette } from "../components/charts/chart-theme";
 import { Link, useParams } from "react-router";
 import {
   loadGames,
@@ -74,6 +76,14 @@ function Dashboard({
   archive: boolean;
   pinError: boolean;
 }) {
+  const { theme, design } = useTheme();
+  const { series } = chartPalette(theme, design);
+  const palette = {
+    "--lab-primary": series[0],
+    "--lab-secondary": series[1],
+    "--lab-third": series[2],
+    "--lab-rival": series[3],
+  } as CSSProperties;
   const people = [...new Map(games.map((g) => [g.id, g.name]))].sort((a, b) =>
     a[1].localeCompare(b[1]),
   );
@@ -152,7 +162,7 @@ function Dashboard({
     </p>
   );
   return (
-    <section className="studio" aria-label="Stat Lab">
+    <section className="studio" aria-label="Stat Lab" style={palette}>
       <header>
         <div className="line">
           <div>

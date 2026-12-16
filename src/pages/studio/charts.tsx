@@ -18,7 +18,11 @@ export interface Data {
   b: Game[];
   rival: string;
 }
-const colors = ["#47e6c0", "#ffb764", "#b49aff"];
+const colors = [
+  "var(--lab-primary)",
+  "var(--lab-secondary)",
+  "var(--lab-third)",
+];
 export function Timeline({ a, b, rival }: Data) {
   const [zoom, setZoom] = useState([0, a.length - 1]),
     [start, drag] = useState<number | null>(null),
@@ -69,7 +73,6 @@ export function Timeline({ a, b, rival }: Data) {
             <button
               key={n}
               disabled={a.length < n}
-              style={{ color: colors[i] }}
               aria-pressed={windows.includes(n)}
               onClick={() => {
                 toggle(
@@ -79,6 +82,11 @@ export function Timeline({ a, b, rival }: Data) {
                 );
               }}
             >
+              <span
+                className="series-key"
+                style={{ background: colors[i] }}
+                aria-hidden="true"
+              />
               {n} avg
             </button>
           ))}
@@ -102,8 +110,8 @@ export function Timeline({ a, b, rival }: Data) {
         </div>
       </div>
       <p>
-        Drag across games to zoom · Select a dot to inspect · Gold rings mark
-        200+ · Star marks range high
+        Drag across games to zoom · Select a dot to inspect · Rings mark 200+ ·
+        Star marks range high
       </p>
       <svg
         className="timeline"
@@ -137,7 +145,7 @@ export function Timeline({ a, b, rival }: Data) {
       >
         {[0, 50, 100, 150, 200, 250, 300].map((v) => (
           <g key={v}>
-            <path d={"M45 " + y(v) + "h760"} stroke="#2a4156" />
+            <path d={"M45 " + y(v) + "h760"} stroke="var(--bb-line)" />
             <text x="6" y={y(v) + 5}>
               {v}
             </text>
@@ -146,13 +154,15 @@ export function Timeline({ a, b, rival }: Data) {
         {band && (
           <polygon
             points={[...edge(1), ...edge(-1).reverse()].join(" ")}
-            fill="#60dbca22"
+            fill={colors[0]}
+            fillOpacity={0.14}
           />
         )}
         <polyline
           points={games.map((p, i) => x(i) + "," + y(p.score)).join(" ")}
           fill="none"
-          stroke="#9fbad744"
+          stroke="var(--bb-muted)"
+          strokeOpacity={0.35}
         />
         {[5, 10, 20].map(
           (n, j) =>
@@ -174,7 +184,7 @@ export function Timeline({ a, b, rival }: Data) {
         )}
         {other.length > 0 && (
           <polyline
-            stroke="#ff89ad"
+            stroke="var(--lab-rival)"
             strokeWidth="2.5"
             strokeDasharray="5 3"
             fill="none"
@@ -194,8 +204,8 @@ export function Timeline({ a, b, rival }: Data) {
               cx={x(i)}
               cy={y(p.score)}
               r={ix === i ? 6 : 3.6}
-              fill={ix === i ? "white" : "#47e6c0"}
-              stroke={p.score >= 200 ? "#ffc974" : "#112c3d"}
+              fill={ix === i ? "var(--bb-text)" : colors[0]}
+              stroke={p.score >= 200 ? colors[2] : "var(--bb-surface)"}
               strokeWidth="1.6"
             />
             {p.score === best && (
@@ -207,7 +217,7 @@ export function Timeline({ a, b, rival }: Data) {
         ))}
         <path
           d={"M" + x(ix) + " 24V246"}
-          stroke="white"
+          stroke="var(--bb-text)"
           strokeDasharray="3 4"
           opacity=".55"
         />
@@ -220,7 +230,13 @@ export function Timeline({ a, b, rival }: Data) {
             ")"
           }
         >
-          <rect width="88" height="24" rx="6" fill="#193849" stroke="#47e6c0" />
+          <rect
+            width="88"
+            height="24"
+            rx="6"
+            fill="var(--bb-surface)"
+            stroke="var(--bb-accent)"
+          />
           <text x="44" y="17" textAnchor="middle">
             G{g.slot} · {g.score}
           </text>
@@ -231,7 +247,8 @@ export function Timeline({ a, b, rival }: Data) {
             width={Math.abs(x(ix) - x(start))}
             y={24}
             height={222}
-            fill="#48eedc33"
+            fill={colors[0]}
+            fillOpacity={0.2}
           />
         )}
         <text x={45} y={271}>
@@ -268,7 +285,7 @@ export function Timeline({ a, b, rival }: Data) {
       </div>
       {rival && (
         <p>
-          Pink dashed line · {rival} average on shared dates. See Compare for
+          Dashed line · {rival} average on shared dates. See Compare for
           independent histories.
         </p>
       )}
@@ -333,7 +350,12 @@ export function Histogram({ a, b, rival }: Data) {
       {[a, b].map(
         (gs, i) =>
           gs.length > 0 && (
-            <p key={i} style={{ color: colors[i] }}>
+            <p key={i}>
+              <span
+                className="series-key"
+                style={{ background: colors[i] }}
+                aria-hidden="true"
+              />
               {i ? rival : gs[0].name} ·{" "}
               {pct((100 * gs.filter((g) => g.score >= cut).length) / gs.length)}{" "}
               at threshold or higher ·{" "}
@@ -415,7 +437,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
       </div>
       <p>
         First rack only, including frame 10 · Select a cell for sample size ·
-        Green is better
+        Stronger shading is better
       </p>
       <div className="matrix">
         <span>Frame</span>
@@ -444,9 +466,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
                   title={detail}
                   style={{
                     background: Number.isFinite(v)
-                      ? "hsl(" +
-                        (m === "open" ? 100 - v : v) * 1.6 +
-                        " 52% 27%)"
+                      ? `color-mix(in srgb, var(--lab-primary) ${(m === "open" ? 100 - v : v) * 0.32}%, var(--bb-surface))`
                       : undefined,
                   }}
                   onClick={() => {
@@ -508,7 +528,7 @@ export function Radar({ a, b, rival }: Data) {
             key={v}
             points={ring(names.map(() => v))}
             fill="none"
-            stroke="#334c5f"
+            stroke="var(--bb-line)"
           />
         ))}
         {names.map((n, i) => {
@@ -529,7 +549,8 @@ export function Radar({ a, b, rival }: Data) {
                     points={ring(values)}
                     stroke={colors[j]}
                     strokeWidth="2"
-                    fill={colors[j] + "20"}
+                    fill={colors[j]}
+                    fillOpacity={0.13}
                   />
                 )}
                 {values.map(
@@ -552,7 +573,12 @@ export function Radar({ a, b, rival }: Data) {
       {[a, b].map(
         (gs, j) =>
           gs.length > 0 && (
-            <p key={j} style={{ color: colors[j] }}>
+            <p key={j}>
+              <span
+                className="series-key"
+                style={{ background: colors[j] }}
+                aria-hidden="true"
+              />
               {j ? rival : gs[0].name} ·{" "}
               {metrics(gs)
                 .map(

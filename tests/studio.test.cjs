@@ -33,30 +33,89 @@ test("date filters include endpoints, count games separately and exclude incompl
   assert.equal(sd([{ score: 170 }, { score: 190 }]), 10);
 });
 
-test("Stat Lab starts on the latest season, keeps career available and omits game replay", async t => {
-  const { restoreDom } = require("./dom-fixture.cjs").createTestDom({url:"https://example.test/"});
-  const {act, createElement:h} = require("react");
-  const root = require("react-dom/client").createRoot(document.getElementById("root"));
-  const {MemoryRouter, Routes, Route} = require("react-router");
+test("Stat Lab starts on the latest season, keeps career available and omits game replay", async (t) => {
+  const { restoreDom } = require("./dom-fixture.cjs").createTestDom({
+    url: "https://example.test/",
+  });
+  const { act, createElement: h } = require("react");
+  const root = require("react-dom/client").createRoot(
+    document.getElementById("root"),
+  );
+  const { MemoryRouter, Routes, Route } = require("react-router");
   t.after(async () => {
     await act(async () => root.unmount());
     restoreDom();
   });
   require.extensions[".css"] = () => {};
+  const { ThemeProvider, useTheme, designIds } = load(
+    "src/pages/components/theme.tsx",
+  );
+  const { chartPalette } = load("src/pages/components/charts/chart-theme.ts");
+  window.matchMedia = () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  let settings;
+  function ThemeControls() {
+    settings = useTheme();
+    return null;
+  }
   const Studio = load("src/pages/studio/studio.tsx").default;
   const games = ["2025", "2026"].map((season, i) => ({
-    season, league:season, date:season+"-09-01", id:"a", name:"Alex", slot:1, score:150+i*50, frames:[]
+    season,
+    league: season,
+    date: season + "-09-01",
+    id: "a",
+    name: "Alex",
+    slot: 1,
+    score: 150 + i * 50,
+    frames: [],
   }));
-  t.mock.method(load("src/pages/studio/model.ts"), "loadGames", async () => ({games}));
-  await act(async () => root.render(h(MemoryRouter, {initialEntries:["/studio/binbin/a"]},
-    h(Routes, null, h(Route, {path:"/studio/:source/:id", element:h(Studio)})))));
-  const average = () => document.querySelectorAll(".kpis strong")[1].textContent;
-  assert.equal(document.querySelector('[aria-label="Season"]').value,"2026");
-  assert.equal(average(),"200.0");
-  assert.doesNotMatch(document.body.textContent,/replay|open game/i);
+  t.mock.method(load("src/pages/studio/model.ts"), "loadGames", async () => ({
+    games,
+  }));
+  await act(async () =>
+    root.render(
+      h(
+        ThemeProvider,
+        null,
+        h(ThemeControls),
+        h(
+          MemoryRouter,
+          { initialEntries: ["/studio/binbin/a"] },
+          h(
+            Routes,
+            null,
+            h(Route, { path: "/studio/:source/:id", element: h(Studio) }),
+          ),
+        ),
+      ),
+    ),
+  );
+  const average = () =>
+    document.querySelectorAll(".kpis strong")[1].textContent;
+  assert.equal(document.querySelector('[aria-label="Season"]').value, "2026");
+  assert.equal(average(), "200.0");
+  assert.doesNotMatch(document.body.textContent, /replay|open game/i);
   const buttons = [...document.querySelectorAll("button")];
-  await act(async () => buttons.find(b => b.textContent==="Career").click());
-  assert.equal(average(),"175.0");
-  await act(async () => buttons.find(b => b.textContent==="Season").click());
-  assert.equal(average(),"200.0");
+  await act(async () =>
+    buttons.find((b) => b.textContent === "Career").click(),
+  );
+  assert.equal(average(), "175.0");
+  for (const design of designIds) {
+    await act(async () => settings.chooseDesign(design));
+    for (const mode of ["light", "dark"]) {
+      await act(async () => settings.chooseMode(mode));
+      const lab = document.querySelector(".studio");
+      const expected = chartPalette(mode, design).series;
+      assert.equal(lab.style.getPropertyValue("--lab-primary"), expected[0]);
+      assert.equal(lab.style.getPropertyValue("--lab-secondary"), expected[1]);
+      assert.equal(average(), "175.0");
+    }
+  }
+  await act(async () =>
+    buttons.find((b) => b.textContent === "Season").click(),
+  );
+  assert.equal(average(), "200.0");
 });
