@@ -125,8 +125,7 @@
   padding: 12px;
   border-radius: 12px;
 }
-.studio .kpis strong,
-.studio .big {
+.studio .kpis strong {
   font-size: clamp(20px, 2.25vw, 32px);
   display: block;
   letter-spacing: -0.04em;
@@ -292,28 +291,6 @@
 .studio .transport input {
   flex: 1;
 }
-.studio .frames {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr) 1.55fr;
-  gap: 2px;
-  text-align: center;
-  font-size: 12px;
-  margin: 16px 0;
-}
-.studio .frames div {
-  background: #1c3449;
-  border-radius: 5px;
-  padding: 5px 0;
-}
-.studio .frames b,
-.studio .frames strong {
-  display: block;
-  min-height: 20px;
-}
-.studio .frames .now {
-  outline: 1px solid var(--mint);
-  color: var(--mint);
-}
 .studio .deck {
   margin: 12px auto;
   max-width: 340px;
@@ -331,11 +308,7 @@
   aspect-ratio: 1;
   font-size: 17px;
 }
-.studio .deck button:disabled {
-  opacity: 1;
-  color: #071a26;
-  animation: pin 0.4s ease-out;
-}
+
 .studio .deck button[aria-pressed="true"] {
   outline: 3px solid white;
   color: white;
@@ -373,12 +346,6 @@
   from {
     opacity: 0.55;
     transform: translateY(5px);
-  }
-}
-@keyframes pin {
-  from {
-    transform: translateY(-10px) rotate(12deg);
-    opacity: 0.4;
   }
 }
 @media (max-width: 850px) {
@@ -446,9 +413,7 @@
   .studio .timeline text {
     font-size: 23px;
   }
-  .studio .frames {
-    font-size: 10px;
-  }
+
   .studio .race > div {
     grid-template-columns: 30% 1fr 45px 34px;
     gap: 4px;

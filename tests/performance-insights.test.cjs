@@ -33,6 +33,9 @@ test('Insights controls update periods and league scope without external prompts
  const select=async(el,value)=>act(async()=>{el.value=value;el.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
  try{
   await act(async()=>root.render(React.createElement(InsightsPanel,{name:'Nick',sessions:data})));
+  assert.equal(doc.querySelector('[aria-label="Comparison window"]').value,'season');
+  assert.match(doc.body.textContent,/Latest season \(2026 - 27\): 6 sessions · 18 games/);
+  await select(doc.querySelector('[aria-label="Comparison window"]'),'6');
   assert.match(doc.body.textContent,/Recent: 6 sessions · 18 games/);assert.doesNotMatch(doc.body.textContent,/Grok|career|Expected strike/i);assert.equal(doc.querySelectorAll('a[href]').length,0);
   await select(doc.querySelector('[aria-label="Comparison window"]'),'3');assert.match(doc.body.textContent,/Recent: 3 sessions · 9 games/);
   await select(doc.querySelector('[aria-label="Insights league"]'),'a');assert.match(doc.body.textContent,/Oct 8, 2026/);assert.equal(doc.querySelectorAll('table:last-child tbody tr').length>0,true);

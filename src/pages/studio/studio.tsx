@@ -9,10 +9,9 @@ import {
   fmt,
   frameStats,
   filterGames,
-  key,
 } from "./model";
 import { Timeline, Heat, Histogram, Radar, Duel, Slots } from "./charts";
-import { Replay, Leaves, Race } from "./play";
+import { Leaves, Race } from "./play";
 import "./studio.css";
 
 export default function Studio() {
@@ -63,7 +62,7 @@ function Source({ source, id }: { source: string; id: string }) {
     />
   );
 }
-const tabs = ["Overview", "Frames", "Compare", "Replay", "Season race"];
+const tabs = ["Overview", "Frames", "Compare", "Season race"];
 function Dashboard({
   games,
   id,
@@ -82,13 +81,12 @@ function Dashboard({
   const seasons = Array.from(
     new Map(all.map((g) => [g.league, g.season])),
   ).reverse();
-  const [range, filter] = useState("Career"),
+  const [range, filter] = useState("Season"),
     [season, pick] = useState(seasons[0]?.[0] ?? ""),
     [from, start] = useState(""),
     [to, end] = useState("");
   const [against, compare] = useState(""),
-    [tab, view] = useState(tabs[0]),
-    [initial, select] = useState("");
+    [tab, view] = useState(tabs[0]);
   const a = filterGames(all, range, season, from, to);
   const otherSeason = against.startsWith("season:"),
     pool = against === "pool";
@@ -118,13 +116,6 @@ function Dashboard({
       : b[0]?.name;
   const data = { a, b, rival };
   const context = [id, range, season, from, to, against].join("/");
-  const open = (g: Game) => {
-    select(key(g));
-    view("Replay");
-    document
-      .getElementById("studio-panels")
-      ?.scrollIntoView({ block: "start" });
-  };
   const frames = a.flatMap((g) => g.frames),
     stats = frameStats(frames);
   const go = (t: string) => {
@@ -214,7 +205,7 @@ function Dashboard({
       </header>
       <div className="filters">
         <div className="tools">
-          {["Career", "Season", "Last 10 games", "Last 5 weeks", "Custom"].map(
+          {["Season", "Last 10 games", "Last 5 weeks", "Custom", "Career"].map(
             (r) => (
               <button
                 key={r}
@@ -351,7 +342,7 @@ function Dashboard({
             <div key={context + tab} className="grid panels">
               {tab === "Overview" && (
                 <>
-                  <Timeline {...data} open={open} />
+                  <Timeline {...data} />
                   <div className="insights wide">
                     <button
                       onClick={() => {
@@ -436,28 +427,13 @@ function Dashboard({
                   <Radar {...data} />
                   {b.length > 0 && <Duel {...data} />}
                   <Histogram {...data} />
-                  <Timeline {...data} open={open} />
-                  {b.length > 0 && !pool && (
-                    <Timeline a={b} b={[]} rival="" open={open} />
-                  )}
+                  <Timeline {...data} />
+                  {b.length > 0 && !pool && <Timeline a={b} b={[]} rival="" />}
                   {frames.length > 0 && <Heat gs={a} title={a[0].name} />}
                   {b.some((g) => g.frames.length) && (
                     <Heat gs={b} title={rival} />
                   )}
                 </>
-              )}
-              {tab === "Replay" && (
-                <Replay
-                  a={
-                    !pool &&
-                    !a.some((g) => key(g) === initial) &&
-                    b.some((g) => key(g) === initial)
-                      ? b
-                      : a
-                  }
-                  b={pool ? [] : b.some((g) => key(g) === initial) ? a : b}
-                  initial={initial}
-                />
               )}
               {tab === "Season race" && (
                 <>

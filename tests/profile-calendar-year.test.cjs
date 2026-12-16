@@ -8,8 +8,10 @@ test('profile calendar choices use the current and prior year data, including le
  const slices=[{season:`${last}-${year}`,leagueId:'a',calendarStats:{[year]:stats(600),[last]:stats(500)},stats:stats(1100)},{season:`${last}-${year}`,leagueId:'b',calendarStats:{[year]:stats(700)},stats:stats(700)}];
  const root=createRoot(dom.window.document.getElementById('root'));const doc=dom.window.document;const select=async(el,value)=>act(async()=>{el.value=value;el.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
  try{
-  await act(async()=>root.render(React.createElement(ThemeProvider,null,React.createElement(AllStatsPanel,{careerStats:stats(1800),seasonSlicesFull:[],appearanceSlicesFull:slices,appearances:[{leagueId:'a',leagueName:'Alpha',season:`${last}-${year}`},{leagueId:'b',leagueName:'Beta',season:`${last}-${year}`}]}))));
+  await act(async()=>root.render(React.createElement(ThemeProvider,null,React.createElement(AllStatsPanel,{careerStats:stats(1800),seasonSlicesFull:[{season:year,stats:stats(1200)},{season:`${last}-${year}`,stats:stats(1800)}],appearanceSlicesFull:slices,appearances:[{leagueId:'a',leagueName:'Alpha',season:`${last}-${year}`},{leagueId:'b',leagueName:'Beta',season:`${last}-${year}`}]}))));
   const [timeframe,league]=doc.querySelectorAll('select');assert.match(timeframe.textContent,new RegExp(`This calendar year \\(${year}\\)`));
+  assert.equal(timeframe.value,year);assert.equal(doc.querySelector('output').textContent,'1200');
+  await select(timeframe,'career');assert.equal(doc.querySelector('output').textContent,'1800');
   await select(timeframe,'current-year');assert.equal(doc.querySelector('output').textContent,'1300');assert.match(doc.body.textContent,new RegExp(`${year} · All leagues`));assert.equal(league.options.length,3);
   await select(league,'b');assert.equal(doc.querySelector('output').textContent,'700');
   await select(timeframe,'last-year');assert.equal(league.value,'all');assert.equal(league.options.length,2);assert.equal(doc.querySelector('output').textContent,'500');assert.match(doc.body.textContent,new RegExp(`${last} · All leagues`));

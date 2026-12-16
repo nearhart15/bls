@@ -13,7 +13,7 @@ function valueLabel(value: number | null, unit: string, id?: string) {
     return value == null ? "—" : `${value.toFixed(id === "firstBall" ? 2 : 1)}${unit === "pp" ? "%" : ""}`;
 }
 export const InsightsPanel: FC<{name:string;sessions:PlayerPerformanceSession[]}> = ({name,sessions}) => {
-    const [windowSize,setWindowSize] = useState<number | "season">(6);
+    const [windowSize,setWindowSize] = useState<number | "season">("season");
     const [leagueId,setLeagueId] = useState("all");
     const leagues = useMemo(() => [...new Map(sessions.map(s => windowSize === "season" ? [s.leagueName,s.leagueName] : [s.leagueId,s.season ? `${s.leagueName} · ${s.season}` : s.leagueName])).entries()].sort((a,b) => a[1].localeCompare(b[1])),[sessions,windowSize]);
     const comparison = useMemo(() => comparePerformance(sessions,windowSize,leagueId),[sessions,windowSize,leagueId]);

@@ -19,12 +19,7 @@ export interface Data {
   rival: string;
 }
 const colors = ["#47e6c0", "#ffb764", "#b49aff"];
-export function Timeline({
-  a,
-  b,
-  rival,
-  open,
-}: Data & { open: (g: Game) => void }) {
+export function Timeline({ a, b, rival }: Data) {
   const [zoom, setZoom] = useState([0, a.length - 1]),
     [start, drag] = useState<number | null>(null),
     [cursor, hover] = useState<number | null>(null);
@@ -107,7 +102,7 @@ export function Timeline({
         </div>
       </div>
       <p>
-        Drag across games to zoom · Select a dot to replay · Gold rings mark
+        Drag across games to zoom · Select a dot to inspect · Gold rings mark
         200+ · Star marks range high
       </p>
       <svg
@@ -136,7 +131,7 @@ export function Timeline({
               zoom[0] + Math.max(i, start),
             ]);
             hover(null);
-          } else open(games[i]);
+          } else hover(i);
           drag(null);
         }}
       >
@@ -267,14 +262,9 @@ export function Timeline({
             .join(" · ")}{" "}
           {band && " · Band shows ±1 SD over up to 10 games"}
         </small>
-        <button
-          className="accent"
-          onClick={() => {
-            open(g);
-          }}
-        >
-          Open game →
-        </button>
+        <strong aria-live="polite">
+          {g.score} pins · {fmt(g.score - avg(a))} vs range average
+        </strong>
       </div>
       {rival && (
         <p>

@@ -89,31 +89,6 @@ export function frameStats(fs: Frame[]) {
     n: fs.length,
   };
 }
-// Score only settled frames. Future strikes give the ceiling without leaking later rolls.
-export function progress(frames: Frame[], count: number) {
-  const seen = frames.slice(0, count);
-  const balls = seen.flatMap((f) => f.ballScores.map((b) => b[0]));
-  let i = 0,
-    total = 0,
-    max = 0,
-    settled = 0;
-  for (const f of seen) {
-    const need =
-      f.number === 10
-        ? f.ballScores.length
-        : f.ballScores[0][0] === 10 || f.ballScores[1]?.[1] === "/"
-          ? 3
-          : 2;
-    const available = balls.slice(i, i + need);
-    max += sum(available) + 10 * (need - available.length);
-    if (available.length === need) {
-      total += sum(available);
-      settled++;
-    }
-    i += f.ballScores.length;
-  }
-  return { total, max: max + 30 * (10 - count), settled };
-}
 async function archive() {
   const [index, data] = await Promise.all([
     apiPlayerHistoryIndexFetcher(),

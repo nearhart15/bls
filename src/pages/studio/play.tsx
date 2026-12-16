@@ -1,15 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  type Game,
-  type Deck,
-  progress,
-  key,
-  label,
-  pct,
-  unique,
-  avg,
-  sum,
-} from "./model";
+import { type Game, type Deck, pct, unique, avg, sum } from "./model";
 import type { Data } from "./charts";
 
 function Transport({
@@ -78,13 +68,11 @@ function DeckView({
   pin,
   select,
   conversion = false,
-  live = false,
 }: {
   frames: Deck[];
-  pin?: number;
-  select?: (i: number) => void;
+  pin: number;
+  select: (i: number) => void;
   conversion?: boolean;
-  live?: boolean;
 }) {
   return (
     <div className="deck">
@@ -99,33 +87,24 @@ function DeckView({
             return (
               <button
                 key={i}
-                disabled={!select}
                 aria-pressed={i === pin}
                 onClick={() => {
-                  select?.(i);
+                  select(i);
                 }}
                 style={{
-                  background: live
-                    ? hit.length
-                      ? "#43dabc"
-                      : left.length
-                        ? "#ffb764"
-                        : "#344456"
-                    : Number.isFinite(rate)
-                      ? "hsl(" +
-                        (conversion ? 164 : 35) +
-                        " 70% " +
-                        (18 + rate * 40) +
-                        "%)"
-                      : undefined,
+                  background: Number.isFinite(rate)
+                    ? "hsl(" +
+                      (conversion ? 164 : 35) +
+                      " 70% " +
+                      (18 + rate * 40) +
+                      "%)"
+                    : undefined,
                 }}
               >
                 {i}
-                {!live && (
-                  <small>
-                    {Number.isFinite(rate) ? Math.round(rate * 100) + "%" : "—"}
-                  </small>
-                )}
+                <small>
+                  {Number.isFinite(rate) ? Math.round(rate * 100) + "%" : "—"}
+                </small>
               </button>
             );
           })}
@@ -228,143 +207,6 @@ export function Leaves({ a, b, rival }: Data) {
         })}
       </div>
     </article>
-  );
-}
-function GameCard({ g, step }: { g: Game; step: number }) {
-  if (!g.frames.length)
-    return (
-      <article>
-        <h3>
-          {g.name} · {label(g)}
-        </h3>
-        <p>Score only · No recorded frames to replay.</p>
-      </article>
-    );
-  const { total, max, settled } = progress(g.frames, step),
-    frame = g.frames[step - 1];
-  const current = g.decks?.[step - 1];
-  let run = 0;
-  for (const f of g.frames.slice(0, step))
-    for (const ball of f.ballScores) run = ball[1] === "X" ? run + 1 : 0;
-  return (
-    <article>
-      <h3>
-        {g.name} · {g.date} · Game {g.slot}
-      </h3>
-      <div className="line">
-        <strong className="big">
-          {settled ? total : "—"} <small>through {settled}</small>
-        </strong>
-        <span>
-          Max possible <b>{max}</b>
-        </span>
-      </div>
-      <div className="frames">
-        {g.frames.map((f, i) => (
-          <div key={i} className={i === step - 1 ? "now" : ""}>
-            <small>{i + 1}</small>
-            <b>
-              {i < step
-                ? f.ballScores
-                    .map(([n, m]) => (m === "S" ? n + "S" : (m ?? n)))
-                    .join(" ")
-                : "·"}
-            </b>
-            <strong>{i < settled ? f.cumulativeScore : ""}</strong>
-          </div>
-        ))}
-      </div>
-      <p>
-        {run > 1
-          ? run + " strikes in a row"
-          : frame?.ballScores[0][1] === "S" && frame.ballScores[1]?.[1] === "/"
-            ? "Split converted"
-            : step === 10
-              ? "Final score"
-              : settled < step
-                ? "Waiting for bonus rolls"
-                : "Frame " + step}
-      </p>
-      {current ? (
-        <>
-          <DeckView key={step} frames={[current]} live />
-          <small>
-            Amber · standing after two balls. Mint · picked up. Gray · down on
-            first ball.
-          </small>
-        </>
-      ) : (
-        <small>Pin positions unavailable</small>
-      )}
-    </article>
-  );
-}
-export function Replay({
-  a,
-  b,
-  initial,
-}: {
-  a: Game[];
-  b: Game[];
-  initial: string;
-}) {
-  const [first, select] = useState(initial),
-    [second, compare] = useState(""),
-    [step, set] = useState(0);
-  const g = a.find((x) => key(x) === first) ?? a[a.length - 1],
-    options = [
-      ...a,
-      ...b.filter((x) => !a.some((p) => key(p) === key(x))),
-    ].filter((x) => key(x) !== key(g)),
-    other = options.find((x) => key(x) === second);
-  return (
-    <>
-      <article className="wide">
-        <div className="line">
-          <h2>Game replay</h2>
-          <strong>Frame {step} / 10</strong>
-        </div>
-        <div className="tools">
-          <select
-            aria-label="Replay game"
-            value={key(g)}
-            onChange={(e) => {
-              select(e.target.value);
-              set(0);
-              compare("");
-            }}
-          >
-            {a.map((x) => (
-              <option key={key(x)} value={key(x)}>
-                {label(x)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Second game"
-            value={second}
-            onChange={(e) => {
-              compare(e.target.value);
-              set(0);
-            }}
-          >
-            <option value="">Add a second game</option>
-            {options.map((x) => (
-              <option key={key(x)} value={key(x)}>
-                {x.name} · {label(x)}
-              </option>
-            ))}
-          </select>
-        </div>
-        {(g.frames.length > 0 || !!other?.frames.length) && (
-          <Transport key={first + second} step={step} set={set} end={10} />
-        )}
-      </article>
-      <div className={other ? "grid wide" : "wide"}>
-        <GameCard g={g} step={step} />
-        {other && <GameCard g={other} step={step} />}
-      </div>
-    </>
   );
 }
 export function Race({ games, id }: { games: Game[]; id: string }) {
