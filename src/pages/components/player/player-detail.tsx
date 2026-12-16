@@ -21,7 +21,7 @@ import {
 } from "./player-detail-tables";
 import {AllStatsPanel} from "./player-all-stats";
 import {InsightsPanel} from "./player-insights";
-import PracticeHistory from "../practice/practice-history";
+import {playedGame} from "../../../data/league/played-game";
 import PinfallHistory from "../pinfall/pinfall-history";
 import {preferredPinfallScores, publishedPinfall, type PinfallEntry} from "../../../data/pinfall/pinfall-data";
 
@@ -77,28 +77,28 @@ function hasFrames(game: TeamPlayerGameScore) {
 
 function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number}) {
     const [choice, setSelected] = useState(0);
-    const first = games.findIndex(hasFrames);
-    const selected = games[choice] && hasFrames(games[choice]) ? choice : first;
-    const next = games.findIndex((game, index) => index > selected && hasFrames(game));
+    const first = games.findIndex(playedGame);
+    const selected = games[choice] && playedGame(games[choice]) ? choice : first;
+    const next = games.findIndex((game, index) => index > selected && playedGame(game));
     const target = next < 0 ? first : next;
     return <>
         <div className="bb-game-picker" role="group" aria-label="Select game">
             {games.map((game, i) => <button key={i} type="button" aria-pressed={i === selected}
-                disabled={!hasFrames(game)} onClick={() => { setSelected(i); }}>
+                disabled={!playedGame(game)} onClick={() => { setSelected(i); }}>
                 Game {i + 1}
-                <strong>{game.blind ? "Absent" : game.vacant ? "Vacant" : game.hasRecordedScore || hasFrames(game) ? game.scratchScore : "—"}</strong>
+                <strong>{game.blind ? "Absent" : game.vacant ? "Vacant" : playedGame(game) ? game.scratchScore : "—"}</strong>
             </button>)}
         </div>
         {games.map((game, i) => <div key={i} className="bb-frame-game" data-selected={i === selected}
             data-high={game.scratchScore === high} role="group" aria-label={"Game " + (i + 1)}>
             <div className="bb-frame-heading">
                 <span>Game {i + 1}</span>
-                {!game.blind && !game.vacant && (game.hasRecordedScore || hasFrames(game)) && <strong>{game.scratchScore}</strong>}
+                {playedGame(game) && <strong>{game.scratchScore}</strong>}
             </div>
             {hasFrames(game) ? <FrameStrip frames={game.frames}/>
                 : <span>{game.blind ? "Absent" : game.vacant ? "Vacant" : "No frame details recorded."}</span>}
         </div>)}
-        <FrameLegend/>
+        {games.some(hasFrames) && <FrameLegend/>}
         <div className="bb-frame-controls">
             <span aria-live="polite">Game {selected + 1} of {games.length} · <strong>{games[selected].scratchScore}</strong></span>
             {target !== selected && <button type="button" className="btn btn-primary"
@@ -110,7 +110,7 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
 /** Browse the same dated records that feed the player's career statistics. */
 export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSession[]}) {
     const [selected, setSelected] = useState(0);
-    const available = sessions.filter(session => session.games?.some(hasFrames));
+    const available = sessions.filter(session => session.games?.some(playedGame));
     const session = available[selected] ?? available[0];
     if (!session?.games) return null;
     const earlier = available.filter(item => session.leagueId && item.leagueId === session.leagueId && item.date < session.date);
@@ -123,11 +123,12 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
                 onChange={event => { setSelected(Number(event.target.value)); }}>
                 {available.map((item, i) => <option key={i} value={i}>
                     {dateFormat.format(new Date(item.date))} · {item.leagueName}{item.week ? " · Week " + item.week : ""}{item.teamName ? " · " + item.teamName : ""}
+                    {!item.games?.some(hasFrames) && " · Scores only"}
                 </option>)}
             </select>
         </header>
         <div className="bb-frame-summary">
-            <span>BinBin · Scratch scores · Running total below each frame</span>
+            <span>BinBin · Scratch scores · {session.games.some(hasFrames) ? "Running total below each frame" : "Frame details unavailable"}</span>
             <span>Average <strong>{numberFormat.format(session.stats.gameStats.average)}</strong></span>
             <span>High <strong>{session.stats.gameStats.max}</strong></span>
             <span>{session.stats.seriesStats.count ? "Series" : "Pins bowled"} <strong>{numberFormat.format(session.stats.pinfall)}</strong></span>
@@ -199,7 +200,6 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                     } : null}
                 />
                 <PlayerFrameHistory key={player.id} sessions={sessions}/>
-                <PracticeHistory source="frame" playerId={player.id} playerName={displayName} />
                 {pinfallData?.failed ? <p role="status">Pin leaves could not be loaded. Refresh to retry.</p> : <PinfallHistory entries={pinfallData?.entries ?? []} />}
                 <div className="bls-profile-hero">
                     <div className="bls-scope-pills mt-3" role="tablist" aria-label="Player views">

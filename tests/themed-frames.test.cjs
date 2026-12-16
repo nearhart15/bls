@@ -83,3 +83,19 @@ test('the player scorecard switches sessions and games without filling in unavai
     assert.match(buttons()[0].textContent, /Absent/);
     assert.equal(buttons()[1].getAttribute('aria-pressed'), 'true');
 });
+
+test('BinBin score-only nights remain selectable without inventing frames or counting empty slots', async t => {
+    const games = [150, 192, 237].map(scratchScore => Object.assign(new TeamPlayerGameScore(), {scratchScore}));
+    const sessions = [
+        {date: '2025-09-11', games: [new TeamPlayerGameScore()]},
+        {date: '2025-09-04', leagueName: 'Fall', week: 1, games,
+            stats: {gameStats: {average: 193, max: 237}, seriesStats: {count: 1}, pinfall: 579}},
+    ];
+    const container = await render(t, PlayerFrameHistory, {sessions});
+    assert.equal(container.querySelectorAll('option').length, 1);
+    assert.match(container.querySelector('option').text, /Week 1 · Scores only/);
+    assert.match(container.querySelector('.bb-frame-summary').textContent, /Frame details unavailable.*Series 579/);
+    assert.equal(container.querySelectorAll('.bb-frame-cell').length, 0);
+    await act(async () => container.querySelector('.bb-frame-controls button').click());
+    assert.match(container.querySelector('.bb-frame-controls').textContent, /Game 2 of 3 · 192/);
+});

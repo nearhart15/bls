@@ -1,7 +1,6 @@
 import {canonicalPlayerId} from "../../../data/player/api-identity";
 import PlayerScorecard from "./player-scorecard";
 import {useRecentSeries} from "./use-recent-series";
-import PracticeHistory from "../practice/practice-history";
 import {buildRivalryPath} from "../comparison/rivalry-data";
 import {LeaderboardPodium} from "./leaderboard-podium";
 import {TeamFilter} from "../filters/team-filter";
@@ -152,7 +151,6 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
                 handicapTotal: d.latestHandicapSeries,
             } : null}
         />
-        <PracticeHistory source="api" playerId={p.id} playerName={p.name} />
         <p className="small text-body-secondary mb-3">{archiveStatus}</p>
         {historical&&<Suspense fallback={<Loader/>}><ApiPlayerHistoryCharts
             historical={historical}
