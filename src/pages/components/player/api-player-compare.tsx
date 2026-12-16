@@ -1,3 +1,4 @@
+import {SheetNights} from "./comparison-nights";
 import RivalryStudio, {useRivalryMatchup} from "../comparison/rivalry-studio";
 import {availableSeasons} from "../../../data/player/season-scope";
 import {ComparisonBar,ComparisonCard,ComparisonTabs} from "../comparison/comparison-ui";
@@ -92,10 +93,11 @@ const ApiPlayerCompare: FC = () => {
                         <PlayerCard side="b" player={playerB}/>
                     </div>
                     <ComparisonTabs<TabId> active={tab} onChange={setTab} tabs={[["scoring","Scoring"],["volume","Volume"],["latest","Latest Series"]]}/>
+                    {tab==="latest"&&<SheetNights a={playerA} b={playerB}/>}
                     <Card className="bls-profile-card bls-fifa-panel">
                         <CardBody>
                             <div className="bls-fifa-col">
-                                <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : tab === "volume" ? "Workload & milestones" : "Latest series"}</div>
+                                <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : tab === "volume" ? "Workload & milestones" : "Latest league week · "+(apiStats(playerA)?.sheet?.league?.date??"")}</div>
                                 {tab !== "scoring" && [playerA, playerB].map(p => {
                                     const info = apiStats(p);
                                     return <div key={p.id} className="small mb-1">{p.name} · {tab === "volume"

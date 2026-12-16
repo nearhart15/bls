@@ -96,7 +96,7 @@ function PinfallInputForm({token}: {token?: string}) {
         let active = true;
         void leagueInfoListFetcher().then(index => {
             if (!active) return;
-            const choices = index.seasons.flatMap(season => season.leagues).filter(league => league.hasData() && pinfallLeagueIsOnOrAfter(league.id, FIRST_PINFALL_LEAGUE_ID) && league.teams.some(team => isFocusTeam(team.name)));
+            const choices = eligibleLeagues(index);
             setLeagues(choices);
             setLeagueStatus("ready");
             setLeagueId(choices.find(league => league.ongoing)?.id ?? choices[0]?.id ?? "");
@@ -347,7 +347,16 @@ function PinfallInputForm({token}: {token?: string}) {
     </div>;
 }
 
+function eligibleLeagues(index:Awaited<ReturnType<typeof leagueInfoListFetcher>>){
+    return index.seasons.flatMap(season => season.leagues).filter(league => league.hasData() && pinfallLeagueIsOnOrAfter(league.id, FIRST_PINFALL_LEAGUE_ID) && league.teams.some(team => isFocusTeam(team.name)));
+}
 export default function PinfallInput() {
+    const [availability,status]=useState("Checking league availability…");
+    useEffect(()=>{
+        let active=true;
+        void leagueInfoListFetcher().then(index=>{if(active)status(eligibleLeagues(index).length?"":"Waiting for Winter 2026–27");}).catch(()=>{if(active)status("Couldn’t check availability. Refresh to retry.");});
+        return ()=>{active=false;};
+    },[]);
     const [exportOnly, setExportOnly] = useState(false);
     const [token, setToken] = useState("");
     const [password, setPassword] = useState("");
@@ -375,7 +384,7 @@ export default function PinfallInput() {
         <Card className="bls-profile-card"><CardBody>
             <h2 className="h5">Scorekeepers</h2>
             <p>Review games on this device, then download a file for the league owner. No sign-in is required.</p>
-            <Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking}>Enter scores without a token</Button>
+            {availability&&<p role="status">{availability}</p>}<Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking||Boolean(availability)}>Enter scores</Button>
             <details className="mt-4"><summary>Repository owner · review and publish</summary>
             <p className="mt-2">Use your own GitHub token only. Never share it with scorekeepers.</p>
             <Form onSubmit={event => { void unlock(event); }}>

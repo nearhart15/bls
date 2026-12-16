@@ -169,6 +169,22 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
             {snapshot && <Link to="/beer-league">Division standings <span aria-hidden="true">→</span></Link>}
             {jump}
         </div>}
+        {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
+            <p className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
+                {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
+        <div className="d-flex flex-wrap gap-2 mb-2">
+            {[lastMatchup,nextMatchup].map((match,index)=>match && <button key={match.week} type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{
+                jumpToScoreboard();
+                window.requestAnimationFrame(()=>{
+                    const target=document.querySelector<HTMLButtonElement>('[data-match-week="'+match.week+'"]');
+                    target?.click();
+                    window.requestAnimationFrame(()=>{
+                        target?.focus({preventScroll:true});
+                        target?.scrollIntoView({block:"center",behavior:"instant"});
+                    });
+                });
+            }}>{index===0?"Latest result":"Next match"} · W{match.week}</button>)}
+        </div>
         <div className="bls-match-night-grid">
             <article className="bls-match-night-fixture">
                 <div className="bls-match-night-fixture-top">
@@ -218,16 +234,14 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
         </div>
         {pendingMatchups.length > 0 && <p className="bls-match-night-pending" role="status">
             <strong>{custom && "BinBin · "}{pendingMatchups.length} {pendingMatchups.length === 1 ? "matchup awaiting results" : "matchups awaiting results"}</strong>
-            <span>{pendingMatchups[0].scheduledDate?.format("MMM D")}{pendingMatchups.length > 1 ? " – " + pendingMatchups[pendingMatchups.length - 1].scheduledDate?.format("MMM D, YYYY") : ", " + pendingMatchups[0].scheduledDate?.format("YYYY")}</span>
+            <span>W{pendingMatchups[0].week} · {pendingMatchups[0].scheduledDate?.format("MMM D")}{pendingMatchups.length > 1 ? " – " + pendingMatchups[pendingMatchups.length - 1].scheduledDate?.format("MMM D, YYYY") : ", " + pendingMatchups[0].scheduledDate?.format("YYYY")}</span>
         </p>}
         {custom && snapshot?.topSeries && <p className="bb-division-highlight">
             <span>Division high series with handicap</span> <strong>{statValue(snapshot.standing.highHandicapSeries)}</strong>
             <span>{team.name} · A.B.C. · {snapshot.date.format("MMM D")}</span>
         </p>}
         {custom && snapshot?.players && snapshot.players.length > 0 && <TeamSheetRoster number={team.number} players={snapshot.players} heading="A.B.C. season roster"/>}
-        {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
-            <p className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
-                {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
+
         {!custom && <dl className="bls-match-night-standing">
             <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
             <div><dt>Current rank</dt><dd>{rank}</dd></div>

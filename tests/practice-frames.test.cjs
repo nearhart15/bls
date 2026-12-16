@@ -24,3 +24,11 @@ test('practice frames reject incomplete and impossible games', () => {
         [...Array(9).fill('X'), ''],
     ]) assert.throws(() => scorePracticeFrames(frames));
 });
+
+test('preview waits for strike and spare bonuses and stops at incomplete or invalid frames',()=>{
+ const {practicePreview}=load('src/data/practice/practice-frames.ts');
+ assert.deepEqual(practicePreview(['X','X']),{score:0,settled:0,pending:2});
+ assert.deepEqual(practicePreview(['X','9/','8-','','99']),{score:46,settled:3,pending:0});
+ assert.equal(practicePreview(['99']).settled,0);
+ assert.equal(practicePreview([...Array(9).fill('X'),'XXX']).score,300);
+});

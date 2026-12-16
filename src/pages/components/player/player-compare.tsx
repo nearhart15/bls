@@ -1,3 +1,4 @@
+import {FrameNights} from "./comparison-nights";
 import {useSearchParams} from "react-router";
 import RivalryStudio, {useRivalryMatchup} from "../comparison/rivalry-studio";
 import {buildRivalryPath} from "../comparison/rivalry-data";
@@ -290,6 +291,7 @@ const PlayerCompare: FC = () => {
     return (
         <div className="bls-compare bls-fifa-compare">
             {data && !isLoading && !error && <RivalryStudio source="frame" rows={rows} matchup={matchup} scopeLabel={mode === "career" ? "All recorded seasons" : season + " · " + (leagues.find(league => league.id === leagueId)?.name ?? "All leagues")}/> }
+            {aEntry&&bEntry&&<FrameNights a={aEntry} b={bEntry} season={mode==="career"?"":season} league={mode==="career"?"":leagueId}/>}
             {isLoading && <Loader />}
             {error != null && <ErrorDisplay message="Error loading players." error={error} />}
             {data && !isLoading && !error && (

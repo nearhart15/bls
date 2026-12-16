@@ -1,6 +1,7 @@
+import {BowlerSelectionContext} from "./current-bowler";
 import {canonicalPlayerId} from "../../../data/player/api-identity";
 import {useMyPlayer} from "../my-player";
-import {useId, useMemo, useRef, useState} from "react";
+import {useContext,useId, useMemo, useRef, useState} from "react";
 import {ArrowRight, Bullseye, Calendar3, Search, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
@@ -15,6 +16,7 @@ const averageFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, 
 
 function BowlerFinder({source, compact, preferred}: {source: DataSource; compact: boolean; preferred?: string}) {
     const {data, isLoading, error} = usePlayerIndexData(source);
+    const selectForLab=useContext(BowlerSelectionContext);
     const [query, setQuery] = useState("");
     const [selectedId, setSelectedId] = useState(() => preferred ?? readStorage(`bls-home-bowler-${source}`));
     const switcher = useRef<HTMLDetailsElement>(null);
@@ -34,6 +36,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
 
     function choose(player: PlayerListEntry) {
         setSelectedId(player.id);
+        selectForLab?.(player.id);
         if (!preferred && !player.id.startsWith("api-unresolved-")) writeStorage(`bls-home-bowler-${source}`, player.id);
         if (compact) closeSwitcher();
     }
@@ -83,6 +86,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
         return (
             <section className="bb-home" aria-labelledby="launchpad-title">
                 <div className="bb-home-tools">
+                    <Link to="/settings">My player</Link>
                     <span><Calendar3 aria-hidden="true"/>{season || "Season overview"}</span>
                     <details ref={switcher}
                         onToggle={event => {

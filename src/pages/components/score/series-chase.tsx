@@ -35,6 +35,7 @@ export default function SeriesChase() {
         </header>
         <div className="bls-chase-workspace">
             <div className="bls-chase-inputs">
+                {result && isPace && <strong className="sticky-top bg-body py-2 d-block" aria-live="polite">{mainValue} {result.remaining===1?"needed in Game 3":"per game"} · {result.pinsNeeded} pins left</strong>}
                 <fieldset className="bls-chase-targets">
                     <legend>What are you chasing?</legend>
                     <div className="bls-chase-presets">{TARGETS.map(value => <button key={value} type="button" aria-pressed={target === String(value)} onClick={() => { setTarget(String(value)); }}>{value}</button>)}</div>
@@ -78,11 +79,11 @@ export default function SeriesChase() {
                         <ol>{result.finish.map((score, index) => <li key={index}><span>Game {result.completed + index + 1}</span><strong>{score}</strong></li>)}</ol>
                         <p>Any combination totaling at least {result.pinsNeeded} more pins works.</p>
                     </div>}
-                    <dl className="bls-chase-facts">
+                    <details><summary>Series ceiling and minimum next game</summary><dl className="bls-chase-facts">
                         <div><dt>Possible series ceiling</dt><dd>{result.ceiling}</dd></div>
                         {result.minNext != null && result.remaining > 1 ? <div><dt>Minimum next game to stay in reach</dt><dd>{result.minNext}</dd></div> : <div><dt>Games completed</dt><dd>{result.completed}<small> / 3</small></dd></div>}
                     </dl>
-                    {result.minNext != null && result.remaining > 1 && isPace && <p className="bls-chase-floor-note">At least {result.minNext} next game keeps the target reachable with up to 300 in each later game.</p>}
+                    {result.minNext != null && result.remaining > 1 && isPace && <p className="bls-chase-floor-note">At least {result.minNext} next game keeps the target reachable with up to 300 in each later game.</p>}</details>
                     {result.status === "out-of-reach" && result.remaining > 0 && <button className="bls-chase-retarget" type="button" onClick={() => { setTarget(String(result.ceiling)); }}>Chase {result.ceiling} instead <ArrowRight aria-hidden="true"/></button>}
                 </> : <p className="bls-chase-explanation">Use whole game totals from 0 to 300 and a target from 1 to 900. Blank games remain unplayed.</p>}
             </aside>

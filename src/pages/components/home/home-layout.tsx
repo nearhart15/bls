@@ -17,10 +17,7 @@ const labels = {
     record: "Team shout-out",
     shortcuts: "Quick links",
     news: "Shout outs",
-    leagues: "Leagues & Teams",
-    pins: "Pins Go Boom",
-    hookers: "Hookers and Bowl",
-    subs: "Subs",
+    leagues: "Bowler search",
 };
 export type Panel = keyof typeof labels;
 const panels = Object.keys(labels) as Panel[];

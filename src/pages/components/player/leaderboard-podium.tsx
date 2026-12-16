@@ -13,6 +13,7 @@ export interface LeaderboardEntry {
 interface Props {
     entries: LeaderboardEntry[];
     metric: string;
+    minimum?:number;
     scope: string;
     formatValue: (value: number) => string;
     filters: ReactNode;
@@ -34,19 +35,20 @@ function PodiumValue({value}: {value: string}) {
     return <strong className="bls-podium-value" style={style}>{value}</strong>;
 }
 
-export function LeaderboardPodium({entries, metric, scope, formatValue, filters, lowerIsBetter}: Props) {
+export function LeaderboardPodium({entries, minimum, metric, scope, formatValue, filters, lowerIsBetter}: Props) {
     const resultsId = useId();
     const ranked = rankEntries(entries);
 
     return <div className="bls-podium">
         <header className="bls-podium-header">
-            <h1>Leaderboard</h1>
+            <h1>Leaderboard{minimum && " · "+minimum+"+ games"}</h1>
             <p>{scope}</p>
         </header>
         <div className="bls-podium-filters">{filters}</div>
         {ranked.length > 0 && <section className="bls-podium-stage" aria-label={metric + " leaders"}>
             <div className="bls-podium-stage-label">
                 <h2>{metric}</h2>
+                {minimum && <small>Default eligibility · 9 games across both sources. Fewer than 9 is provisional.</small>}
                 {lowerIsBetter && <span>Lower is better</span>}
             </div>
             <ol className="bls-podium-places">
@@ -55,7 +57,7 @@ export function LeaderboardPodium({entries, metric, scope, formatValue, filters,
                         <span className="bls-podium-place">Rank {entry.rank}</span>
                         <PodiumValue value={formatValue(entry.value)} />
                         <span className="bls-podium-name">{entry.name}<span aria-hidden="true"> ↗</span></span>
-                        <span className="bls-podium-games">{entry.games.toLocaleString()} {entry.games === 1 ? "game" : "games"}</span>
+                        <span className="bls-podium-games">{entry.games<9 && "Provisional · "}{entry.games.toLocaleString()} {entry.games === 1 ? "game" : "games"}</span>
                     </Link>
                 </li>)}
             </ol>
@@ -73,7 +75,7 @@ export function LeaderboardPodium({entries, metric, scope, formatValue, filters,
                         <th scope="row"><Link to={"/player/" + entry.id}>{entry.name}</Link>
                             {entry.team && <span className="bls-podium-team">{entry.team}</span>}
                         </th>
-                        <td>{entry.games.toLocaleString()}</td>
+                        <td>{entry.games<9 && "Provisional · "}{entry.games.toLocaleString()}</td>
                         <td>{formatValue(entry.value)}</td>
                     </tr>)}
                 </tbody>

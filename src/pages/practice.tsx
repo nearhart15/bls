@@ -7,7 +7,7 @@ import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {usePlayerIndexData} from "./components/player/use-player-index-data";
 import {ACCEPTED_PHOTO_TYPES, MAX_PHOTO_BYTES, savePracticeSession, type PracticeSource} from "../data/practice/practice-store";
 import {playAccent} from "./components/motion";
-import {scorePracticeFrames} from "../data/practice/practice-frames";
+import {practicePreview,scorePracticeFrames} from "../data/practice/practice-frames";
 import type {PhotoSelection} from "../data/practice/practice-photo-ocr";
 import PracticeHistory from "./components/practice/practice-history";
 
@@ -65,6 +65,7 @@ export default function Practice() {
     }
     const [saving, setSaving] = useState(false);
     const selectedPlayer = useMemo(() => players?.find(player => player.id === playerId), [players, playerId]);
+    const preview=practicePreview(frameMarks);
     const frameResult = useMemo(() => {
         if (frameMarks.some(mark => !mark.trim())) return null;
         try { return scorePracticeFrames(frameMarks); }
@@ -198,13 +199,14 @@ export default function Practice() {
                             setCommitted(previous => Object.assign([...previous], {[index]: ""}));
                             setFrameMarks(current => current.map((item, i) => i === index ? event.target.value.toUpperCase() : item)); }} />
                         <span className="bb-confirm" aria-hidden="true"/>
-                        {committed[index] === "invalid" && <small className="text-danger">Check frame {index + 1}</small>}
+                        {committed[index] === "invalid" && <small className="text-danger">Frame {index+1} · {index===9?"Include bonus rolls after a strike or spare.":/^[1-9]/.test(mark)?"After a "+mark[0]+", enter / for a spare or - for a miss.":"Use X for a strike or two rolls, such as 9/ or 8-."}</small>}
                     </Form.Group>)}</div>
+                    {!frameResult && <p aria-live="polite">Running score · {preview.score} through {preview.settled} frames{preview.pending>0 && " · Waiting for bonus rolls"}</p>}
                     {frameResult && <p className="mt-3 mb-0 fw-semibold" aria-live="polite">Game score: {frameResult.score} <meter min="0" max="300" value={frameResult.score} aria-label="Practice score out of 300"/></p>}
                 </div>
                 {Boolean(playerError) && <Alert variant="danger" className="mt-3">Could not load players. Try again later.</Alert>}
                 {message && <Alert variant={message.startsWith("Practice game saved") ? "success" : message.startsWith("Review all") ? "info" : "danger"} className="mt-3" role="status">{message.startsWith("Practice game saved") && <span aria-hidden="true">✓ </span>}{message}</Alert>}
-                <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><Button type="submit" disabled={saving || reading || isLoading}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
+                <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><small>Saved only in this browser.</small><Button type="submit" disabled={saving || reading || isLoading}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
             </Form>
         </CardBody></Card>
         {selectedPlayer && <PracticeHistory lastSaved={lastSaved} source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} />}

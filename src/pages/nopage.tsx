@@ -27,16 +27,14 @@ const NoPage :FC = () => {
                 <Card border="danger" style={{width: "80%"}}>
                     <CardHeader className="bg-danger text-white">
                         <div className="fs-5">
-                            <span className="fw-bold me-auto">404 : Bad Link</span>
+                            <span className="fw-bold me-auto">404</span>
                             <span className="float-end"><ExclamationTriangle/></span>
                         </div>
                     </CardHeader>
                     <CardBody>
                         <div className="text-danger text-center">
-                            We seem to have reached a page / link that either never existed or no longer exists.
-                            <br /><br className="d-none block"/>
-                            Shout at the person who sent you this link (perhaps update your bookmarks?) and start over
-                            from the <Link to="/">home page</Link> of the site.
+                            We couldn’t find that page.
+                            <nav className="d-flex flex-wrap gap-3 justify-content-center mt-3"><Link to="/">Home</Link><Link to="/player">Players</Link><Link to="/beer-league">Standings</Link></nav>
                         </div>
                     </CardBody>
                 </Card>

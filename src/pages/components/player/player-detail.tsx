@@ -109,9 +109,9 @@ function SeriesFrames({games, high}: {games: TeamPlayerGameScore[]; high: number
 }
 
 /** Browse the same dated records that feed the player's career statistics. */
-export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSession[]}) {
-    const [selected, setSelected] = useState(0);
+export function PlayerFrameHistory({sessions,initialSeason}: {sessions: PlayerPerformanceSession[]; initialSeason?:string}) {
     const available = sessions.filter(session => session.games?.some(playedGame));
+    const [selected,setSelected]=useState(()=>initialSeason?Math.max(0,available.findIndex(item=>item.season===initialSeason)):0);
     const session = available[selected] ?? available[0];
     if (!session?.games) return null;
     const earlier = available.filter(item => session.leagueId && item.leagueId === session.leagueId && item.date < session.date);
@@ -119,13 +119,13 @@ export function PlayerFrameHistory({sessions}: {sessions: PlayerPerformanceSessi
     const priorSeries = Math.max(...earlier.filter(item => item.stats.seriesStats.count).map(item => item.stats.seriesStats.max));
     return <section className="bb-frame-history" aria-label="BinBin scorecards">
         <header>
-            <h2>Scorecard</h2>
+            <h2>Scorecard · All history</h2>
             <select className="form-select" aria-label="BinBin series" value={available.indexOf(session)}
                 onChange={event => { setSelected(Number(event.target.value)); }}>
-                {available.map((item, i) => <option key={i} value={i}>
+                {[...new Set(available.map(s=>s.season))].map(season=><optgroup key={season} label={season||"Other"}>{available.map((item, i) => item.season===season && <option key={i} value={i}>
                     {dateFormat.format(new Date(item.date))} · {item.leagueName}{item.week ? " · Week " + item.week : ""}{item.teamName ? " · " + item.teamName : ""}
                     {!item.games?.some(hasFrames) && " · Scores only"}
-                </option>)}
+                </option>)}</optgroup>)}
             </select>
         </header>
         <div className="bb-frame-summary">
@@ -146,8 +146,8 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
 
     const {player, careerStats, seasonStats, appearances, seasonSlicesFull, appearanceSlicesFull} = data;
     const current = seasonSlicesFull?.find(slice => slice.season && slice.stats.gameStats.count > 0);
-    const [showCareer, setShowCareer] = useState(false);
-    const overview = showCareer ? undefined : current;
+    const [periodKey, setPeriod] = useState(current?.season ?? "career");
+    const overview = seasonSlicesFull?.find(slice=>slice.season===periodKey);
     const stats = overview?.stats ?? careerStats;
     const period = overview?.season ?? "Career";
     const displayName = player.name ?? player.id;
@@ -167,7 +167,7 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     const sessions = (data.performanceSessions ?? [])
         .filter(session => session.stats.gameStats.count > 0 && Number.isFinite(Date.parse(session.date)))
         .sort((a, b) => b.date.localeCompare(a.date) || a.leagueName.localeCompare(b.leagueName));
-    const latestSession = sessions[0];
+    const latestSession = sessions.find(s=>!overview||s.season===periodKey);
     const latestDate = latestSession ? new Date(latestSession.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "";
     const pinfallData = pinfall?.playerId === player.id ? pinfall : null;
     const preferred = preferredPinfallScores(pinfallData?.entries ?? [], player.id, latestSession?.date);
@@ -176,12 +176,29 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
     return (
         <div className="bls-player-profile">
             <div className="bls-player-profile-main">
-                {current && <select aria-label="Overview timeframe" className="form-select w-auto d-inline-block me-2 mb-2" value={showCareer ? "career" : "season"}
-                    onChange={event => { setShowCareer(event.target.value === "career"); }}>
-                    <option value="season">Current season · {current.season}</option>
+                <div className="bls-profile-hero">
+                    <div className="bls-scope-pills mt-3" role="tablist" aria-label="Player views">
+                        <button type="button" role="tab" aria-selected={tab === "overview"} className={`bls-scope-pill${tab === "overview" ? " is-active" : ""}`} onClick={() => { setTab("overview"); }}>
+                            <span className="bls-scope-pill-label">Overview</span>
+                            <span className="bls-scope-pill-sub">Dashboard</span>
+                        </button>
+                        <button type="button" role="tab" aria-selected={tab === "all"} className={`bls-scope-pill${tab === "all" ? " is-active" : ""}`} onClick={() => { setTab("all"); }}>
+                            <span className="bls-scope-pill-label">All stats</span>
+                            <span className="bls-scope-pill-sub">By season</span>
+                        </button>
+                        <button type="button" role="tab" aria-selected={tab === "insights"} className={`bls-scope-pill${tab === "insights" ? " is-active" : ""}`} onClick={() => { setTab("insights"); }}>
+                            <span className="bls-scope-pill-label">Insights</span>
+                            <span className="bls-scope-pill-sub">Compare two periods</span>
+                        </button>
+                    </div>
+                </div>
+                {tab==="overview" && <>
+                {current && <select aria-label="Overview timeframe" className="form-select w-auto d-inline-block me-2 mb-2" value={periodKey}
+                    onChange={event => { setPeriod(event.target.value); }}>
+                    {seasonSlicesFull?.map(s=>s.season&&<option key={s.season} value={s.season}>{s===current&&"Current season · "}{s.season}</option>)}
                     <option value="career">Career</option>
                 </select>}
-                <Link className="btn btn-primary mb-2" to={"/studio/binbin/" + player.id}>Explore interactive stats ↗</Link>
+                <Link className="btn btn-primary mb-2" to={"/studio/binbin/" + player.id+"?period="+encodeURIComponent(periodKey==="career"?"Career":periodKey)}>Explore interactive stats ↗</Link>
                 <PlayerScorecard
                     name={displayName}
                     source={blsScores ? "BLS pinfall data" : "BinBin Data"}
@@ -211,29 +228,14 @@ const PlayerDetail: FC<{data: AggregatedPlayerData}> = ({data}) => {
                         average: latestSession.stats.gameStats.average,
                     } : null}
                 />
-                <PlayerFrameHistory key={player.id} sessions={sessions}/>
+                <PlayerFrameHistory key={player.id+periodKey} sessions={sessions} initialSeason={overview?.season}/>
                 {pinfallData?.failed ? <p role="status">Pin leaves could not be loaded. Refresh to retry.</p> : <PinfallHistory entries={pinfallData?.entries ?? []} />}
-                <div className="bls-profile-hero">
-                    <div className="bls-scope-pills mt-3" role="tablist" aria-label="Player views">
-                        <button type="button" role="tab" aria-selected={tab === "overview"} className={`bls-scope-pill${tab === "overview" ? " is-active" : ""}`} onClick={() => { setTab("overview"); }}>
-                            <span className="bls-scope-pill-label">Overview</span>
-                            <span className="bls-scope-pill-sub">Dashboard</span>
-                        </button>
-                        <button type="button" role="tab" aria-selected={tab === "all"} className={`bls-scope-pill${tab === "all" ? " is-active" : ""}`} onClick={() => { setTab("all"); }}>
-                            <span className="bls-scope-pill-label">All stats</span>
-                            <span className="bls-scope-pill-sub">By season</span>
-                        </button>
-                        <button type="button" role="tab" aria-selected={tab === "insights"} className={`bls-scope-pill${tab === "insights" ? " is-active" : ""}`} onClick={() => { setTab("insights"); }}>
-                            <span className="bls-scope-pill-label">Insights</span>
-                            <span className="bls-scope-pill-sub">What to work on</span>
-                        </button>
-                    </div>
-                </div>
+                </>}
                 {tab === "insights" && (
                     <InsightsPanel name={displayName} sessions={data.performanceSessions ?? []} />
                 )}
                 {tab === "all" && (
-                    <AllStatsPanel
+                    <AllStatsPanel initialPeriod={periodKey} onPeriod={setPeriod}
                         careerStats={careerStats}
                         seasonSlicesFull={seasonSlicesFull ?? []}
                         appearanceSlicesFull={appearanceSlicesFull ?? []}

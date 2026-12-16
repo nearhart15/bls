@@ -61,6 +61,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
     settings = useTheme();
     return null;
   }
+  t.mock.method(load("src/pages/studio/identity.ts"), "useStudioIdentity", (_archive,id)=>({id,other:"choose"}));
   const Studio = load("src/pages/studio/studio.tsx").default;
   const games = ["2025", "2026"].map((season, i) => ({
     season,

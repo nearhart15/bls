@@ -15,7 +15,7 @@ function playedSeries(league: BeerLeagueData["league"], scores: SheetScore[]): R
     return [{date, week: league.week, scores}];
 }
 
-export function recentSeries(player: PlayerListEntry, history: BeerLeagueData[]): RecentSeries[] {
+export function recentSeries(player: PlayerListEntry, history: BeerLeagueData[],all=false): RecentSeries[] {
     const stats = apiStats(player);
     const sheet = stats?.sheet;
     if (!sheet?.league?.week) return [];
@@ -27,10 +27,10 @@ export function recentSeries(player: PlayerListEntry, history: BeerLeagueData[])
         const matches = rows?.filter(row => normalizePlayerName(row.name) === name);
         return matches?.length === 1 ? playedSeries(item.league, sheetScores(matches[0])) : [];
     });
-    return [...current, ...past.sort((a, b) => b.week - a.week)].slice(0, 3);
+    return [...current, ...past.sort((a, b) => b.week - a.week)].slice(0, all?undefined:3);
 }
 
-export function useRecentSeries(player: PlayerListEntry | undefined) {
+export function useRecentSeries(player: PlayerListEntry | undefined, all=false) {
     const design = useDesign();
     const sheet = player && design !== undefined ? apiStats(player)?.sheet : undefined;
     const key = sheet?.league?.week && sheet.league.season
@@ -42,5 +42,5 @@ export function useRecentSeries(player: PlayerListEntry | undefined) {
         key ? "beer-sandbagger-history-v1" : "inactive-recent-series",
         key,
     );
-    return useMemo(() => player && sheet ? recentSeries(player, data ?? []) : [], [player, sheet, data]);
+    return useMemo(() => player && sheet ? recentSeries(player, data ?? [],all) : [], [player, sheet, data,all]);
 }

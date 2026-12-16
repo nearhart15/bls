@@ -20,11 +20,14 @@ test('API directory team selection filters players and All teams restores them',
     t.mock.method(playerIndex, 'usePlayerIndexData', () => ({data, isLoading: false, error: null}));
     const container = dom.window.document.getElementById('root');
     const root = createRoot(container);
-    const names = () => [...container.querySelectorAll('tbody tr td:nth-child(2)')].map(cell => cell.textContent);
+    const names = () => [...container.querySelectorAll('tbody tr td:nth-child(2) a')].map(cell => cell.textContent);
     const click = async element => act(async () => element.click());
     try {
         await act(async () => root.render(React.createElement(MemoryRouter, null, React.createElement(ApiPlayerList))));
         assert.deepEqual(names(), ['Amy', 'Ben', 'Cal']);
+        const toggle=container.querySelector('[aria-label="Details for Amy"]');
+        await click(toggle);
+        assert.equal(toggle.getAttribute('aria-expanded'),'true');
         await click(container.querySelector('.dropdown-toggle'));
         const team = container.querySelector('#api-team-team-a');
         assert.ok(team);

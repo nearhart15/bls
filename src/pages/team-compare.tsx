@@ -1,8 +1,9 @@
+import {TeamSwitch,useTeamTab} from "./components/league/team-switch";
 import {beerSheetFetcher} from "../data/league/beer-sheet";
 import {apiComparisonIssue} from "../data/league/league-comparison";
 import {useMyPlayer} from "./components/my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "./components/comparison/comparison-ui";
-import {type FC, useCallback, useEffect, useMemo, useState} from "react";
+import {type FC, useCallback, useEffect, useMemo} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
 import {Link, useSearchParams} from "react-router";
 
@@ -119,7 +120,7 @@ const BinBinTeamCompare: FC = () => {
     const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues.find(league => league.id === preferred?.leagueId) ?? availableLeagues[0];
     const fetcher = useCallback((dataLoc: string) => leagueDetailsFetcher(dataLoc, leagueInfo?.id), [leagueInfo?.id]);
     const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? "will-fail.json"), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id ?? "team-compare");
-    const [tab, setTab] = useState<TabId>("scoring");
+    const [tab, setTab] = useTeamTab();
 
     useEffect(() => {
         if (leagueInfo && !requestedLeague) {
@@ -168,6 +169,7 @@ const BinBinTeamCompare: FC = () => {
             </Form.Select>
         </CardBody></Card>
         {teamA && teamB ? <>
+            <TeamSwitch league={leagueDetails??undefined} sheet={sheet??undefined} a={a} b={b} tab={tab}/>
             {published && <Card className="mb-3 bls-profile-card"><CardBody>
                 <strong>Official A.B.C. standings · {sheet.league?.date}</strong>
                 {[teamA,teamB].map(team => {
@@ -175,9 +177,9 @@ const BinBinTeamCompare: FC = () => {
                     const [won,lost] = team.pointsWonLost;
                     const pins = team.teamStats?.scratchPins;
                     return <div key={team.id} className="mt-2">
-                        {row.name} · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
+                        <Link to={"/league/"+leagueInfo?.id+"/"+team.id}>{row.name} · Record details</Link> · Official sheet · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
                         {(won !== row.won || lost !== row.lost || pins !== row.scratchPins) &&
-                            <div className="small text-warning-emphasis">BinBin differs · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
+                            <div className="small text-warning-emphasis">Calculated from BinBin · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
                     </div>;
                 })}
             </CardBody></Card>}
@@ -192,7 +194,7 @@ const BinBinTeamCompare: FC = () => {
                 <div className="col-12 col-lg-6"><TeamRosterCard side="a" team={teamA} opponent={teamB}/></div>
                 <div className="col-12 col-lg-6"><TeamRosterCard side="b" team={teamB} opponent={teamA}/></div>
             </div> : <Card className="bls-profile-card bls-fifa-panel"><CardBody><div className="bls-fifa-col">
-                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record"}</div>
+                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record · Calculated from BinBin"}</div>
                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} teamA={teamA} teamB={teamB}/>) }
             </div></CardBody></Card>}
         </> : <Card className="bls-profile-card"><CardBody><p>The selected teams are unavailable for this league.</p><button type="button" className="btn btn-outline-primary btn-sm" onClick={() => { updateSelection({a: "", b: ""}); }}>Choose available teams</button></CardBody></Card>}

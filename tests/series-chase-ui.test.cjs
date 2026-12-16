@@ -51,7 +51,7 @@ test('advanced converter loads on demand and preserves entered values when close
  const container=dom.window.document.getElementById('root'),root=createRoot(container);
  t.after(async()=>{await act(async()=>root.unmount());restoreDom();});
  await act(async()=>root.render(React.createElement(MemoryRouter,null,React.createElement(ScoreUtils))));
- const details=container.querySelector('details');assert.equal(details.open,false);assert.ok(container.querySelector('.bls-series-chase'));assert.equal(container.querySelector('#player-id'),null);
+ const details=Array.from(container.querySelectorAll('details')).find(el=>el.textContent.includes('Advanced'));assert.equal(details.open,false);assert.ok(container.querySelector('.bls-series-chase'));assert.equal(container.querySelector('#player-id'),null);
  await act(async()=>{details.open=true;details.dispatchEvent(new dom.window.Event('toggle'));});
  const player=container.querySelector('#player-id');assert.ok(player);
  await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(player,'test-bowler');player.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});

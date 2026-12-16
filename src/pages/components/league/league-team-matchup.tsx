@@ -153,9 +153,9 @@ const TeamScoreboard: FC<LeagueTeamMatchupsProps> = ({leagueDetails, teamDetails
                     const hasScores = Boolean(matchup.scores?.games.length);
                     const isLater = matchup.scheduledDate?.isAfter(today, "day");
                     const status = matchup.resultsUnavailable ? "Unavailable" : isLater ? "Scheduled" : "Pending";
-                    return <button key={matchup.week} type="button" aria-pressed={matchup === selected} aria-controls={matchupId}
+                    return <button data-match-week={matchup.week} key={matchup.week} type="button" aria-pressed={matchup === selected} aria-controls={matchupId}
                         onClick={() => {
-                            if (matchup === selected) return;
+                            setShowAllWeeks(false);
                             scrollPosition.current = window.scrollY;
                             setSelectedWeek(matchup.week);
                         }}>

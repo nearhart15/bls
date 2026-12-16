@@ -1,10 +1,11 @@
+import {useDirectory,useDirectoryField} from "./directory-state";
 import {aggregateSlices as mergeSlices} from "../../../data/player/slice-stats";
 import {SortHeader} from "../sort-header";
 /*
  * Player index — sortable performance table with season scope filters © 2026
  */
 
-import {type FC, useCallback, useId, useMemo, useState} from "react";
+import {type FC, useCallback, useId, useMemo} from "react";
 import {Link} from "react-router";
 import {Badge, Card, CardBody, CardHeader, Form, Table} from "react-bootstrap";
 
@@ -159,11 +160,12 @@ const PlayerList: FC<PlayerListProps> = ({
     const isDark = theme === "dark";
     const fetcher = useCallback(() => buildFullPlayerList(), []);
     const {data, isLoading, error} = useCachedFetcher<PlayerListEntry[]>(fetcher, PLAYER_INDEX_CACHE_CATEGORY);
-    const [scope, setScope] = useState<PlayerScope>(defaultScope);
-    const [sortKey, setSortKey] = useState<SortKey>("games");
-    const [sortDir, setSortDir] = useState<SortDir>("desc");
+    const [scope, setScope] = useDirectoryField<PlayerScope>("scope",defaultScope);
+    const [sortKey, setSortKey] = useDirectoryField<SortKey>("frameSort","games");
+    const [sortDir, setSortDir] = useDirectoryField<SortDir>("frameDir","desc");
     const preferredId = useMyPlayer("frame")?.playerId;
-    const [explicitSort, setExplicitSort] = useState(false);
+    const [explicitSort, setExplicitSort] = useDirectoryField("explicit",false);
+    const [query,setQuery]=useDirectory(Boolean(data)&&!isLoading);
     const sortControlId = useId();
 
     const onSort = (key: SortKey) => {
@@ -183,6 +185,7 @@ const PlayerList: FC<PlayerListProps> = ({
         const pinDefaultOrder = !explicitSort;
         return toDisplayRows(data, scope)
             .filter((row) => {
+                if(!lockScope&&!row.name.toLowerCase().includes(query.trim().toLowerCase())) return false;
                 if (includeFirstNames?.length && !firstNameMatches(row.name, includeFirstNames)) return false;
                 if (excludeFirstNames?.length && firstNameMatches(row.name, excludeFirstNames)) return false;
                 return true;
@@ -194,13 +197,15 @@ const PlayerList: FC<PlayerListProps> = ({
                 }
                 return compareRows(a, b, sortKey, sortDir, pinDefaultOrder);
             });
-    }, [data, preferredId, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
+    }, [data, query, lockScope, preferredId, scope, sortKey, sortDir, explicitSort, includeFirstNames, excludeFirstNames]);
 
     return (
         <Card className="mb-0 h-100 bls-perf-card">
             <CardHeader className="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <span>{title}</span>
-                {data && <Badge bg="secondary" pill>{sorted.length} bowlers</Badge>}
+                {!lockScope && <><input type="search" className="form-control w-auto" placeholder="Find a bowler" aria-label="Find a bowler" value={query} onChange={e=>{setQuery(e.target.value);}}/>
+                {(query||scope!==defaultScope)&&<button className="btn btn-sm btn-outline-secondary" onClick={()=>{setScope(defaultScope);setQuery("");}}>Clear filters</button>}</>}
+                {data && <Badge bg="secondary" pill>{sorted.length} {sorted.length===1?"bowler":"bowlers"}</Badge>}
             </CardHeader>
             {!lockScope && (
                 <div className="bls-scope-bar px-3 pt-3">
@@ -343,14 +348,14 @@ const PlayerList: FC<PlayerListProps> = ({
                                         sampleLabel="game scores vs entering average"
                                     />}
                                 </div>
-                                <div className="bls-player-card-grid">
+                                <details><summary>Avg {p.average!=null?numberFormat.format(p.average):"—"} · {p.games} games · Details</summary><div className="bls-player-card-grid">
                                     <div className="bls-player-card-stat"><strong>{p.average != null ? numberFormat.format(p.average) : "—"}</strong><span>Avg</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.games || "—"}</strong><span>Games</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.pinfall || "—"}</strong><span>Pins</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.highGame || "—"}</strong><span>High gm</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.highSeries || "—"}</strong><span>High ser</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.games200 || "—"}</strong><span>200+</span></div>
-                                </div>
+                                </div></details>
                             </div>
                         );
                     })}

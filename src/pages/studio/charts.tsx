@@ -470,7 +470,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
                       : undefined,
                   }}
                   onClick={() => {
-                    show(detail);
+                    show(detail+" · Strikes "+pct(f.strike)+" · Spares "+pct(f.spare)+" · Opens "+pct(f.open));
                   }}
                 >
                   {Number.isFinite(v) ? Math.round(v) : "—"}
@@ -480,7 +480,7 @@ export function Heat({ gs, title }: { gs: Game[]; title: string }) {
           </div>
         ))}
       </div>
-      <p aria-live="polite">
+      <p className="fs-5 fw-semibold" aria-live="polite">
         {info ||
           fs.length +
             " recorded frames · Spare rate uses non-strike opportunities"}

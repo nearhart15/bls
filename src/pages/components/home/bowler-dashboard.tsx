@@ -1,3 +1,4 @@
+import {apiStats} from "../../../data/player/api-player-data";
 import {ArrowRight, ArrowUpRight, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
@@ -21,7 +22,7 @@ function total(series: PlayedSeries) {
     return series.scores.reduce((sum, score) => sum + score, 0);
 }
 
-function SeriesRecap({series}: {series: PlayedSeries[]}) {
+function SeriesRecap({series, absent}: {absent?:string; series: PlayedSeries[]}) {
     const latest = series[0];
     if (!latest) return null;
     const comparable = series.filter(item => item.scores.length === latest.scores.length).slice(0, 3);
@@ -31,7 +32,7 @@ function SeriesRecap({series}: {series: PlayedSeries[]}) {
                 <h2>Last series bowled</h2>
                 <time dateTime={latest.date}>{shortDate.format(new Date(latest.date))}</time>
             </header>
-            <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores</p>
+            <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores{absent && <> · Absent {shortDate.format(new Date(absent))}</>}</p>
             <dl className="bb-home-values">
                 {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd></div>)}
                 <div className="bb-home-total"><dt>Series</dt><dd>{total(latest)}</dd></div>
@@ -52,7 +53,9 @@ function SeriesRecap({series}: {series: PlayedSeries[]}) {
 
 function SheetSeries({player}: {player: PlayerListEntry}) {
     const series = useRecentSeries(player);
-    return <SeriesRecap series={series}/>;
+    const stats = apiStats(player);
+    const slots = stats?.latestSlots;
+    return <SeriesRecap series={series} absent={slots?.length && slots.every(slot=>slot==="Absent") ? stats?.sheet?.league?.date ?? undefined : undefined}/>;
 }
 
 function FrameSeries({playerId, season}: {playerId: string; season?: string}) {

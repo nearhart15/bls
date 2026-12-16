@@ -124,17 +124,19 @@ function seasonMatchesTimeframe(season: string, timeframe: string, lastYear: str
 }
 
 export const AllStatsPanel: FC<{
+    initialPeriod?:string;
+    onPeriod?:(value:string)=>void;
     careerStats: PlayerStats;
     seasonSlicesFull: PlayerSliceStats[];
     appearanceSlicesFull: PlayerSliceStats[];
     appearances: PlayerLeagueAppearance[];
-}> = ({careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
+}> = ({initialPeriod,onPeriod,careerStats, seasonSlicesFull, appearanceSlicesFull, appearances}) => {
     const seasons = useMemo(() => [...new Set(seasonSlicesFull.map((s) => s.season).filter(Boolean) as string[])].sort((a, b) => b.localeCompare(a)), [seasonSlicesFull]);
     const currentSeason = seasons[0] ?? "";
     const allLeagues = useMemo(() => [...new Map(appearances.map((a) => [a.leagueId, a.leagueName + " · " + a.season])).entries()], [appearances]);
     const currentYear = String(new Date().getFullYear());
     const lastYear = String(Number(currentYear) - 1);
-    const [timeframe, setTimeframe] = useState(currentSeason || "career");
+    const [timeframe, setTimeframe] = useState(initialPeriod || currentSeason || "career");
     const [leagueId, setLeagueId] = useState("all");
     const calendarYear = timeframe === "current-year" ? currentYear : timeframe === "last-year" ? lastYear : undefined;
     const viewingCurrentSeason = currentSeason.length > 0 && timeframe === currentSeason;
@@ -205,7 +207,7 @@ export const AllStatsPanel: FC<{
                 <div className="bls-allstats-filters">
                     <label className="bls-allstats-filter">
                         <span>Timeframe</span>
-                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); setLeagueId("all"); }}>
+                        <select className="form-select form-select-sm" value={timeframe} onChange={(e) => { setTimeframe(e.target.value); if(!e.target.value.endsWith("-year"))onPeriod?.(e.target.value); setLeagueId("all"); }}>
                             <option value="career">Career</option>
                             <option value="current-year">This calendar year ({currentYear})</option>
                             <option value="last-year">Last calendar year ({lastYear})</option>

@@ -19,7 +19,8 @@ const League: FC<{league: LeagueInfo}> = ({league}) => {
                     {league.hasData() ? <Link className="bls-link fw-semibold" to={`/league/${String(league.id)}/${String(team.id)}`}>{team.name}</Link> : <span className="text-body-secondary">{team.name}</span>}
                 </span>)}
             </span>
-            {league.ongoing && <Badge bg="success" className="d-inline-flex align-items-center gap-1 ms-auto"><PlayCircleFill size={12}/> Live</Badge>}
+            {!league.hasData() && <Badge bg="secondary">No published scores</Badge>}
+            {league.ongoing && league.hasData() && <Badge bg="success" className="d-inline-flex align-items-center gap-1 ms-auto"><PlayCircleFill size={12}/> Live</Badge>}
         </ListGroupItem>;
 
 };
@@ -30,6 +31,6 @@ const LeagueList: FC = () => {
     const {data,isLoading,error}=useCachedFetcher<AvailableLeagues>(fetcher,LEAGUE_LIST_CACHE_CATEGORY);
     return <Card className="mb-0 h-100"><CardHeader className="bls-league-list-header d-flex align-items-center justify-content-between"><span>Leagues & Teams</span>
         {preferred && data?.findLeague(preferred.leagueId)?.teams.some(team => team.id === preferred.teamId) &&
-            <Link className="bls-link fw-semibold" to={"/league/" + encodeURIComponent(preferred.leagueId) + "/" + encodeURIComponent(preferred.teamId)}>My team</Link>}</CardHeader>{isLoading&&<div className="card-body"><Loader/></div>}{error!=null&&<ErrorDisplay message="Error loading leagues. Nothing else on the site will probably work." error={error}/>} {data?.seasons.map(season=><CardBody className="py-2 px-3" key={season.season}><div className="bls-section-title mb-1">{season.season} Season</div><ListGroup variant="flush" className="bls-league-list-compact">{season.leagues.map(league=><League league={league} key={league.id}/>)}</ListGroup></CardBody>)}<CardFooter className="text-center">USBC seasons run September → August</CardFooter></Card>;
+            <Link className="bls-link fw-semibold" to={"/league/" + encodeURIComponent(preferred.leagueId) + "/" + encodeURIComponent(preferred.teamId)}>My team</Link>}</CardHeader>{isLoading&&<div className="card-body"><Loader/></div>}{error!=null&&<ErrorDisplay message="Error loading leagues. Nothing else on the site will probably work." error={error}/>} {data?.seasons.map(season=><CardBody className="py-2 px-3" key={season.season}><div className="bls-section-title mb-1">{season.leagues.some(item=>item.ongoing) ? "Active" : "Archive"} · {season.season} Season</div><ListGroup variant="flush" className="bls-league-list-compact">{season.leagues.map(league=><League league={league} key={league.id}/>)}</ListGroup></CardBody>)}<CardFooter className="text-center">USBC seasons run September → August</CardFooter></Card>;
 };
 export default LeagueList;

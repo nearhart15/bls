@@ -48,7 +48,7 @@ async function fixture(t, getResult, extra = null) {
         choices: () => [...container.querySelectorAll('.bls-bowler-choice')],
         profile: () => container.querySelector('.bls-bowler-profile'),
         search: async value => act(async () => {
-            const input = container.querySelector('input[type="search"]');
+            const input = container.querySelector('form input[type="search"]');
             Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, value);
             input.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
         }),

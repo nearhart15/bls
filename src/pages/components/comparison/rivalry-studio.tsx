@@ -40,6 +40,8 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
 }) {
     const {a, b, suggestions, choose, swap, sharePath} = matchup;
     const fieldId = useId();
+    const [first,searchA]=useState("");
+    const [second,searchB]=useState("");
     const linkInput = useRef<HTMLInputElement>(null);
     const [copyState, setCopyState] = useState<{path: string; result: "copied" | "manual"} | null>(null);
     const currentCopy = copyState && copyState.path === sharePath ? copyState.result : null;
@@ -60,15 +62,17 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
         </header>
         <div className="bls-rivalry-pickers">
             <div><label htmlFor={fieldId + "-a"}>Your bowler</label>
+                <input type="search" className="form-control mb-1" aria-label="Search your bowler" placeholder="Filter by name or team" value={first} onChange={e=>{searchA(e.target.value);}}/>
                 <select id={fieldId + "-a"} value={a?.id ?? ""} disabled={!a} onChange={event => { choose("a", event.target.value); }}>
                     {!a && <option value="">No recorded games in this scope</option>}
-                    {rows.filter(row => row.games > 0).map(row => <option value={row.id} key={row.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
+                    {rows.filter(row => row.games > 0 && (row.id===a?.id || (row.name+" "+(row.teamName??"")).toLowerCase().includes(first.trim().toLowerCase()))).map(row => <option value={row.id} key={row.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
                 </select></div>
             <button className="bls-rivalry-swap" type="button" aria-label="Swap bowlers" disabled={!a || !b} onClick={swap}><ArrowLeftRight aria-hidden="true"/></button>
             <div><label htmlFor={fieldId + "-b"}>The challenger</label>
+                <input type="search" className="form-control mb-1" aria-label="Search challengers" placeholder="Filter by name or team" value={second} onChange={e=>{searchB(e.target.value);}}/>
                 <select id={fieldId + "-b"} value={b?.id ?? ""} disabled={!b} onChange={event => { choose("b", event.target.value); }}>
                     {!b && <option value="">Another bowler needs recorded games</option>}
-                    {rows.filter(row => row.games > 0).map(row => <option value={row.id} key={row.id} disabled={row.id === a?.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
+                    {rows.filter(row => row.games > 0 && (row.id===b?.id || (row.name+" "+(row.teamName??"")).toLowerCase().includes(second.trim().toLowerCase()))).map(row => <option value={row.id} key={row.id} disabled={row.id === a?.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
                 </select></div>
         </div>
         {matchup.selectionAdjusted && <p className="bls-rivalry-method" role="status">Some linked bowlers are unavailable in this scope. Showing an available matchup.</p>}

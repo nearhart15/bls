@@ -1,7 +1,8 @@
+import {TeamSwitch,useTeamTab} from "./team-switch";
 import {useMyPlayer} from "../my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "../comparison/comparison-ui";
 import {beerSheetFetcher as fetchApiTeams, type BeerStanding as ApiStanding, type BeerPlayer as ApiRosterPlayer, type BeerLeagueData as ApiLeagueData} from "../../../data/league/beer-sheet";
-import {type FC, useCallback, useMemo, useState} from "react";
+import {type FC, useCallback, useMemo} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
 import {Link, useSearchParams} from "react-router";
 import {LEAGUE_DETAILS_CACHE_CATEGORY, LEAGUE_LIST_CACHE_CATEGORY, leagueDetailsFetcher, leagueInfoListFetcher} from "../../../data/league/league-api";
@@ -108,16 +109,16 @@ const ApiTeamCompare: FC = () => {
     const cache = useContextCache();
     const requestedLeague = params.get("league") ?? "";
     const contextFetcher = useCallback(async (): Promise<{league?: LeagueDetails}> => {
-        if (!requestedLeague) return {};
         const index = cache?.get(LEAGUE_LIST_CACHE_CATEGORY) as AvailableLeagues | null ?? await leagueInfoListFetcher();
-        const info = index.findLeague(requestedLeague);
+        const info = requestedLeague?index.findLeague(requestedLeague):index.seasons.flatMap(s=>s.leagues).find(l=>l.ongoing&&l.hasData()&&l.teams.length>1);
+        if(!info&&!requestedLeague)return {};
         if (!info?.dataLoc) throw new Error("The comparison league is unavailable.");
-        const league = cache?.get(LEAGUE_DETAILS_CACHE_CATEGORY, requestedLeague) as LeagueDetails | null
+        const league = cache?.get(LEAGUE_DETAILS_CACHE_CATEGORY, info.id) as LeagueDetails | null
             ?? await leagueDetailsFetcher(info.dataLoc, info.id);
         return {league};
     }, [cache, requestedLeague]);
     const {data: context, isLoading: contextLoading, error: contextError} = useCachedFetcher(contextFetcher, "api-comparison-context", requestedLeague || "current");
-    const [tab, setTab] = useState<TabId>("scoring");
+    const [tab, setTab] = useTeamTab();
     const teams = useMemo(() => [...(data?.standings ?? [])].sort((a, b) => a.name.localeCompare(b.name)), [data]);
     const preferred = useMyPlayer("api");
     const requestedA = Number(params.get("a"));
@@ -137,8 +138,8 @@ const ApiTeamCompare: FC = () => {
     if (isLoading || contextLoading) return <Loader/>;
     if (error) return <ErrorDisplay message="Error loading A.B.C. team comparison data." error={error}/>;
     const linkedNumbers = params.has("a") || params.has("b");
-    const comparisonIssue = contextError ? "The league in this comparison link is unavailable."
-        : data && context?.league ? apiComparisonIssue(data, context.league, teamA, teamB)
+    const comparisonIssue = requestedLeague&&contextError ? "The league in this comparison link is unavailable."
+        : requestedLeague&&data && context?.league ? apiComparisonIssue(data, context.league, teamA, teamB)
         : linkedNumbers && (!data?.league?.date || params.get("sheet") !== data.league.date)
             ? "This comparison link does not identify the current league sheet. Select teams from the current sheet to avoid reusing historical team numbers."
             : linkedNumbers && (!teamA || !teamB) ? "The selected teams are unavailable on the current sheet." : null;
@@ -153,6 +154,7 @@ const ApiTeamCompare: FC = () => {
             <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap"><div><strong>{data?.league?.name ?? "Beer League"}</strong>{data?.league ? <div className="text-body-secondary">{[data.league.season, data.league.week != null ? `Week ${data.league.week}` : null, data.league.date ? `Sheet ${data.league.date}` : null].filter(Boolean).join(" · ")}</div> : null}</div><Badge bg="info">A.B.C. Data</Badge></div>
         </CardBody></Card>
         {comparisonIssue ? <Card className="bls-profile-card"><CardBody><p role="status">{comparisonIssue}</p><Link to="/team/compare?source=api">Choose teams from the current A.B.C. sheet</Link></CardBody></Card> : teamA && teamB ? <>
+            <TeamSwitch api league={context?.league} sheet={data??undefined} a={teamA} b={teamB} tab={tab}/>
             <div className="bls-fifa-heads mb-3">
                 <TeamCard side="a" team={teamA} teams={teams} otherNumber={teamB.number} onChange={number => { updateSelection("a", number); }}/>
                 <div className="bls-fifa-vs"><span>VS</span><Badge pill style={{background: "#6e6e73", color: "#fff"}}>A.B.C.</Badge></div>
@@ -167,7 +169,7 @@ const ApiTeamCompare: FC = () => {
                     <div className="col-12 col-lg-6"><TeamRosterCard side="b" team={teamB} players={playersB} opponentPlayers={playersA}/></div>
                 </div>;
             })() : <Card className="bls-profile-card bls-fifa-panel"><CardBody><div className="bls-fifa-col">
-                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record"}</div>
+                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record · Official sheet"}</div>
                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} teamA={teamA} teamB={teamB}/>) }
             </div></CardBody></Card>}
         </> : <Card className="bls-profile-card"><CardBody>No two A.B.C. teams with statistics are available.</CardBody></Card>}

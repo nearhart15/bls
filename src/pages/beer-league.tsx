@@ -7,7 +7,7 @@ import {RankingTable} from "./components/player/ranking-table";
 import {beerSheetFetcher as beerLeagueFetcher, apiPlayerId, normalizePlayerName as normalizeName, type BeerLeagueData, type BeerPlayer} from "../data/league/beer-sheet";
 import {SortHeader} from "./components/sort-header";
 import {memo,type FC,useCallback,useMemo,useState} from "react";
-import {Link} from "react-router";
+import {Link,useSearchParams} from "react-router";
 import {Accordion,Alert,Card,Col,Form,Nav,Row,Spinner,Tab,Table} from "react-bootstrap";
 import {Search} from "react-bootstrap-icons";
 import {buildFullPlayerList,PLAYER_INDEX_CACHE_CATEGORY,type PlayerListEntry} from "../data/player/player-aggregate";
@@ -41,8 +41,18 @@ function errorMessage(error:unknown){return error instanceof Error?error.message
 const BeerLeague:FC=()=>{
  const design = useDesign();
  const preferred = useMyPlayer("api");
- const [activeTab, setActiveTab] = useState("overview");
- const[playerSearch,setPlayerSearch]=useState("");
+ const [params,setParams]=useSearchParams();
+ const change=(values:Record<string,string>)=>{
+    const next=new URLSearchParams(params);
+    for(const [key,value] of Object.entries(values)) if(value)next.set(key,value);else next.delete(key);
+    setParams(next,{replace:true,preventScrollReset:true});
+ };
+ const requested=params.get("tab")??"";
+ const activeTab=["teams","players","leaders"].includes(requested)?requested:"overview";
+ const category=params.get("category")??"Average Leaders";
+ const playerSearch=params.get("search")??"";
+ const setPlayerSearch=(search:string)=>{change({search});};
+ const [compact,setCompact]=useState(false);
  const[playerSort,setPlayerSort]=useState<{key:PlayerSortKey;direction:"asc"|"desc"}>({key:"games",direction:"desc"});
  const dataFetcher=useCallback(()=>beerLeagueFetcher(),[]);
  const{data,isLoading,error}=useCachedFetcher<BeerLeagueData>(dataFetcher,BEER_LEAGUE_CACHE_CATEGORY);
@@ -84,7 +94,7 @@ const BeerLeague:FC=()=>{
    </div>
    <span className="bb-sheet-art" aria-hidden="true"/>
   </header>}
-  <Tab.Container id="beer-league-tabs" activeKey={activeTab} onSelect={key => { if (key !== null) setActiveTab(key); }} mountOnEnter unmountOnExit>
+  <Tab.Container id="beer-league-tabs" activeKey={activeTab} onSelect={key => { if (key !== null) change({tab:key}); }} mountOnEnter unmountOnExit>
    <div className="bls-beer-league-toolbar">
     <Nav variant="tabs" role="tablist" aria-label="League sections">
      <Nav.Link as="button" type="button" eventKey="overview">Overview</Nav.Link>
@@ -101,14 +111,14 @@ const BeerLeague:FC=()=>{
    </div>
    <Tab.Content>
    <Tab.Pane eventKey="overview" unmountOnExit={false}>
-    <LeagueStandings standings={data.standings} teams={data.teams} sheetDate={data.league?.date}
+    <LeagueStandings selectedTeam={Number(params.get("team"))} selectedDivision={params.get("division")} onTeam={(number,division)=>{change({team:String(number),division:division??""});}} standings={data.standings} teams={data.teams} sheetDate={data.league?.date}
         renderPlayerName={(teamNumber, player) => {
             const row = playerByTeamAndName.get(String(teamNumber) + ":" + normalizeName(player.name));
             return row ? renderPlayerName(row) : player.name;
         }}/>
    </Tab.Pane>
    <Tab.Pane eventKey="teams">
-    <Accordion alwaysOpen key={preferred?.teamId} defaultActiveKey={[String(data.teams.findIndex(team => preferred?.teamId === "beer-team-" + team.number))]}>{data.teams.map((team,index) => <Accordion.Item eventKey={String(index)} key={team.number}>
+    <Accordion activeKey={String(data.teams.findIndex(team=>params.has("roster")?String(team.number)===params.get("roster"):preferred?.teamId==="beer-team-"+team.number))} onSelect={key=>{change({roster:key==null?"closed":String(data.teams[Number(key)].number)});}}>{data.teams.map((team,index) => <Accordion.Item eventKey={String(index)} key={team.number}>
      <Accordion.Header>
       <span className="fw-semibold me-2">#{team.number} {team.name}</span>
       {team.place != null && <span className="text-body-secondary small">
@@ -140,8 +150,8 @@ const BeerLeague:FC=()=>{
      </Accordion.Body>
     </Accordion.Item>)}</Accordion>
    </Tab.Pane>
-   <Tab.Pane eventKey="players"><Card><Card.Body className="p-0"><div className="table-responsive"><Table className="mb-0 align-middle"><thead><tr>{playerSortHeader("name","Bowler")}{playerSortHeader("teamName","Team")}{playerSortHeader("average","Avg")}{playerSortHeader("handicap","HDCP")}{playerSortHeader("games","Games")}{playerSortHeader("pins","Pins")}{playerSortHeader("highGame","High")}{playerSortHeader("highSeries","Series")}</tr></thead><tbody>{visiblePlayers.map(p => <PlayerRow key={p.apiPlayerId} player={p}/> )}</tbody></Table></div></Card.Body></Card><p className="small text-body-secondary mt-2 mb-0">Every bowler name links directly to a player profile. Bowlers with frame data open their full BLS profile; website-only bowlers open their API league-sheet profile.</p></Tab.Pane>
-   <Tab.Pane eventKey="leaders"><p className="small text-body-secondary">Top ten tables · Regular roster only · Minimum one game. Substitutes appear in Players.</p><Row className="g-4"><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Average Leaders</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byAverage,p=>p.average,"Avg")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Game</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighGame,p=>p.highGame,"Game")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Series</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighSeries,p=>p.highSeries,"Series")}</Card.Body></Card></Col><Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Total Pinfall</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byPins,p=>p.pins,"Pins")}</Card.Body></Card></Col></Row><SandbaggerLeaderboard players={allPlayers} current={data}/></Tab.Pane>
+   <Tab.Pane eventKey="players"><button className="btn btn-sm btn-outline-primary mb-2" onClick={()=>{setCompact(!compact);}}>{compact?"Show all columns":"Compact summary"}</button>{!compact&&<small className="d-md-none"> ↔ Scroll for more stats</small>}<Card className={compact?"sheet-players compact":"sheet-players"}><Card.Body className="p-0"><div className="table-responsive"><Table className="mb-0 align-middle"><thead><tr>{playerSortHeader("name","Bowler")}{playerSortHeader("teamName","Team")}{playerSortHeader("average","Avg")}{playerSortHeader("handicap","HDCP")}{playerSortHeader("games","Games")}{playerSortHeader("pins","Pins")}{playerSortHeader("highGame","High")}{playerSortHeader("highSeries","Series")}</tr></thead><tbody>{visiblePlayers.map(p => <PlayerRow key={p.apiPlayerId} player={p}/> )}</tbody></Table></div></Card.Body></Card><p className="small text-body-secondary mt-2 mb-0">Every bowler name links directly to a player profile. Bowlers with frame data open their full BLS profile; website-only bowlers open their API league-sheet profile.</p></Tab.Pane>
+   <Tab.Pane eventKey="leaders"><label>Leader category<select className="form-select mb-2" value={category} onChange={e=>{change({category:e.target.value});}}>{["Average Leaders","High Game","High Series","Total Pinfall","Sandbagger","All categories"].map(name=><option key={name}>{name}</option>)}</select></label><p className="small text-body-secondary">Top ten tables · Regular roster only · Minimum one game. Substitutes appear in Players.</p><Row className="g-4">{(category==="Average Leaders"||category==="All categories")&&<Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Average Leaders</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byAverage,p=>p.average,"Avg")}</Card.Body></Card></Col>}{(category==="High Game"||category==="All categories")&&<Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Game</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighGame,p=>p.highGame,"Game")}</Card.Body></Card></Col>}{(category==="High Series"||category==="All categories")&&<Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">High Series</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byHighSeries,p=>p.highSeries,"Series")}</Card.Body></Card></Col>}{(category==="Total Pinfall"||category==="All categories")&&<Col xs={12} xl={6}><Card className="h-100"><Card.Header className="fw-semibold">Total Pinfall</Card.Header><Card.Body className="p-0">{leaderTable(leaders.byPins,p=>p.pins,"Pins")}</Card.Body></Card></Col>}</Row>{(category==="Sandbagger"||category==="All categories")&&<SandbaggerLeaderboard players={allPlayers} current={data}/>}</Tab.Pane>
    </Tab.Content>
   </Tab.Container>
  </div>;
