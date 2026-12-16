@@ -43,7 +43,7 @@ interface LeagueDisplayProps {
 const LeagueDisplay : FC<LeagueDisplayProps> = ({leagueInfo, teamId}: LeagueDisplayProps) => {
     const fetcher = useCallback((dataLoc: string) => leagueDetailsFetcher(dataLoc, leagueInfo.id), [leagueInfo.id]);
     const {data: leagueDetails, isLoading: leagueDetailsLoading, error: leagueDetailsLoadError } = useCachedFetcher<LeagueDetails>(
-        fetcher.bind(null, leagueInfo.dataLoc ?? "will-fail.json"), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo.id);
+        fetcher.bind(null, leagueInfo.dataLoc ?? ""), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo.id, Boolean(leagueInfo.dataLoc));
 
     const currentDisplay = teamId?.toLowerCase() === OTHER_TEAMS ? "OTHER_TEAMS" : "TEAM";
     const selected = leagueDetails?.teams.find(team => team.id === teamId);
@@ -56,6 +56,7 @@ const LeagueDisplay : FC<LeagueDisplayProps> = ({leagueInfo, teamId}: LeagueDisp
 
     const navigate = useNavigate();
 
+    if (!leagueInfo.dataLoc) return <p role="status">No published scores for this league.</p>;
     if (leagueDetailsLoadError) {
         // Keeping error display here, so we don't end up with multiple alerts from each child component
         return <ErrorDisplay message="Error loading league information, please try later or talk to someone."  error={leagueDetailsLoadError}/>;

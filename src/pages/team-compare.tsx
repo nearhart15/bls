@@ -119,7 +119,7 @@ const BinBinTeamCompare: FC = () => {
     const requestedLeague = params.get("league") ?? "";
     const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues.find(league => league.id === preferred?.leagueId) ?? availableLeagues[0];
     const fetcher = useCallback((dataLoc: string) => leagueDetailsFetcher(dataLoc, leagueInfo?.id), [leagueInfo?.id]);
-    const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? "will-fail.json"), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id ?? "team-compare");
+    const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? ""), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id, Boolean(leagueInfo?.dataLoc));
     const [tab, setTab] = useTeamTab();
 
     useEffect(() => {
@@ -153,6 +153,7 @@ const BinBinTeamCompare: FC = () => {
     if (listLoading) return <Loader/>;
     if (listError) return <ErrorDisplay message="Error loading leagues for team comparison." error={listError}/>;
     if (requestedLeague && !leagueInfo) return <ErrorDisplay message="The league in this comparison link is unavailable. Choose a league from Team League Data."/>;
+    if (!leagueInfo?.dataLoc) return <p role="status">No published scores are available for team comparison.</p>;
     if (detailsLoading) return <Loader/>;
     if (detailsError) return <ErrorDisplay message="Error loading team comparison data." error={detailsError}/>;
 
