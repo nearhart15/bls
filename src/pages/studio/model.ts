@@ -112,7 +112,7 @@ async function archive() {
           date: w.date,
           season: season?.label ?? w.date.slice(0, 4),
           league: season?.key ?? w.date.slice(0, 4),
-          slot: i + 1,
+          slot: p.slots?.[i] ?? i + 1,
           score,
           frames: [],
         }),

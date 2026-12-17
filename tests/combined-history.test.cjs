@@ -80,3 +80,30 @@ test("profile and benchmark inputs count the same series as the chart", async t 
     assert.equal(reema.verifiedGames, 17);
     assert.equal(reema.seriesCount, 5);
 });
+
+test("partial nights keep their played slots and credited handicap without manufacturing a series",async()=>{
+    const files=(await archive).combinedHistory();
+    const data=JSON.parse(files.get("league-week-history.json"));
+    const {expandHistoricalLeagueHistory}=require("./load-source.cjs")("src/data/player/api-player-history.ts");
+    const weeks=expandHistoricalLeagueHistory(data).weeks;
+    for(const [id,date,slots,scores,handicap] of [
+        ["kyleoneal","2026-09-24",[2,3],[248,200],12],
+        ["tygoulding","2026-11-12",[2,3],[202,158],46],
+        ["drewhaas","2026-09-24",[1],[191],28],
+        ["bensmith","2026-11-12",[1,2],[111,109],100],
+        ["reemagandhi","2026-12-10",[1,2],[104,95],100],
+    ]){
+        const row=weeks.find(w=>w.date===date).bowlers.find(p=>p.playerKey===id);
+        assert.deepEqual(row.slots,slots);
+        assert.deepEqual(row.weekScores,scores);
+        assert.equal(row.handicap,handicap);
+        assert.equal(row.weekSeries,null);
+    }
+    const sean=JSON.parse(files.get("players/seanroe.json")).history.find(h=>h.date==="2026-11-19");
+    assert.deepEqual(sean.weekScores,[195,254,169]);
+    assert.equal(sean.weekSeries,618);
+    for(const id of ["raynrath","majorrath","isaiahwarner","tinanguyen","danvonfeldt"]){
+        const player=JSON.parse(files.get("players/"+id+".json"));
+        assert.ok(player.history.some(h=>h.seasonKey==="2026-f"&&h.weekGames>0));
+    }
+});

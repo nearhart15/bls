@@ -65,6 +65,7 @@ export interface ApiHistoricalLeagueBowlerWeek {
     weekPins: number | null;
     weekSeries: number | null;
     weekScores: number[];
+    slots?: number[];
     handicap: number | null;
 }
 
@@ -92,6 +93,7 @@ type CompactLeagueBowler = [
 ];
 
 interface CompactHistoricalLeagueHistory {
+    slots?: Record<string, number[]>;
     version: 2;
     generatedAt: string;
     qualifyingTeam: string;
@@ -106,7 +108,7 @@ export interface SeasonRoster {
 }
 
 export function seasonRosterFetcher() {
-    return sharedLoad("season-roster-v1", "current", async () => {
+    return sharedLoad("season-roster-v2", "current", async () => {
         const data = await fetchJson((import.meta.env.BASE_URL || "/") +
             "data/leaguesecretary-beer-history/season-roster.json") as unknown as SeasonRoster;
         if (!Array.isArray(data.roster)) throw new Error("Invalid season roster");
@@ -114,9 +116,9 @@ export function seasonRosterFetcher() {
     });
 }
 
-export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v5";
-export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v5";
-export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v4";
+export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v6";
+export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v6";
+export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v5";
 
 export function normalizeHistoricalPlayerName(name: string): string {
     return name.toLocaleLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
@@ -164,6 +166,7 @@ export function expandHistoricalLeagueHistory(data: CompactHistoricalLeagueHisto
                 weekPins,
                 weekSeries,
                 weekScores,
+                slots: data.slots?.[date + ":" + data.players[playerIndex]],
                 handicap,
             })),
         })),

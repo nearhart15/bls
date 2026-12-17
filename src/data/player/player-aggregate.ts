@@ -125,7 +125,7 @@ export interface PlayerListEntry {
     lastBowled?: Moment;
 }
 export const PLAYER_DETAIL_CACHE_CATEGORY = "player-detail-v5-performance-sessions";
-export const PLAYER_INDEX_CACHE_CATEGORY = "player-index-v10-verified-series";
+export const PLAYER_INDEX_CACHE_CATEGORY = "player-index-v11-verified-series";
 interface RatingSample {
     season: string;
     year: string;
