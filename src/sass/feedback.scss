@@ -80,18 +80,6 @@ html[data-motion="System"] {
 }
 @keyframes entry-ok { from { opacity: 1; } to { opacity: 0; } }
 @keyframes menu-in { from { opacity: .95; } to { opacity: 1; } }
-.bb-faceoff {
-  display: grid;
-  gap: .65rem;
-  align-items: center;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: .8rem 0;
-  font-size: .9rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  > :last-child { text-align: right; }
-  @media (max-width: 575px) { grid-template-columns: 1fr; }
-}
 @keyframes badge-rise { from { transform: translateY(.25rem); opacity: .2; } to { transform: none; opacity: 1; } }
 .bb-pin-map {
   vertical-align: top;

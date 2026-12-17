@@ -1,5 +1,4 @@
 import {useMyPlayer} from "../my-player";
-import {PairBars} from "./comparison-ui";
 import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowLeftRight, ArrowRight, Check2, Copy, LightningChargeFill} from "react-bootstrap-icons";
@@ -79,17 +78,38 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             </button>)}</div>
             <p className="bls-rivalry-method">Based on recorded averages, not a prediction. Game counts show the sample behind each number.</p>
         </div> : <p className="bls-rivalry-method" role="status">{a ? rows.filter(row => row.games > 0).length < 2 ? "A comparison needs two bowlers with recorded games in this scope." : "Not enough recorded averages to suggest a rival in this scope. You can still choose another bowler." : source === "api" ? "The current league sheet has no bowlers with recorded games yet." : "No recorded games in this scope yet. Choose another season or league below."}</p>}
-        {a && b && <div className="bb-faceoff">
-            <div>A · {a.name} · {a.average == null ? "—" : numberFormat.format(a.average)}</div>
-            <PairBars a={a.average ?? null} b={b.average ?? null}/>
-            <div>B · {b.name} · {b.average == null ? "—" : numberFormat.format(b.average)}</div>
-        </div>}
+        {a && b && <AverageComparison a={a} b={b}/>}
         {a && b && <div className="bls-rivalry-share">
             <p><strong>{a.name} <span>vs.</span> {b.name}</strong><small>Your detailed comparison is ready below.</small></p>
             <button type="button" onClick={() => { void copyLink(); }}>{currentCopy === "copied" ? <Check2 aria-hidden="true"/> : <Copy aria-hidden="true"/>}{currentCopy === "copied" ? "Link copied" : "Copy matchup link"}</button>
             {currentCopy === "manual" && <div className="bls-rivalry-manual-link"><label htmlFor={fieldId + "-link"}>Select and copy the matchup link below.</label><input ref={linkInput} id={fieldId + "-link"} aria-label="Matchup link" readOnly value={shareUrl} onFocus={() => { linkInput.current?.select(); }}/></div>}
             <span className="visually-hidden" role="status">{currentCopy === "copied" ? "Link copied" : currentCopy === "manual" ? "Select and copy the matchup link below." : ""}</span>
         </div>}
+    </section>;
+}
+
+export function AverageComparison({a,b}: {a:RivalBowler; b:RivalBowler}) {
+    const average = (p:RivalBowler) => p.average != null && Number.isFinite(p.average) && p.average >= 0
+        ? Math.round(p.average * 10) / 10 : null;
+    const left = average(a), right = average(b);
+    const scale = Math.max(1, left ?? 0, right ?? 0);
+    const gap = left == null || right == null ? null : Math.round((left - right) * 10) / 10;
+    const leader = gap == null || gap === 0 ? null : gap > 0 ? a : b;
+    const label = (p:RivalBowler) => a.name === b.name ? p.name + " (" + (p === a ? "A" : "B") + ")" : p.name;
+    return <section className="bls-average-duel" aria-label="Scoring averages">
+        <div className="bls-average-heading">
+            <strong>Average per game</strong>
+            <span role="status">{gap == null ? "Comparison unavailable" : !leader ? "Tied at displayed precision" :
+                label(leader) + " leads by " + numberFormat.format(Math.abs(gap)) + (Math.abs(gap) === 1 ? " pin" : " pins")}</span>
+        </div>
+        {[a,b].map(player => {
+            const score = average(player);
+            return <div key={player.id} className="bls-average-row" data-leading={leader === player}>
+                <span>{label(player)}</span>
+                <strong>{score == null ? "—" : numberFormat.format(score)}</strong>
+                <div aria-hidden="true"><i style={{width: (score ?? 0) / scale * 100 + "%"}}/></div>
+            </div>;
+        })}
     </section>;
 }
 
