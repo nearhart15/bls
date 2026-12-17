@@ -11,7 +11,7 @@ export function copyRuntimeAssets(source = "public", destination = "dist", histo
         if (!file.startsWith(history)) return true;
         if (historyGenerated) return false;
         const name = file.slice(history.length);
-        return name === "players" || name.startsWith("players/") || ["player-history-index.json", "league-week-history.json"].includes(name);
+        return name === "players" || name.startsWith("players/") || ["player-history-index.json", "league-week-history.json", "season-roster.json"].includes(name);
     }});
     // Publish a compact scratch-score projection, not the original source archives.
     const historyRoot = resolve(root, "data/beer-league-history");
