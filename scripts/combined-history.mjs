@@ -22,6 +22,14 @@ const recaps = [
     ]],
 ];
 
+// Verified against LeagueSecretary 133016, Fall 2026 Week 14 roster.
+// Scope team changes and new identities to their confirmed roster numbers.
+const verifiedRoster = new Map([
+    ["1:davenewsom", 161], ["1:yanjmaazayat", 45], ["19:kimillsey", 303],
+    ["27:hillarymosier", 174], ["36:benpurvis", 117], ["36:jordanstone", 130],
+    ["40:hayleylyons", 321],
+]);
+
 export function scratchSeries(player) {
     const raw = player.weekScoresRaw;
     if (raw?.length !== 3 || !raw.every(score => /^\d{1,3}$/.test(score))) return null;
@@ -44,8 +52,12 @@ export function combinedHistory(root = "public/data") {
     }
     const byDate = new Map(snapshots.map(s => [s.reporting.date, s]));
     function add(date, week, team, name, handicap, scores) {
-        const person = identities.get(normalizeName(name));
-        if (!person || !person.history.some(h => normalizeName(h.teamName) === normalizeName(team.name))) return;
+        const normalizedName = normalizeName(name);
+        const known = identities.get(normalizedName);
+        const verifiedId = verifiedRoster.get(team.number + ":" + normalizedName);
+        if (known === null || (known && verifiedId && !known.sourcePlayerIds.includes(verifiedId))) return;
+        if (!verifiedId && !known?.history.some(h => normalizeName(h.teamName) === normalizeName(team.name))) return;
+        const person = known ?? {sourcePlayerId:verifiedId, name, sourceName:name, normalizedName};
         let snapshot = byDate.get(date);
         if (!snapshot) {
             snapshot = {reporting:{date, week, label:season.label, year:season.year, seasonCode:season.seasonCode}, bowlers:[]};
@@ -59,8 +71,8 @@ export function combinedHistory(root = "public/data") {
         snapshot.bowlers.push({
             sourcePlayerId:person.sourcePlayerId, name:person.name, sourceName:person.sourceName,
             normalizedName:person.normalizedName, teamId:team.number, teamNumber:team.number, teamName:team.name,
-            handicap, games:scores.map(score => ({score})), weekGames:3, weekSeries:pins,
-            weekPins:pins, weekAverage:Math.round(pins / 3 * 10) / 10,
+            handicap, games:scores.map(score => ({score})), weekGames:scores.length, weekSeries:scores.length === 3 ? pins : null,
+            weekPins:pins, weekAverage:Math.round(pins / scores.length * 10) / 10,
         });
     }
     const latest = new Map();
@@ -75,7 +87,23 @@ export function combinedHistory(root = "public/data") {
         if (sheet.league.name !== "Beer Fall 2026" || sheet.league.week !== entry.week) continue;
         for (const team of sheet.teams) for (const player of team.players) {
             const scores = scratchSeries(player);
-            if (!scores) continue;
+            if (!scores) {
+                // Keep the original game slots. Only trailing absence credits can be removed
+                // without shifting games, and the prior week's totals must reconcile.
+                const raw = player.weekScoresRaw ?? [];
+                if (raw.length !== 3 || !/^a\d+$/i.test(raw[2]) ||
+                    !raw.slice(0,2).every(v => /^\d+$/.test(v) && Number(v) <= 300)) continue;
+                const previous = latest.get(entry.week - 1);
+                if (!previous) continue;
+                const prior = read("beer-league-history/" + previous.json).teams
+                    .find(t => t.number === team.number)?.players.filter(p => p.name === player.name);
+                const played = raw.slice(0,2).map(Number);
+                if (prior?.length === 1 && player.games - prior[0].games === 2 &&
+                    player.pins - prior[0].pins === played[0] + played[1]) {
+                    add(date, entry.week, team, player.name, null, played);
+                }
+                continue;
+            }
             const bonus = (player.weekHandicapTotal - player.weekTotal) / 3;
             const handicap = player.weekHandicapTotal != null && Number.isInteger(bonus) && bonus >= 0 ? bonus : null;
             add(date, entry.week, team, player.name, handicap, scores);
@@ -95,6 +123,27 @@ export function combinedHistory(root = "public/data") {
         const {history, ...fields} = player;
         return {...fields, historyFile, teamNames:[...new Set(history.map(h => h.teamName))]};
     });
+    // One small current-season projection for both profile summaries and the race.
+    const sheet = read("beer-league.json");
+    const roster = [];
+    if (sheet.league?.name === "Beer Fall 2026") for (const team of sheet.teams) {
+        for (const player of team.players) {
+            if (player.games <= 0) continue;
+            const name = normalizeName(player.name);
+            const matches = players.filter(p => [p.name, ...p.aliases].some(n => normalizeName(n) === name));
+            const match = matches.length === 1 ? matches[0] : null;
+            const points = match ? JSON.parse(files.get("players/" + match.historyFile)).history
+                .filter(h => h.seasonKey === season.key && h.weekScores?.length) : [];
+            const nights = points.map(h => h.weekScores);
+            const games = nights.flat();
+            const pins = games.reduce((a,b) => a + b, 0);
+            const valid = games.length <= player.games && pins <= player.pins &&
+                (games.length !== player.games || pins === player.pins);
+            roster.push({name:player.name, team:team.number, games:player.games, pins:player.pins,
+                id:valid ? match?.playerKey : undefined, nights:valid ? nights : []});
+        }
+    }
+    files.set("season-roster.json", JSON.stringify({season:season.key, date:sheet.league?.date, roster}));
     const weeks = buildLeagueWeekHistory(snapshots);
     const dates = weeks.filter(w => w.seasonKey === season.key).map(w => w.date);
     season.lastDate = dates.at(-1);

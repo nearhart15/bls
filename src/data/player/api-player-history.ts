@@ -1,3 +1,4 @@
+import {sharedLoad} from "../utils/shared-load";
 import {fetchJson} from "../utils/fetch-json";
 
 /* LeagueSecretary historical player trend data © 2026 */
@@ -98,9 +99,24 @@ interface CompactHistoricalLeagueHistory {
     weeks: [date: string, week: number, bowlers: CompactLeagueBowler[]][];
 }
 
-export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v4";
-export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v4";
-export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v3";
+export interface SeasonRoster {
+    season: string;
+    date: string;
+    roster: {id?: string; name: string; team: number; games: number; pins: number; nights: number[][]}[];
+}
+
+export function seasonRosterFetcher() {
+    return sharedLoad("season-roster-v1", "current", async () => {
+        const data = await fetchJson((import.meta.env.BASE_URL || "/") +
+            "data/leaguesecretary-beer-history/season-roster.json") as unknown as SeasonRoster;
+        if (!Array.isArray(data.roster)) throw new Error("Invalid season roster");
+        return data;
+    });
+}
+
+export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v5";
+export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v5";
+export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v4";
 
 export function normalizeHistoricalPlayerName(name: string): string {
     return name.toLocaleLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");

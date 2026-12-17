@@ -69,6 +69,11 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
     return null;
   }
   t.mock.method(load("src/pages/studio/identity.ts"), "useStudioIdentity", (_archive,id)=>({id,other:"choose"}));
+  let query;
+  function Location() {
+    query = new URLSearchParams(require("react-router").useLocation().search);
+    return null;
+  }
   const Studio = load("src/pages/studio/studio.tsx").default;
   const games = ["2025", "2026"].map((season, i) => ({
     season,
@@ -92,6 +97,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
         h(
           MemoryRouter,
           { initialEntries: ["/studio/binbin/a"] },
+          h(Location),
           h(
             Routes,
             null,
@@ -110,6 +116,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
   await act(async () =>
     buttons.find((b) => b.textContent === "Career").click(),
   );
+  assert.equal(query.get("period"), "Career");
   assert.equal(average(), "175.0");
   for (const design of designIds) {
     await act(async () => settings.chooseDesign(design));
@@ -125,5 +132,10 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
   await act(async () =>
     buttons.find((b) => b.textContent === "Season").click(),
   );
+  assert.equal(average(), "200.0");
+  await act(async () => buttons.find(b => b.textContent === "Custom").click());
+  assert.equal(query.get("period"), "Custom");
+  assert.equal(query.get("from"), "2026-09-01");
+  assert.equal(query.get("to"), "2026-09-01");
   assert.equal(average(), "200.0");
 });

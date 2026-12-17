@@ -130,14 +130,14 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
     const archiveStatus=indexLoading||historyLoading
         ?"Loading historical archive…"
         :indexError||historyError||!historical
-            ?"Historical archive unavailable; current-season data is still available."
+            ?"Chart history unavailable. Current sheet scores appear above."
             :timeframe==="this-season"
                 ?`Season totals from the sheet through ${sheetDate ?? "an unknown date"}. ${historicalPoints.length ? "Chart through " + profileDate(historicalPoints[historicalPoints.length-1].date) + "." : "No matching archive weeks for this season."}`
                 :`${timeframeLabel} archive · ${historicalPoints.filter(point=>(point.weekGames??0)>0).length} recorded scoring weeks`;
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
-        {historicalEntry && historical && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)+(timeframe==="career"||!gameCount?"?period=Career":timeframe==="this-season"?"":"?period=Custom&from="+(historicalPoints[0]?.date??"")+"&to="+(historicalPoints[historicalPoints.length-1]?.date??""))}>{timeframe!=="this-season"?"Explore archive · "+timeframeLabel:gameCount ? "Explore "+gameCount+" archived games · through "+new Date(String(through)+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "No current games · Explore career archive"} ↗</Link>}
+        {historicalEntry && historical && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)+(timeframe==="career"||!gameCount?"?period=Career":timeframe==="this-season"?"":"?period=Custom&from="+(historicalPoints[0]?.date??"")+"&to="+(historicalPoints[historicalPoints.length-1]?.date??""))}>{timeframe!=="this-season"?"Explore archive · "+timeframeLabel:gameCount ? "Explore "+gameCount+" archived games · through "+new Date(String(through)+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "No chart history this season · Explore career archive"} ↗</Link>}
         {historical && <p>Season archive · {gameCount} of {p.games} games available. {through && <>Through {profileDate(through)}.</>}</p>}
         <PlayerScorecard
             name={p.name}
@@ -182,7 +182,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
         /></Suspense>}
         <h3 className="h5 mt-4">{timeframe === "this-season" || !historical ? "A.B.C. season totals · " + (sheetDate ?? "current sheet") : timeframeLabel + " · recorded weeks"}</h3>
         {(timeframe === "this-season" || !historical) && <p className="small text-body-secondary mb-1">
-            Weekly sheets cover {d?.verifiedGames ?? 0} of {p.games} games. Series stats use complete nights. ≥ means at least.
+            Verified scores cover {d?.verifiedGames ?? 0} of {p.games} games. Series stats use complete nights. ≥ means at least.
         </p>}
         {(timeframe === "this-season" || !historical) && <details className="small text-body-secondary mb-3">
             <summary>How averages and benchmarks work</summary>

@@ -77,7 +77,7 @@ const ApiPlayerCompare: FC = () => {
     return (
         <div className="container-md bls-compare bls-fifa-compare">
             <RivalryStudio source="api" rows={rows} matchup={matchup} scopeLabel={"Current league sheet · " + (availableSeasons(players)[0] ?? "Season unavailable")}/>
-            <p className="small text-body-secondary">A.B.C. averages drop fractional pins. Series stats use observed three-game nights. Milestones are minimums if weekly sheets are missing.</p>
+            <p className="small text-body-secondary">A.B.C. averages drop fractional pins. Series stats use observed three-game nights. Milestones are minimums when score history is incomplete.</p>
             {playerA && playerB && (
                 <>
                     <div className="bls-fifa-heads mb-3">
@@ -93,7 +93,7 @@ const ApiPlayerCompare: FC = () => {
                                 <div className="bls-fifa-col-title">{tab === "scoring" ? "Scoring" : "Workload & milestones"}</div>
                                 {tab !== "scoring" && [playerA, playerB].map(p => {
                                     const info = apiStats(p);
-                                    return <div key={p.id} className="small mb-1">{p.name} · {info?.verifiedGames ?? 0} of {p.games} games on weekly sheets</div>;
+                                    return <div key={p.id} className="small mb-1">{p.name} · {info?.verifiedGames ?? 0} of {p.games} games verified</div>;
                                 })}
                                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} playerA={playerA} playerB={playerB} />)}
                             </div>

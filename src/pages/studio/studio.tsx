@@ -14,6 +14,7 @@ import {
   filterGames,
 } from "./model";
 import { Timeline, Heat, Histogram, Radar, Duel, Slots } from "./charts";
+import {seasonRosterFetcher, type SeasonRoster} from "../../data/player/api-player-history";
 import { Leaves, Race } from "./play";
 import "./studio.css";
 
@@ -100,23 +101,34 @@ function Dashboard({
     new Map(all.map((g) => [g.league, g.season])),
   ).reverse();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const [roster, setRoster] = useState<SeasonRoster>();
+  useEffect(() => {
+    if (archive) void seasonRosterFetcher().then(setRoster).catch(() => undefined);
+  }, [archive]);
   const [search, setSearch] = useState("");
   const period = params.get("period");
   const seasonHint = params.get("season");
-  const [range, filter] = useState(
-      ["Career", "Custom", "Last 10 games", "Last 5 weeks"].find(
-        (r) => r === period,
-      ) ?? "Season",
-    ),
-    [season, pick] = useState(
-      seasons.find(([k]) => k === seasonHint)?.[0] ??
-        seasons.find(([, name]) => period && name.endsWith(period))?.[0] ??
-        seasons[0]?.[0] ??
-        "",
-    ),
-    [from, start] = useState(params.get("from") ?? ""),
-    [to, end] = useState(params.get("to") ?? "");
+  const range = ["Career", "Custom", "Last 10 games", "Last 5 weeks"].find(r => r === period) ?? "Season";
+  const season = seasons.find(([k]) => k === seasonHint)?.[0] ??
+    seasons.find(([, name]) => period && name.endsWith(period))?.[0] ?? seasons[0]?.[0] ?? "";
+  const from = params.get("from") ?? "";
+  const to = params.get("to") ?? "";
+  const reversed = Boolean(range === "Custom" && from && to && from > to);
+  function changeRange(next: string, selected = season, first?: string, last?: string) {
+    const query = new URLSearchParams(params);
+    query.set("period", next);
+    query.set("season", selected);
+    if (next === "Custom") {
+      const dates = all.filter(g => g.league === selected);
+      query.set("from", first ?? dates[0]?.date ?? "");
+      query.set("to", last ?? dates[dates.length - 1]?.date ?? "");
+    } else {
+      query.delete("from");
+      query.delete("to");
+    }
+    setParams(query, {replace:true, preventScrollReset:true});
+  }
   const [rivalQuery,filterRival]=useState("");
   const rivalMatches=people.filter(([k,n])=>k!==id&&n.toLowerCase().includes(rivalQuery.trim().toLowerCase()));
   const [against, compare] = useState(""),
@@ -309,7 +321,7 @@ function Dashboard({
                   key={r}
                   aria-pressed={range === r}
                   onClick={() => {
-                    filter(r);
+                    if (range !== r) changeRange(r);
                   }}
                 >
                   {r}
@@ -320,7 +332,7 @@ function Dashboard({
                   aria-label="Season"
                   value={season}
                   onChange={(e) => {
-                    pick(e.target.value);
+                    changeRange("Season", e.target.value);
                   }}
                 >
                   {seasons.map(([k, n]) => (
@@ -338,7 +350,7 @@ function Dashboard({
                       type="date"
                       value={from}
                       onChange={(e) => {
-                        start(e.target.value);
+                        changeRange("Custom", season, e.target.value, to);
                       }}
                     />
                   </label>
@@ -347,8 +359,9 @@ function Dashboard({
                     <input
                       type="date"
                       value={to}
+                      aria-invalid={reversed}
                       onChange={(e) => {
-                        end(e.target.value);
+                        changeRange("Custom", season, from, e.target.value);
                       }}
                     />
                   </label>
@@ -372,7 +385,8 @@ function Dashboard({
           </div>
           {!a.length ? (
             <article>
-              No games in this range. Choose a different bowler or date range.
+              {reversed ? <span role="alert">The end date must be on or after the start date.</span> :
+                "No games in this range. Choose a different bowler or date range."}
             </article>
           ) : (
             <>
@@ -552,11 +566,11 @@ function Dashboard({
                   {tab === "Season race" && (
                     <>
                       <p className="wide">
-                        Ranks across the selected leagues. Other players include
-                        all games within the date window. Choose Season for a
-                        single league.
+                        {range === "Season" ? "Individual results for " + a[0].season :
+                          "Playback includes other bowlers’ recorded games within the selected leagues and date window."}
                       </p>
-                      <Race games={competitors} id={id} />
+                      <Race key={context} games={competitors} id={id}
+                        roster={archive && range === "Season" && roster?.season === season ? roster : undefined} />
                     </>
                   )}
                 </div>

@@ -34,3 +34,49 @@ test("ignore absence credits, incomplete series, mismatched totals and impossibl
         [["111","123","124"],123], [["301","100","100"],501],
     ]) assert.equal(scratchSeries({weekScoresRaw,weekTotal}), null);
 });
+
+test("Week 14 restores all complete games plus two played games without a blind credit", async () => {
+    const files = (await archive).combinedHistory();
+    const {roster} = JSON.parse(files.get("season-roster.json"));
+    assert.equal(roster.length, 186);
+    assert.equal(roster.filter(p => p.pins > 5779).length + 1, 55);
+    assert.equal(Math.max(...roster.map(p => p.pins)), 8249);
+    const {Race} = require("./load-source.cjs")("src/pages/studio/play.tsx");
+    const {createElement} = require("react");
+    const {renderToStaticMarkup} = require("react-dom/server");
+    const games = [{name:"Nick Earhart",id:"nickearhart",score:186,date:"2026-12-10"}];
+    const render = data => renderToStaticMarkup(createElement(Race, {games, id:"nickearhart", roster:data}));
+    const html = render({roster,date:"12/10/2026"});
+    assert.match(html, /#55 Nick Earhart/);
+    assert.match(html, /#1 Charles Garrison/);
+    assert.match(render(undefined), /Missing games can change these ranks/);
+    let checked = 0;
+    for (const team of sheet.teams) for (const player of team.players) {
+        const played = player.weekScoresRaw.filter(s => /^\d+$/.test(s)).map(Number);
+        if (!played.length) continue;
+        const r = roster.find(p => p.name === player.name && p.team === team.number);
+        assert.deepEqual(r.nights.at(-1), played, player.name);
+        const row = JSON.parse(files.get("players/" + r.id + ".json")).history.at(-1);
+        assert.equal(row.date, "2026-12-10");
+        assert.equal(row.weekSeries, played.length === 3 ? player.weekTotal : null);
+        assert.equal(row.weekGames, played.length);
+        checked += played.length;
+    }
+    assert.equal(checked, 404);
+});
+
+test("profile and benchmark inputs count the same series as the chart", async t => {
+    const load = require("./load-source.cjs");
+    const files = (await archive).combinedHistory();
+    const current = JSON.parse(files.get("season-roster.json"));
+    t.mock.method(load("src/data/league/beer-sheet.ts"),"beerSheetFetcher",async () => sheet);
+    t.mock.method(load("src/data/league/sandbagger.ts"),"sandbaggerHistoryFetcher",async () => []);
+    t.mock.method(load("src/data/player/api-player-history.ts"),"seasonRosterFetcher",async () => current);
+    const {apiPlayerListFetcher} = load("src/data/player/api-player-data.ts");
+    const players = await apiPlayerListFetcher();
+    const stats = players.find(p => p.name === "Nick Earhart").apiStats;
+    assert.deepEqual([stats.verifiedGames,stats.seriesCount,stats.averageSeries,stats.known200Games], [30,10,577.9,10]);
+    const reema = players.find(p => p.name === "Reema Gandhi").apiStats;
+    assert.equal(reema.verifiedGames, 17);
+    assert.equal(reema.seriesCount, 5);
+});

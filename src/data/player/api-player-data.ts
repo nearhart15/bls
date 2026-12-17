@@ -1,3 +1,4 @@
+import {seasonRosterFetcher, type SeasonRoster} from "./api-player-history";
 import {sandbaggerHistoryFetcher} from "../league/sandbagger";
 import {normalizePlayerName, beerSheetFetcher, apiPlayerId, type BeerPlayer as ApiPlayer, type BeerTeam as ApiTeam, type BeerLeagueData as ApiLeagueData} from "../league/beer-sheet";
 import type {PlayerAppearanceSlice, PlayerListEntry, PlayerListSeasonSlice} from "./player-aggregate";
@@ -75,11 +76,14 @@ export function observedResults(player: ApiPlayer, team: number | null, history:
     return {scores, series: nights.filter(g => g.length === 3).map(g => g.reduce((a,b) => a+b, 0))};
 }
 
-function derived(player: ApiPlayer, team: number | null, history: ApiLeagueData[]): ApiDerivedStats {
+function derived(player: ApiPlayer, team: number | null, history: ApiLeagueData[], nights?: number[][]): ApiDerivedStats {
     const latestSlots = sheetScores(player);
     const latestGames = latestSlots.filter((score): score is number => typeof score === "number");
     const latestSeries = latestGames.length ? latestGames.reduce((sum, score) => sum + score, 0) : null;
-    const {scores, series} = observedResults(player, team, history);
+    const {scores, series} = nights?.length ? {
+        scores: nights.flat(),
+        series: nights.filter(g => g.length === 3).map(g => g.reduce((a,b) => a+b, 0)),
+    } : observedResults(player, team, history);
     return {
         handicap: player.handicap ?? 0,
         highHandicapGame: player.highHandicapGame ?? 0,
@@ -105,16 +109,18 @@ function slice(player: ApiPlayer, season: string, d: ApiDerivedStats): PlayerLis
     return {season, average:player.games>0?player.average:null, games:player.games, pinfall:player.pins, highGame:player.highGame, highSeries:player.highSeries, games200:d.known200Games, games300:player.highGame===300?1:0, series600:d.known600Series, series800:d.known800Series, cleanGames:0, hungCount:0, turkeyCount:0, firstBall:null, strikePct:null, sparePct:null, singlePinPct:null, openPct:null, splitPct:null, strikeToSparePct:null, singlePinPickup:null, lowGame:null, lowSeries:null, seriesCount:d.seriesCount, ratingDelta:null, ratingGameCount:0};
 }
 
-function entry(player: ApiPlayer, team: ApiTeam | null, data: ApiLeagueData, index: number, history: ApiLeagueData[]): ApiPlayerListEntry {
-    const season=seasonLabel(data), year=calendarYear(data), leagueId="beer-league-api", teamId=team?`beer-team-${team.number}`:"beer-subs", teamName=team?.name??"Substitutes", d=derived(player,team?.number??null,history), seasonSlice=slice(player,season,d), calendarSlice={...seasonSlice,season:year};
+function entry(player: ApiPlayer, team: ApiTeam | null, data: ApiLeagueData, index: number, history: ApiLeagueData[], roster?: SeasonRoster): ApiPlayerListEntry {
+    const verified = roster?.date === data.league?.date ? roster?.roster.find(row =>
+        row.team === team?.number && row.name === player.name && row.games === player.games && row.pins === player.pins) : undefined;
+    const season=seasonLabel(data), year=calendarYear(data), leagueId="beer-league-api", teamId=team?`beer-team-${team.number}`:"beer-subs", teamName=team?.name??"Substitutes", d=derived(player,team?.number??null,history,verified?.nights), seasonSlice=slice(player,season,d), calendarSlice={...seasonSlice,season:year};
     d.sheet = {teamNumber: team?.number ?? null, league: data.league, generatedAt: data.generatedAt};
     const appearance:PlayerAppearanceSlice={...seasonSlice,season,leagueId,leagueName:data.league?.name??"Beer League",teamId,teamName,calendarSlices:[{...calendarSlice,season:year,leagueId,leagueName:data.league?.name??"Beer League",teamId,teamName}]};
     return {id:apiPlayerId(team?.number??null,player.name,index,team?.players ?? data.substitutes),name:player.name,average:player.games>0?player.average:null,games:player.games,pinfall:player.pins,highGame:player.highGame,highSeries:player.highSeries,games200:d.known200Games,seasonSlices:[seasonSlice],calendarSlices:[calendarSlice],appearanceSlices:[appearance],ratingDelta:null,ratingGameCount:0,weekAverages:d.latestAverage!=null?[d.latestAverage]:undefined,weekSeries:d.latestSeries!=null?[d.latestSeries]:undefined,apiStats:d};
 }
 
 export async function apiPlayerListFetcher(): Promise<PlayerListEntry[]> {
-    const data = await beerSheetFetcher();
+    const [data, roster] = await Promise.all([beerSheetFetcher(), seasonRosterFetcher().catch(() => undefined)]);
     const history = [data, ...await sandbaggerHistoryFetcher(data).catch(() => [])];
     // Missing archive weeks remain visible in the coverage count.
-    const rows:ApiPlayerListEntry[]=[]; for(const team of data.teams)team.players.forEach((player,index)=>rows.push(entry(player,team,data,index,history))); (data.substitutes??[]).forEach((player,index)=>rows.push(entry(player,null,data,index,history))); return rows;
+    const rows:ApiPlayerListEntry[]=[]; for(const team of data.teams)team.players.forEach((player,index)=>rows.push(entry(player,team,data,index,history,roster))); (data.substitutes??[]).forEach((player,index)=>rows.push(entry(player,null,data,index,history))); return rows;
 }
