@@ -1,7 +1,9 @@
+import {TeamSwitch,useTeamTab} from "./components/league/team-switch";
 import {beerSheetFetcher} from "../data/league/beer-sheet";
 import {apiComparisonIssue} from "../data/league/league-comparison";
+import {useMyPlayer} from "./components/my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "./components/comparison/comparison-ui";
-import {type FC, useCallback, useEffect, useMemo, useState} from "react";
+import {type FC, useCallback, useEffect, useMemo,useState} from "react";
 import {Badge, Card, CardBody, Form, Table} from "react-bootstrap";
 import {Link, useSearchParams} from "react-router";
 
@@ -101,9 +103,11 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; opponent?: T
 
 const TeamCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; teams: TrackedLeagueTeam[]; otherId: string; onChange: (id: string) => void}> = ({side, team, teams, otherId, onChange}) => {
     const color = side === "a" ? COLOR_A : COLOR_B;
+    const [query,setQuery]=useState("");
     return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<>{team.name}</>} metadata={<><span>{team.currentRank || "Team"}</span><span>{display(team.teamStats?.average ?? null)} avg</span></>}>
-        <Form.Select size="sm" className="bls-fifa-change" value={team.id} onChange={event => { onChange(event.target.value); }} style={{borderColor: color}}>
-                {teams.map(candidate => <option key={candidate.id} value={candidate.id} disabled={candidate.id === otherId}>{candidate.name}</option>)}
+        <input className="form-control form-control-sm" aria-label={"Find team "+side} placeholder="Team # or name" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/>
+        <Form.Select aria-label={"Team "+side} size="sm" className="bls-fifa-change" value={team.id} onChange={event => { onChange(event.target.value);setQuery(""); }} style={{borderColor: color}}>
+                {teams.filter(c=>c.id===team.id||("#"+c.number+" "+c.name).toLowerCase().includes(query.trim().toLowerCase())).map(candidate => <option key={candidate.id} value={candidate.id} disabled={candidate.id === otherId}>#{candidate.number} {candidate.name} · BinBin</option>)}
             </Form.Select>
     </ComparisonCard>;
 };
@@ -113,11 +117,12 @@ const BinBinTeamCompare: FC = () => {
     const {data: leagueList, isLoading: listLoading, error: listError} = useCachedFetcher<AvailableLeagues>(leagueInfoListFetcher, LEAGUE_LIST_CACHE_CATEGORY);
     const {data: sheet} = useCachedFetcher(beerSheetFetcher, "beer-league-import-v1");
     const availableLeagues = useMemo(() => leagueList?.seasons.flatMap(season => season.leagues.filter(league => league.hasData() && league.teams.length > 1)) ?? [], [leagueList]);
+    const preferred = useMyPlayer("frame");
     const requestedLeague = params.get("league") ?? "";
-    const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues[0];
+    const leagueInfo = requestedLeague ? availableLeagues.find(league => league.id === requestedLeague) : availableLeagues.find(league => league.id === preferred?.leagueId) ?? availableLeagues[0];
     const fetcher = useCallback((dataLoc: string) => leagueDetailsFetcher(dataLoc, leagueInfo?.id), [leagueInfo?.id]);
-    const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? "will-fail.json"), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id ?? "team-compare");
-    const [tab, setTab] = useState<TabId>("scoring");
+    const {data: leagueDetails, isLoading: detailsLoading, error: detailsError} = useCachedFetcher<LeagueDetails>(fetcher.bind(null, leagueInfo?.dataLoc ?? ""), LEAGUE_DETAILS_CACHE_CATEGORY, leagueInfo?.id, Boolean(leagueInfo?.dataLoc));
+    const [tab, setTab] = useTeamTab();
 
     useEffect(() => {
         if (leagueInfo && !requestedLeague) {
@@ -130,7 +135,8 @@ const BinBinTeamCompare: FC = () => {
     const teams = leagueDetails?.teams.filter(team => team.teamStats != null) ?? [];
     const requestedA = params.get("a") ?? "";
     const requestedB = params.get("b") ?? "";
-    const teamA = requestedA ? teams.find(team => team.id === requestedA) : teams[0];
+    const teamA = requestedA ? teams.find(team => team.id === requestedA) : teams.find(team =>
+        preferred && preferred.leagueId === leagueInfo?.id && team.id === preferred.teamId && team.id !== requestedB) ?? teams.find(team => team.id !== requestedB);
     const teamB = requestedB ? teams.find(team => team.id === requestedB && team.id !== teamA?.id) : teams.find(team => team.id !== teamA?.id);
     const activeMetrics = tab === "scoring" ? SCORING : RECORD;
 
@@ -149,6 +155,7 @@ const BinBinTeamCompare: FC = () => {
     if (listLoading) return <Loader/>;
     if (listError) return <ErrorDisplay message="Error loading leagues for team comparison." error={listError}/>;
     if (requestedLeague && !leagueInfo) return <ErrorDisplay message="The league in this comparison link is unavailable. Choose a league from Team League Data."/>;
+    if (!leagueInfo?.dataLoc) return <p role="status">No published scores are available for team comparison.</p>;
     if (detailsLoading) return <Loader/>;
     if (detailsError) return <ErrorDisplay message="Error loading team comparison data." error={detailsError}/>;
 
@@ -165,6 +172,7 @@ const BinBinTeamCompare: FC = () => {
             </Form.Select>
         </CardBody></Card>
         {teamA && teamB ? <>
+            <TeamSwitch league={leagueDetails??undefined} sheet={sheet??undefined} a={a} b={b} tab={tab}/>
             {published && <Card className="mb-3 bls-profile-card"><CardBody>
                 <strong>Official A.B.C. standings · {sheet.league?.date}</strong>
                 {[teamA,teamB].map(team => {
@@ -172,9 +180,9 @@ const BinBinTeamCompare: FC = () => {
                     const [won,lost] = team.pointsWonLost;
                     const pins = team.teamStats?.scratchPins;
                     return <div key={team.id} className="mt-2">
-                        {row.name} · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
+                        <Link to={"/league/"+leagueInfo?.id+"/"+team.id+"?focus=record"}>{row.name} · Record details</Link> · Official sheet · #{row.place} · {row.won}–{row.lost} · {row.scratchPins.toLocaleString()} scratch pins
                         {(won !== row.won || lost !== row.lost || pins !== row.scratchPins) &&
-                            <div className="small text-warning-emphasis">BinBin differs · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
+                            <div className="small text-warning-emphasis">Calculated from BinBin · {won}–{lost} · {pins?.toLocaleString()} pins. Team credits and points can differ between sources.</div>}
                     </div>;
                 })}
             </CardBody></Card>}
@@ -189,7 +197,7 @@ const BinBinTeamCompare: FC = () => {
                 <div className="col-12 col-lg-6"><TeamRosterCard side="a" team={teamA} opponent={teamB}/></div>
                 <div className="col-12 col-lg-6"><TeamRosterCard side="b" team={teamB} opponent={teamA}/></div>
             </div> : <Card className="bls-profile-card bls-fifa-panel"><CardBody><div className="bls-fifa-col">
-                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record"}</div>
+                <div className="bls-fifa-col-title">{tab === "scoring" ? "Team scoring" : "League record · Calculated from BinBin"}</div>
                 {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} teamA={teamA} teamB={teamB}/>) }
             </div></CardBody></Card>}
         </> : <Card className="bls-profile-card"><CardBody><p>The selected teams are unavailable for this league.</p><button type="button" className="btn btn-outline-primary btn-sm" onClick={() => { updateSelection({a: "", b: ""}); }}>Choose available teams</button></CardBody></Card>}
@@ -198,16 +206,11 @@ const BinBinTeamCompare: FC = () => {
 
 const TeamCompare: FC = () => {
     const [params] = useSearchParams();
-    const {source, setSource} = useDataSource();
+    const {source} = useDataSource();
     const requestedSource = params.get("source");
     const linkedSource = requestedSource === "api" || requestedSource === "frame" ? requestedSource : null;
 
-    useEffect(() => {
-        if (linkedSource && linkedSource !== source) setSource(linkedSource);
-    }, [linkedSource, source, setSource]);
-
-    if (linkedSource && linkedSource !== source) return <Loader/>;
-    return source === "api" ? <ApiTeamCompare/> : <BinBinTeamCompare/>;
+    return (linkedSource ?? source) === "api" ? <ApiTeamCompare/> : <BinBinTeamCompare/>;
 };
 
 export default TeamCompare;

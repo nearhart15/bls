@@ -20,7 +20,7 @@ async function fixture(t){
 test('series chase starts at600 and updates the final-game target from completed scores',async t=>{
  const v=await fixture(t);assert.equal(v.result().dataset.status,'ready');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[200,200,200]);
  await v.set('Game 1 score','195');assert.equal(v.number(),'202.5');
- await v.set('Game 2 score','205');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[200]);assert.match(v.result().textContent,/pins in Game 3/);assert.equal(v.container.querySelector('progress').value,400);assert.match(v.container.querySelector('.bls-chase-result-top').textContent,/2 \/ 3 complete/);
+ await v.set('Game 2 score','205');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'200');assert.deepEqual(v.finish(),[]);assert.match(v.container.textContent,/Game 3 needs 200 · 400 recorded/);assert.match(v.result().textContent,/pins in Game 3/);assert.equal(v.container.querySelector('progress').value,400);assert.match(v.container.querySelector('.bls-chase-result-top').textContent,/2 \/ 3 complete/);
 });
 test('a zero game is completed; an unreachable target offers a bounded replacement',async t=>{
  const v=await fixture(t);await v.set('Game 1 score','0');assert.equal(v.input('Game 1 score').getAttribute('aria-invalid'),'false');assert.equal(v.result().dataset.status,'chasing');assert.equal(v.number(),'300');assert.deepEqual(v.finish(),[300,300]);
@@ -51,7 +51,7 @@ test('advanced converter loads on demand and preserves entered values when close
  const container=dom.window.document.getElementById('root'),root=createRoot(container);
  t.after(async()=>{await act(async()=>root.unmount());restoreDom();});
  await act(async()=>root.render(React.createElement(MemoryRouter,null,React.createElement(ScoreUtils))));
- const details=container.querySelector('details');assert.equal(details.open,false);assert.ok(container.querySelector('.bls-series-chase'));assert.equal(container.querySelector('#player-id'),null);
+ const details=Array.from(container.querySelectorAll('details')).find(el=>el.textContent.includes('Advanced'));assert.equal(details.open,false);assert.ok(container.querySelector('.bls-series-chase'));assert.equal(container.querySelector('#player-id'),null);
  await act(async()=>{details.open=true;details.dispatchEvent(new dom.window.Event('toggle'));});
  const player=container.querySelector('#player-id');assert.ok(player);
  await act(async()=>{Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(player,'test-bowler');player.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});

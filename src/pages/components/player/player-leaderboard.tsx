@@ -1,3 +1,4 @@
+import {useEligibility,thresholds} from "./directory-state";
 import {aggregateSlices} from "../../../data/player/slice-stats";
 /*
  * Player leaderboard — rank by any stat on a per-game basis © 2026
@@ -174,7 +175,7 @@ const PlayerLeaderboard: FC = () => {
     const {data, isLoading, error} = useCachedFetcher<PlayerListEntry[]>(fetcher, PLAYER_INDEX_CACHE_CATEGORY);
     const [scope, setScope] = useState<Scope>("current");
     const [statId, setStatId] = useState("average");
-    const [minGames, setMinGames] = useState(9);
+    const [minGames, setMinGames] = useEligibility();
     const [leagueId, setLeagueId] = useState("");
     const [teamName, setTeamName] = useState("");
 
@@ -250,7 +251,7 @@ const PlayerLeaderboard: FC = () => {
             <Form.Group controlId="frame-leaderboard-games">
                 <Form.Label>Minimum games</Form.Label>
                 <Form.Select value={minGames} onChange={event => { setMinGames(Number(event.target.value)); }}>
-                    {[1, 6, 9, 12, 21, 36].map(n => <option key={n} value={n}>{n}+</option>)}
+                    {thresholds.map(n => <option key={n} value={n}>{n}+</option>)}
                 </Form.Select>
             </Form.Group>
             <Form.Group controlId="frame-leaderboard-league">
@@ -270,7 +271,7 @@ const PlayerLeaderboard: FC = () => {
         </div>
     </>;
 
-    return <LeaderboardPodium entries={entries} metric={def.label} scope={"BinBin Data · " + scopeLabel}
+    return <LeaderboardPodium entries={entries} minimum={minGames} metric={def.label} scope={"BinBin Data · " + scopeLabel}
         filters={filters} lowerIsBetter={lowerIsBetter} formatValue={value => formatValue(value, def)} />;
 };
 

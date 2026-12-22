@@ -1,0 +1,6076 @@
+{
+  "status": "ready",
+  "generatedAt": "2026-12-18T17:48:45.704Z",
+  "source": {
+    "directoryUrl": "https://arapahoebowl.com/league-options/",
+    "leaguePageUrl": "https://arapahoebowl.com/2026/08/22/beer-fall-winter-2026/",
+    "pdfUrl": "https://arapahoebowl.com/wp-content/uploads/2026/08/Beer-Fall-2026-Standings-Wk-14-FINAL-REV.pdf?abc_pdf_v=1797533128"
+  },
+  "league": {
+    "name": "Beer Fall 2026",
+    "date": "12/10/2026",
+    "week": 14,
+    "totalWeeks": 14,
+    "day": "Thursday",
+    "time": "08:00 pm",
+    "season": "Fall / Winter 2026–27"
+  },
+  "standings": [
+    {
+      "division": "Tastes Great!",
+      "place": 1,
+      "number": 17,
+      "name": "Bourbon Achiever",
+      "won": 36,
+      "lost": 20,
+      "average": 713,
+      "handicap": 119,
+      "pinsWithHandicap": 35635,
+      "scratchPins": 30787,
+      "highHandicapGame": 990,
+      "highHandicapSeries": 2717,
+      "highScratchGame": 835,
+      "highScratchSeries": 2376
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 2,
+      "number": 15,
+      "name": "The Alley Cats",
+      "won": 33,
+      "lost": 23,
+      "average": 606,
+      "handicap": 209,
+      "pinsWithHandicap": 35154,
+      "scratchPins": 27312,
+      "highHandicapGame": 973,
+      "highHandicapSeries": 2735,
+      "highScratchGame": 790,
+      "highScratchSeries": 2278
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 3,
+      "number": 18,
+      "name": "Pins Go Boom!",
+      "won": 32,
+      "lost": 24,
+      "average": 716,
+      "handicap": 110,
+      "pinsWithHandicap": 34889,
+      "scratchPins": 28941,
+      "highHandicapGame": 997,
+      "highHandicapSeries": 2845,
+      "highScratchGame": 814,
+      "highScratchSeries": 2327
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 4,
+      "number": 3,
+      "name": "Pintourage",
+      "won": 32,
+      "lost": 24,
+      "average": 691,
+      "handicap": 132,
+      "pinsWithHandicap": 34407,
+      "scratchPins": 28035,
+      "highHandicapGame": 969,
+      "highHandicapSeries": 2657,
+      "highScratchGame": 833,
+      "highScratchSeries": 2288
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 5,
+      "number": 10,
+      "name": "Diamond Dogs",
+      "won": 30,
+      "lost": 26,
+      "average": 641,
+      "handicap": 177,
+      "pinsWithHandicap": 34728,
+      "scratchPins": 26991,
+      "highHandicapGame": 938,
+      "highHandicapSeries": 2623,
+      "highScratchGame": 741,
+      "highScratchSeries": 2059
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 6,
+      "number": 14,
+      "name": "Trash Pandas",
+      "won": 30,
+      "lost": 26,
+      "average": 664,
+      "handicap": 157,
+      "pinsWithHandicap": 34498,
+      "scratchPins": 27973,
+      "highHandicapGame": 924,
+      "highHandicapSeries": 2641,
+      "highScratchGame": 769,
+      "highScratchSeries": 2128
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 7,
+      "number": 1,
+      "name": "We're Sizzlen!!",
+      "won": 29,
+      "lost": 27,
+      "average": 708,
+      "handicap": 116,
+      "pinsWithHandicap": 34810,
+      "scratchPins": 29383,
+      "highHandicapGame": 960,
+      "highHandicapSeries": 2691,
+      "highScratchGame": 864,
+      "highScratchSeries": 2403
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 8,
+      "number": 6,
+      "name": "Gutter Butter",
+      "won": 28.5,
+      "lost": 27.5,
+      "average": 574,
+      "handicap": 237,
+      "pinsWithHandicap": 34478,
+      "scratchPins": 24245,
+      "highHandicapGame": 934,
+      "highHandicapSeries": 2624,
+      "highScratchGame": 667,
+      "highScratchSeries": 1892
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 9,
+      "number": 12,
+      "name": "Gr8 Balls of Fire",
+      "won": 28,
+      "lost": 28,
+      "average": 573,
+      "handicap": 239,
+      "pinsWithHandicap": 34848,
+      "scratchPins": 26292,
+      "highHandicapGame": 920,
+      "highHandicapSeries": 2636,
+      "highScratchGame": 763,
+      "highScratchSeries": 2171
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 10,
+      "number": 2,
+      "name": "Lads of Leisure",
+      "won": 28,
+      "lost": 28,
+      "average": 657,
+      "handicap": 164,
+      "pinsWithHandicap": 34256,
+      "scratchPins": 28442,
+      "highHandicapGame": 976,
+      "highHandicapSeries": 2723,
+      "highScratchGame": 806,
+      "highScratchSeries": 2276
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 11,
+      "number": 20,
+      "name": "2 Fingers Sometimes 3",
+      "won": 28,
+      "lost": 28,
+      "average": 684,
+      "handicap": 141,
+      "pinsWithHandicap": 33629,
+      "scratchPins": 27030,
+      "highHandicapGame": 916,
+      "highHandicapSeries": 2623,
+      "highScratchGame": 774,
+      "highScratchSeries": 2241
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 12,
+      "number": 9,
+      "name": "Just Split On It",
+      "won": 28,
+      "lost": 28,
+      "average": 690,
+      "handicap": 134,
+      "pinsWithHandicap": 32892,
+      "scratchPins": 26826,
+      "highHandicapGame": 934,
+      "highHandicapSeries": 2639,
+      "highScratchGame": 817,
+      "highScratchSeries": 2276
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 13,
+      "number": 5,
+      "name": "$h!t A Brick",
+      "won": 26.5,
+      "lost": 29.5,
+      "average": 614,
+      "handicap": 201,
+      "pinsWithHandicap": 34441,
+      "scratchPins": 26287,
+      "highHandicapGame": 907,
+      "highHandicapSeries": 2574,
+      "highScratchGame": 734,
+      "highScratchSeries": 2026
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 14,
+      "number": 8,
+      "name": "Pork Missiles",
+      "won": 26,
+      "lost": 30,
+      "average": 589,
+      "handicap": 224,
+      "pinsWithHandicap": 34309,
+      "scratchPins": 24481,
+      "highHandicapGame": 997,
+      "highHandicapSeries": 2693,
+      "highScratchGame": 769,
+      "highScratchSeries": 2009
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 15,
+      "number": 19,
+      "name": "Dirty Turkeys",
+      "won": 26,
+      "lost": 30,
+      "average": 601,
+      "handicap": 212,
+      "pinsWithHandicap": 34118,
+      "scratchPins": 25679,
+      "highHandicapGame": 921,
+      "highHandicapSeries": 2670,
+      "highScratchGame": 715,
+      "highScratchSeries": 2052
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 16,
+      "number": 16,
+      "name": "Inconsistently Consistent",
+      "won": 25.5,
+      "lost": 30.5,
+      "average": 604,
+      "handicap": 211,
+      "pinsWithHandicap": 34117,
+      "scratchPins": 25168,
+      "highHandicapGame": 909,
+      "highHandicapSeries": 2526,
+      "highScratchGame": 685,
+      "highScratchSeries": 1896
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 17,
+      "number": 7,
+      "name": "Keep It 100",
+      "won": 24,
+      "lost": 32,
+      "average": 664,
+      "handicap": 156,
+      "pinsWithHandicap": 34448,
+      "scratchPins": 28256,
+      "highHandicapGame": 971,
+      "highHandicapSeries": 2710,
+      "highScratchGame": 840,
+      "highScratchSeries": 2307
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 18,
+      "number": 13,
+      "name": "Itchy",
+      "won": 23.5,
+      "lost": 32.5,
+      "average": 507,
+      "handicap": 298,
+      "pinsWithHandicap": 33840,
+      "scratchPins": 23118,
+      "highHandicapGame": 915,
+      "highHandicapSeries": 2613,
+      "highScratchGame": 677,
+      "highScratchSeries": 1880
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 19,
+      "number": 4,
+      "name": "Strykettes",
+      "won": 23,
+      "lost": 33,
+      "average": 678,
+      "handicap": 144,
+      "pinsWithHandicap": 34582,
+      "scratchPins": 27850,
+      "highHandicapGame": 957,
+      "highHandicapSeries": 2630,
+      "highScratchGame": 799,
+      "highScratchSeries": 2156
+    },
+    {
+      "division": "Tastes Great!",
+      "place": 20,
+      "number": 11,
+      "name": "Turkey Club",
+      "won": 22,
+      "lost": 34,
+      "average": 588,
+      "handicap": 224,
+      "pinsWithHandicap": 34193,
+      "scratchPins": 25385,
+      "highHandicapGame": 896,
+      "highHandicapSeries": 2505,
+      "highScratchGame": 676,
+      "highScratchSeries": 1926
+    },
+    {
+      "division": "Less Filling!",
+      "place": 1,
+      "number": 34,
+      "name": "Team 34",
+      "won": 40,
+      "lost": 16,
+      "average": 729,
+      "handicap": 97,
+      "pinsWithHandicap": 35291,
+      "scratchPins": 30968,
+      "highHandicapGame": 984,
+      "highHandicapSeries": 2599,
+      "highScratchGame": 875,
+      "highScratchSeries": 2379
+    },
+    {
+      "division": "Less Filling!",
+      "place": 2,
+      "number": 40,
+      "name": "Whiskey Tango Foxtrot",
+      "won": 36,
+      "lost": 20,
+      "average": 678,
+      "handicap": 145,
+      "pinsWithHandicap": 34772,
+      "scratchPins": 27851,
+      "highHandicapGame": 928,
+      "highHandicapSeries": 2665,
+      "highScratchGame": 771,
+      "highScratchSeries": 2224
+    },
+    {
+      "division": "Less Filling!",
+      "place": 3,
+      "number": 37,
+      "name": "The Vintage Strikers",
+      "won": 34.5,
+      "lost": 21.5,
+      "average": 709,
+      "handicap": 116,
+      "pinsWithHandicap": 34592,
+      "scratchPins": 29585,
+      "highHandicapGame": 916,
+      "highHandicapSeries": 2618,
+      "highScratchGame": 789,
+      "highScratchSeries": 2237
+    },
+    {
+      "division": "Less Filling!",
+      "place": 4,
+      "number": 28,
+      "name": "STRIKE JUICE",
+      "won": 34,
+      "lost": 22,
+      "average": 590,
+      "handicap": 224,
+      "pinsWithHandicap": 34342,
+      "scratchPins": 24955,
+      "highHandicapGame": 915,
+      "highHandicapSeries": 2598,
+      "highScratchGame": 700,
+      "highScratchSeries": 1914
+    },
+    {
+      "division": "Less Filling!",
+      "place": 5,
+      "number": 23,
+      "name": "Hookers & Bowl",
+      "won": 33.5,
+      "lost": 22.5,
+      "average": 636,
+      "handicap": 182,
+      "pinsWithHandicap": 34479,
+      "scratchPins": 26808,
+      "highHandicapGame": 976,
+      "highHandicapSeries": 2619,
+      "highScratchGame": 786,
+      "highScratchSeries": 2043
+    },
+    {
+      "division": "Less Filling!",
+      "place": 6,
+      "number": 31,
+      "name": "Bada Bing!!!!",
+      "won": 33,
+      "lost": 23,
+      "average": 644,
+      "handicap": 175,
+      "pinsWithHandicap": 34908,
+      "scratchPins": 26670,
+      "highHandicapGame": 930,
+      "highHandicapSeries": 2619,
+      "highScratchGame": 740,
+      "highScratchSeries": 2121
+    },
+    {
+      "division": "Less Filling!",
+      "place": 7,
+      "number": 25,
+      "name": "Pin er Down",
+      "won": 32,
+      "lost": 24,
+      "average": 600,
+      "handicap": 214,
+      "pinsWithHandicap": 34499,
+      "scratchPins": 25505,
+      "highHandicapGame": 962,
+      "highHandicapSeries": 2676,
+      "highScratchGame": 738,
+      "highScratchSeries": 2034
+    },
+    {
+      "division": "Less Filling!",
+      "place": 8,
+      "number": 36,
+      "name": "High Rollers",
+      "won": 28,
+      "lost": 28,
+      "average": 527,
+      "handicap": 280,
+      "pinsWithHandicap": 34527,
+      "scratchPins": 21705,
+      "highHandicapGame": 896,
+      "highHandicapSeries": 2608,
+      "highScratchGame": 605,
+      "highScratchSeries": 1702
+    },
+    {
+      "division": "Less Filling!",
+      "place": 9,
+      "number": 35,
+      "name": "Gremory House",
+      "won": 28,
+      "lost": 28,
+      "average": 670,
+      "handicap": 151,
+      "pinsWithHandicap": 34448,
+      "scratchPins": 28034,
+      "highHandicapGame": 966,
+      "highHandicapSeries": 2659,
+      "highScratchGame": 807,
+      "highScratchSeries": 2191
+    },
+    {
+      "division": "Less Filling!",
+      "place": 10,
+      "number": 21,
+      "name": "Dammit Fiser",
+      "won": 28,
+      "lost": 28,
+      "average": 595,
+      "handicap": 219,
+      "pinsWithHandicap": 31701,
+      "scratchPins": 23007,
+      "highHandicapGame": 909,
+      "highHandicapSeries": 2584,
+      "highScratchGame": 662,
+      "highScratchSeries": 1813
+    },
+    {
+      "division": "Less Filling!",
+      "place": 11,
+      "number": 39,
+      "name": "Balls Deep",
+      "won": 27,
+      "lost": 29,
+      "average": 575,
+      "handicap": 236,
+      "pinsWithHandicap": 32185,
+      "scratchPins": 22078,
+      "highHandicapGame": 929,
+      "highHandicapSeries": 2625,
+      "highScratchGame": 682,
+      "highScratchSeries": 1779
+    },
+    {
+      "division": "Less Filling!",
+      "place": 12,
+      "number": 38,
+      "name": "Turkey Goblins",
+      "won": 26,
+      "lost": 30,
+      "average": 705,
+      "handicap": 120,
+      "pinsWithHandicap": 34332,
+      "scratchPins": 29367,
+      "highHandicapGame": 917,
+      "highHandicapSeries": 2612,
+      "highScratchGame": 830,
+      "highScratchSeries": 2273
+    },
+    {
+      "division": "Less Filling!",
+      "place": 13,
+      "number": 27,
+      "name": "Irritable Bowl Syndrome",
+      "won": 25,
+      "lost": 31,
+      "average": 538,
+      "handicap": 270,
+      "pinsWithHandicap": 29367,
+      "scratchPins": 19419,
+      "highHandicapGame": 925,
+      "highHandicapSeries": 2559,
+      "highScratchGame": 641,
+      "highScratchSeries": 1853
+    },
+    {
+      "division": "Less Filling!",
+      "place": 14,
+      "number": 24,
+      "name": "Pin N Juice",
+      "won": 24.5,
+      "lost": 31.5,
+      "average": 617,
+      "handicap": 198,
+      "pinsWithHandicap": 34422,
+      "scratchPins": 25254,
+      "highHandicapGame": 924,
+      "highHandicapSeries": 2649,
+      "highScratchGame": 731,
+      "highScratchSeries": 2070
+    },
+    {
+      "division": "Less Filling!",
+      "place": 15,
+      "number": 29,
+      "name": "Cun Th",
+      "won": 24,
+      "lost": 32,
+      "average": 557,
+      "handicap": 252,
+      "pinsWithHandicap": 33970,
+      "scratchPins": 23074,
+      "highHandicapGame": 934,
+      "highHandicapSeries": 2561,
+      "highScratchGame": 685,
+      "highScratchSeries": 1754
+    },
+    {
+      "division": "Less Filling!",
+      "place": 16,
+      "number": 30,
+      "name": "Salty Gutter Balls",
+      "won": 23,
+      "lost": 33,
+      "average": 612,
+      "handicap": 203,
+      "pinsWithHandicap": 34957,
+      "scratchPins": 25402,
+      "highHandicapGame": 955,
+      "highHandicapSeries": 2813,
+      "highScratchGame": 740,
+      "highScratchSeries": 2168
+    },
+    {
+      "division": "Less Filling!",
+      "place": 17,
+      "number": 26,
+      "name": "Bowl & a Blintz",
+      "won": 22.5,
+      "lost": 33.5,
+      "average": 667,
+      "handicap": 154,
+      "pinsWithHandicap": 29369,
+      "scratchPins": 23183,
+      "highHandicapGame": 928,
+      "highHandicapSeries": 2571,
+      "highScratchGame": 737,
+      "highScratchSeries": 2060
+    },
+    {
+      "division": "Less Filling!",
+      "place": 18,
+      "number": 22,
+      "name": "Captive Spare",
+      "won": 19,
+      "lost": 37,
+      "average": 586,
+      "handicap": 226,
+      "pinsWithHandicap": 29011,
+      "scratchPins": 21025,
+      "highHandicapGame": 969,
+      "highHandicapSeries": 2676,
+      "highScratchGame": 738,
+      "highScratchSeries": 2027
+    },
+    {
+      "division": "Less Filling!",
+      "place": 19,
+      "number": 32,
+      "name": "Split On My Ball",
+      "won": 19,
+      "lost": 37,
+      "average": 562,
+      "handicap": 249,
+      "pinsWithHandicap": 26499,
+      "scratchPins": 18444,
+      "highHandicapGame": 908,
+      "highHandicapSeries": 2589,
+      "highScratchGame": 754,
+      "highScratchSeries": 2082
+    },
+    {
+      "division": "Less Filling!",
+      "place": 20,
+      "number": 33,
+      "name": "Brutal Poodle",
+      "won": 16,
+      "lost": 40,
+      "average": 468,
+      "handicap": 333,
+      "pinsWithHandicap": 28952,
+      "scratchPins": 17123,
+      "highHandicapGame": 868,
+      "highHandicapSeries": 2498,
+      "highScratchGame": 542,
+      "highScratchSeries": 1529
+    }
+  ],
+  "teams": [
+    {
+      "number": 1,
+      "name": "We're Sizzlen!!",
+      "players": [
+        {
+          "name": "James Bayarsaikhan",
+          "average": 178,
+          "handicap": 28,
+          "pins": 3751,
+          "games": 21,
+          "highGame": 254,
+          "highSeries": 623,
+          "highHandicapGame": 269,
+          "highHandicapSeries": 710,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Tim Laws",
+          "average": 158,
+          "handicap": 46,
+          "pins": 5698,
+          "games": 36,
+          "highGame": 213,
+          "highSeries": 518,
+          "highHandicapGame": 258,
+          "highHandicapSeries": 677,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Dawn Gates",
+          "average": 167,
+          "handicap": 38,
+          "pins": 6517,
+          "games": 39,
+          "highGame": 233,
+          "highSeries": 560,
+          "highHandicapGame": 268,
+          "highHandicapSeries": 677,
+          "weekScoresRaw": [
+            "159",
+            "140",
+            "152"
+          ],
+          "weekScores": [
+            159,
+            140,
+            152
+          ],
+          "weekTotal": 451,
+          "weekHandicapTotal": 562
+        },
+        {
+          "name": "Dan Schroth",
+          "average": 205,
+          "handicap": 4,
+          "pins": 8005,
+          "games": 39,
+          "highGame": 277,
+          "highSeries": 715,
+          "highHandicapGame": 287,
+          "highHandicapSeries": 733,
+          "weekScoresRaw": [
+            "187",
+            "201",
+            "194"
+          ],
+          "weekScores": [
+            187,
+            201,
+            194
+          ],
+          "weekTotal": 582,
+          "weekHandicapTotal": 591
+        },
+        {
+          "name": "Dave Newsom",
+          "average": 229,
+          "handicap": 0,
+          "pins": 2068,
+          "games": 9,
+          "highGame": 269,
+          "highSeries": 759,
+          "highHandicapGame": 269,
+          "highHandicapSeries": 759,
+          "weekScoresRaw": [
+            "220",
+            "196",
+            "211"
+          ],
+          "weekScores": [
+            220,
+            196,
+            211
+          ],
+          "weekTotal": 627,
+          "weekHandicapTotal": 627
+        },
+        {
+          "name": "Tina Nguyen",
+          "average": 73,
+          "handicap": 123,
+          "pins": 658,
+          "games": 9,
+          "highGame": 102,
+          "highSeries": 240,
+          "highHandicapGame": 219,
+          "highHandicapSeries": 591,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Yanjmaa Zayat",
+          "average": 171,
+          "handicap": 35,
+          "pins": 1540,
+          "games": 9,
+          "highGame": 199,
+          "highSeries": 533,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 662,
+          "weekScoresRaw": [
+            "194",
+            "136",
+            "191"
+          ],
+          "weekScores": [
+            194,
+            136,
+            191
+          ],
+          "weekTotal": 521,
+          "weekHandicapTotal": 629
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 7,
+      "won": 29,
+      "lost": 27,
+      "average": 708,
+      "handicap": 116
+    },
+    {
+      "number": 2,
+      "name": "Lads of Leisure",
+      "players": [
+        {
+          "name": "Maxwell Warner",
+          "average": 181,
+          "handicap": 26,
+          "pins": 6525,
+          "games": 36,
+          "highGame": 257,
+          "highSeries": 676,
+          "highHandicapGame": 258,
+          "highHandicapSeries": 700,
+          "weekScoresRaw": [
+            "a181",
+            "a181",
+            "a181"
+          ],
+          "weekScores": [
+            181,
+            181,
+            181
+          ],
+          "weekTotal": 543,
+          "weekHandicapTotal": 621
+        },
+        {
+          "name": "Marc Garrison",
+          "average": 173,
+          "handicap": 33,
+          "pins": 6757,
+          "games": 39,
+          "highGame": 229,
+          "highSeries": 613,
+          "highHandicapGame": 274,
+          "highHandicapSeries": 748,
+          "weekScoresRaw": [
+            "151",
+            "155",
+            "172"
+          ],
+          "weekScores": [
+            151,
+            155,
+            172
+          ],
+          "weekTotal": 478,
+          "weekHandicapTotal": 574
+        },
+        {
+          "name": "Devon Anderson",
+          "average": 172,
+          "handicap": 34,
+          "pins": 5684,
+          "games": 33,
+          "highGame": 244,
+          "highSeries": 625,
+          "highHandicapGame": 278,
+          "highHandicapSeries": 697,
+          "weekScoresRaw": [
+            "158",
+            "200",
+            "182"
+          ],
+          "weekScores": [
+            158,
+            200,
+            182
+          ],
+          "weekTotal": 540,
+          "weekHandicapTotal": 645
+        },
+        {
+          "name": "Isaiah Warner",
+          "average": 131,
+          "handicap": 71,
+          "pins": 2757,
+          "games": 21,
+          "highGame": 181,
+          "highSeries": 458,
+          "highHandicapGame": 250,
+          "highHandicapSeries": 668,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Lucas Verstegen",
+          "average": 160,
+          "handicap": 45,
+          "pins": 965,
+          "games": 6,
+          "highGame": 172,
+          "highSeries": 491,
+          "highHandicapGame": 214,
+          "highHandicapSeries": 617,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Dave Nelson",
+          "average": 180,
+          "handicap": 27,
+          "pins": 3786,
+          "games": 21,
+          "highGame": 276,
+          "highSeries": 637,
+          "highHandicapGame": 310,
+          "highHandicapSeries": 739,
+          "weekScoresRaw": [
+            "209",
+            "152",
+            "196"
+          ],
+          "weekScores": [
+            209,
+            152,
+            196
+          ],
+          "weekTotal": 557,
+          "weekHandicapTotal": 638
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 10,
+      "won": 28,
+      "lost": 28,
+      "average": 657,
+      "handicap": 164
+    },
+    {
+      "number": 3,
+      "name": "Pintourage",
+      "players": [
+        {
+          "name": "JR Lamicq",
+          "average": 166,
+          "handicap": 39,
+          "pins": 5510,
+          "games": 33,
+          "highGame": 235,
+          "highSeries": 579,
+          "highHandicapGame": 280,
+          "highHandicapSeries": 714,
+          "weekScoresRaw": [
+            "191",
+            "148",
+            "157"
+          ],
+          "weekScores": [
+            191,
+            148,
+            157
+          ],
+          "weekTotal": 496,
+          "weekHandicapTotal": 610
+        },
+        {
+          "name": "Steven Kruse",
+          "average": 167,
+          "handicap": 38,
+          "pins": 4016,
+          "games": 24,
+          "highGame": 253,
+          "highSeries": 654,
+          "highHandicapGame": 295,
+          "highHandicapSeries": 765,
+          "weekScoresRaw": [
+            "253",
+            "157",
+            "164"
+          ],
+          "weekScores": [
+            253,
+            157,
+            164
+          ],
+          "weekTotal": 574,
+          "weekHandicapTotal": 700
+        },
+        {
+          "name": "Pete Foster",
+          "average": 175,
+          "handicap": 31,
+          "pins": 4745,
+          "games": 27,
+          "highGame": 210,
+          "highSeries": 571,
+          "highHandicapGame": 241,
+          "highHandicapSeries": 673,
+          "weekScoresRaw": [
+            "182",
+            "204",
+            "161"
+          ],
+          "weekScores": [
+            182,
+            204,
+            161
+          ],
+          "weekTotal": 547,
+          "weekHandicapTotal": 643
+        },
+        {
+          "name": "Mitch Singer",
+          "average": 183,
+          "handicap": 24,
+          "pins": 6060,
+          "games": 33,
+          "highGame": 255,
+          "highSeries": 657,
+          "highHandicapGame": 290,
+          "highHandicapSeries": 744,
+          "weekScoresRaw": [
+            "207",
+            "182",
+            "155"
+          ],
+          "weekScores": [
+            207,
+            182,
+            155
+          ],
+          "weekTotal": 544,
+          "weekHandicapTotal": 616
+        },
+        {
+          "name": "Jordan Arrick",
+          "average": 111,
+          "handicap": 89,
+          "pins": 1679,
+          "games": 15,
+          "highGame": 146,
+          "highSeries": 376,
+          "highHandicapGame": 238,
+          "highHandicapSeries": 652,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Junior Kelemeni",
+          "average": 153,
+          "handicap": 51,
+          "pins": 2767,
+          "games": 18,
+          "highGame": 205,
+          "highSeries": 514,
+          "highHandicapGame": 260,
+          "highHandicapSeries": 679,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 4,
+      "won": 32,
+      "lost": 24,
+      "average": 691,
+      "handicap": 132
+    },
+    {
+      "number": 4,
+      "name": "Strykettes",
+      "players": [
+        {
+          "name": "Jeremy Graul",
+          "average": 148,
+          "handicap": 55,
+          "pins": 4908,
+          "games": 33,
+          "highGame": 212,
+          "highSeries": 558,
+          "highHandicapGame": 270,
+          "highHandicapSeries": 732,
+          "weekScoresRaw": [
+            "155",
+            "149",
+            "100"
+          ],
+          "weekScores": [
+            155,
+            149,
+            100
+          ],
+          "weekTotal": 404,
+          "weekHandicapTotal": 566
+        },
+        {
+          "name": "Nicole Luchetta",
+          "average": 163,
+          "handicap": 42,
+          "pins": 4898,
+          "games": 30,
+          "highGame": 208,
+          "highSeries": 523,
+          "highHandicapGame": 248,
+          "highHandicapSeries": 652,
+          "weekScoresRaw": [
+            "a163",
+            "a163",
+            "a163"
+          ],
+          "weekScores": [
+            163,
+            163,
+            163
+          ],
+          "weekTotal": 489,
+          "weekHandicapTotal": 615
+        },
+        {
+          "name": "Augi Fesi",
+          "average": 194,
+          "handicap": 14,
+          "pins": 6408,
+          "games": 33,
+          "highGame": 245,
+          "highSeries": 657,
+          "highHandicapGame": 260,
+          "highHandicapSeries": 702,
+          "weekScoresRaw": [
+            "a194",
+            "a194",
+            "a194"
+          ],
+          "weekScores": [
+            194,
+            194,
+            194
+          ],
+          "weekTotal": 582,
+          "weekHandicapTotal": 624
+        },
+        {
+          "name": "Paul Rochette",
+          "average": 173,
+          "handicap": 33,
+          "pins": 6260,
+          "games": 36,
+          "highGame": 255,
+          "highSeries": 600,
+          "highHandicapGame": 285,
+          "highHandicapSeries": 705,
+          "weekScoresRaw": [
+            "198",
+            "229",
+            "173"
+          ],
+          "weekScores": [
+            198,
+            229,
+            173
+          ],
+          "weekTotal": 600,
+          "weekHandicapTotal": 705
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 19,
+      "won": 23,
+      "lost": 33,
+      "average": 678,
+      "handicap": 144
+    },
+    {
+      "number": 5,
+      "name": "$h!t A Brick",
+      "players": [
+        {
+          "name": "Kathy Novak",
+          "average": 136,
+          "handicap": 66,
+          "pins": 4927,
+          "games": 36,
+          "highGame": 191,
+          "highSeries": 460,
+          "highHandicapGame": 266,
+          "highHandicapSeries": 685,
+          "weekScoresRaw": [
+            "99",
+            "147",
+            "144"
+          ],
+          "weekScores": [
+            99,
+            147,
+            144
+          ],
+          "weekTotal": 390,
+          "weekHandicapTotal": 585
+        },
+        {
+          "name": "Ryan Goetz",
+          "average": 142,
+          "handicap": 61,
+          "pins": 3843,
+          "games": 27,
+          "highGame": 232,
+          "highSeries": 528,
+          "highHandicapGame": 295,
+          "highHandicapSeries": 740,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Spencer Ederoff",
+          "average": 149,
+          "handicap": 54,
+          "pins": 2684,
+          "games": 18,
+          "highGame": 224,
+          "highSeries": 483,
+          "highHandicapGame": 281,
+          "highHandicapSeries": 654,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Tanner Novak",
+          "average": 187,
+          "handicap": 20,
+          "pins": 7857,
+          "games": 42,
+          "highGame": 272,
+          "highSeries": 677,
+          "highHandicapGame": 297,
+          "highHandicapSeries": 752,
+          "weekScoresRaw": [
+            "191",
+            "168",
+            "172"
+          ],
+          "weekScores": [
+            191,
+            168,
+            172
+          ],
+          "weekTotal": 531,
+          "weekHandicapTotal": 591
+        },
+        {
+          "name": "Josh Dolan",
+          "average": 145,
+          "handicap": 58,
+          "pins": 2189,
+          "games": 15,
+          "highGame": 177,
+          "highSeries": 471,
+          "highHandicapGame": 237,
+          "highHandicapSeries": 651,
+          "weekScoresRaw": [
+            "133",
+            "123",
+            "162"
+          ],
+          "weekScores": [
+            133,
+            123,
+            162
+          ],
+          "weekTotal": 418,
+          "weekHandicapTotal": 586
+        },
+        {
+          "name": "Trent Novak",
+          "average": 125,
+          "handicap": 76,
+          "pins": 752,
+          "games": 6,
+          "highGame": 160,
+          "highSeries": 398,
+          "highHandicapGame": 230,
+          "highHandicapSeries": 608,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Brison Owens",
+          "average": 184,
+          "handicap": 23,
+          "pins": 2761,
+          "games": 15,
+          "highGame": 234,
+          "highSeries": 616,
+          "highHandicapGame": 262,
+          "highHandicapSeries": 700,
+          "weekScoresRaw": [
+            "202",
+            "189",
+            "151"
+          ],
+          "weekScores": [
+            202,
+            189,
+            151
+          ],
+          "weekTotal": 542,
+          "weekHandicapTotal": 611
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 13,
+      "won": 26.5,
+      "lost": 29.5,
+      "average": 614,
+      "handicap": 201
+    },
+    {
+      "number": 6,
+      "name": "Gutter Butter",
+      "players": [
+        {
+          "name": "Jack Greenagel",
+          "average": 176,
+          "handicap": 30,
+          "pins": 7431,
+          "games": 42,
+          "highGame": 242,
+          "highSeries": 593,
+          "highHandicapGame": 273,
+          "highHandicapSeries": 737,
+          "weekScoresRaw": [
+            "146",
+            "242",
+            "184"
+          ],
+          "weekScores": [
+            146,
+            242,
+            184
+          ],
+          "weekTotal": 572,
+          "weekHandicapTotal": 665
+        },
+        {
+          "name": "Gavin Flood",
+          "average": 139,
+          "handicap": 63,
+          "pins": 5438,
+          "games": 39,
+          "highGame": 211,
+          "highSeries": 493,
+          "highHandicapGame": 279,
+          "highHandicapSeries": 702,
+          "weekScoresRaw": [
+            "158",
+            "151",
+            "151"
+          ],
+          "weekScores": [
+            158,
+            151,
+            151
+          ],
+          "weekTotal": 460,
+          "weekHandicapTotal": 652
+        },
+        {
+          "name": "Mike Haselhort",
+          "average": 83,
+          "handicap": 114,
+          "pins": 3014,
+          "games": 36,
+          "highGame": 113,
+          "highSeries": 286,
+          "highHandicapGame": 231,
+          "highHandicapSeries": 631,
+          "weekScoresRaw": [
+            "92",
+            "78",
+            "82"
+          ],
+          "weekScores": [
+            92,
+            78,
+            82
+          ],
+          "weekTotal": 252,
+          "weekHandicapTotal": 594
+        },
+        {
+          "name": "Drew Haas",
+          "average": 176,
+          "handicap": 30,
+          "pins": 6516,
+          "games": 37,
+          "highGame": 242,
+          "highSeries": 610,
+          "highHandicapGame": 271,
+          "highHandicapSeries": 703,
+          "weekScoresRaw": [
+            "180",
+            "135",
+            "135"
+          ],
+          "weekScores": [
+            180,
+            135,
+            135
+          ],
+          "weekTotal": 450,
+          "weekHandicapTotal": 534
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 8,
+      "won": 28.5,
+      "lost": 27.5,
+      "average": 574,
+      "handicap": 237
+    },
+    {
+      "number": 7,
+      "name": "Keep It 100",
+      "players": [
+        {
+          "name": "Jesus Chavez",
+          "average": 119,
+          "handicap": 81,
+          "pins": 3957,
+          "games": 33,
+          "highGame": 225,
+          "highSeries": 550,
+          "highHandicapGame": 310,
+          "highHandicapSeries": 805,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Kyle Robinson",
+          "average": 153,
+          "handicap": 51,
+          "pins": 4594,
+          "games": 30,
+          "highGame": 222,
+          "highSeries": 623,
+          "highHandicapGame": 304,
+          "highHandicapSeries": 869,
+          "weekScoresRaw": [
+            "141",
+            "181",
+            "191"
+          ],
+          "weekScores": [
+            141,
+            181,
+            191
+          ],
+          "weekTotal": 513,
+          "weekHandicapTotal": 672
+        },
+        {
+          "name": "Paul Buckner",
+          "average": 185,
+          "handicap": 22,
+          "pins": 2787,
+          "games": 15,
+          "highGame": 273,
+          "highSeries": 684,
+          "highHandicapGame": 307,
+          "highHandicapSeries": 786,
+          "weekScoresRaw": [
+            "a185",
+            "a185",
+            "a185"
+          ],
+          "weekScores": [
+            185,
+            185,
+            185
+          ],
+          "weekTotal": 555,
+          "weekHandicapTotal": 621
+        },
+        {
+          "name": "David Dirth",
+          "average": 207,
+          "handicap": 2,
+          "pins": 8110,
+          "games": 39,
+          "highGame": 290,
+          "highSeries": 678,
+          "highHandicapGame": 293,
+          "highHandicapSeries": 687,
+          "weekScoresRaw": [
+            "219",
+            "194",
+            "198"
+          ],
+          "weekScores": [
+            219,
+            194,
+            198
+          ],
+          "weekTotal": 611,
+          "weekHandicapTotal": 614
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 17,
+      "won": 24,
+      "lost": 32,
+      "average": 664,
+      "handicap": 156
+    },
+    {
+      "number": 8,
+      "name": "Pork Missiles",
+      "players": [
+        {
+          "name": "Brett Foster",
+          "average": 163,
+          "handicap": 42,
+          "pins": 6864,
+          "games": 42,
+          "highGame": 214,
+          "highSeries": 538,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 679,
+          "weekScoresRaw": [
+            "139",
+            "173",
+            "212"
+          ],
+          "weekScores": [
+            139,
+            173,
+            212
+          ],
+          "weekTotal": 524,
+          "weekHandicapTotal": 653
+        },
+        {
+          "name": "Johan Opperman",
+          "average": 127,
+          "handicap": 74,
+          "pins": 4959,
+          "games": 39,
+          "highGame": 181,
+          "highSeries": 443,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 689,
+          "weekScoresRaw": [
+            "121",
+            "114",
+            "92"
+          ],
+          "weekScores": [
+            121,
+            114,
+            92
+          ],
+          "weekTotal": 327,
+          "weekHandicapTotal": 546
+        },
+        {
+          "name": "Jerome Cotton",
+          "average": 129,
+          "handicap": 72,
+          "pins": 4666,
+          "games": 36,
+          "highGame": 235,
+          "highSeries": 472,
+          "highHandicapGame": 310,
+          "highHandicapSeries": 697,
+          "weekScoresRaw": [
+            "138",
+            "143",
+            "123"
+          ],
+          "weekScores": [
+            138,
+            143,
+            123
+          ],
+          "weekTotal": 404,
+          "weekHandicapTotal": 620
+        },
+        {
+          "name": "Chris Graham",
+          "average": 170,
+          "handicap": 36,
+          "pins": 6142,
+          "games": 36,
+          "highGame": 234,
+          "highSeries": 614,
+          "highHandicapGame": 270,
+          "highHandicapSeries": 722,
+          "weekScoresRaw": [
+            "146",
+            "156",
+            "151"
+          ],
+          "weekScores": [
+            146,
+            156,
+            151
+          ],
+          "weekTotal": 453,
+          "weekHandicapTotal": 555
+        },
+        {
+          "name": "Jonathan Leyva",
+          "average": 100,
+          "handicap": 99,
+          "pins": 605,
+          "games": 6,
+          "highGame": 143,
+          "highSeries": 335,
+          "highHandicapGame": 232,
+          "highHandicapSeries": 602,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 14,
+      "won": 26,
+      "lost": 30,
+      "average": 589,
+      "handicap": 224
+    },
+    {
+      "number": 9,
+      "name": "Just Split On It",
+      "players": [
+        {
+          "name": "Tyler Baker",
+          "average": 203,
+          "handicap": 6,
+          "pins": 6117,
+          "games": 30,
+          "highGame": 288,
+          "highSeries": 725,
+          "highHandicapGame": 299,
+          "highHandicapSeries": 758,
+          "weekScoresRaw": [
+            "266",
+            "187",
+            "200"
+          ],
+          "weekScores": [
+            266,
+            187,
+            200
+          ],
+          "weekTotal": 653,
+          "weekHandicapTotal": 674
+        },
+        {
+          "name": "Matt Bickel",
+          "average": 150,
+          "handicap": 54,
+          "pins": 5862,
+          "games": 39,
+          "highGame": 201,
+          "highSeries": 518,
+          "highHandicapGame": 263,
+          "highHandicapSeries": 683,
+          "weekScoresRaw": [
+            "154",
+            "133",
+            "179"
+          ],
+          "weekScores": [
+            154,
+            133,
+            179
+          ],
+          "weekTotal": 466,
+          "weekHandicapTotal": 628
+        },
+        {
+          "name": "Shaun Jones",
+          "average": 184,
+          "handicap": 23,
+          "pins": 6627,
+          "games": 36,
+          "highGame": 279,
+          "highSeries": 699,
+          "highHandicapGame": 303,
+          "highHandicapSeries": 771,
+          "weekScoresRaw": [
+            "166",
+            "166",
+            "195"
+          ],
+          "weekScores": [
+            166,
+            166,
+            195
+          ],
+          "weekTotal": 527,
+          "weekHandicapTotal": 596
+        },
+        {
+          "name": "Erik Fenton",
+          "average": 153,
+          "handicap": 51,
+          "pins": 5067,
+          "games": 33,
+          "highGame": 213,
+          "highSeries": 542,
+          "highHandicapGame": 272,
+          "highHandicapSeries": 716,
+          "weekScoresRaw": [
+            "203",
+            "169",
+            "157"
+          ],
+          "weekScores": [
+            203,
+            169,
+            157
+          ],
+          "weekTotal": 529,
+          "weekHandicapTotal": 688
+        },
+        {
+          "name": "Kurtis Fleming",
+          "average": 182,
+          "handicap": 25,
+          "pins": 1095,
+          "games": 6,
+          "highGame": 214,
+          "highSeries": 570,
+          "highHandicapGame": 245,
+          "highHandicapSeries": 663,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 12,
+      "won": 28,
+      "lost": 28,
+      "average": 690,
+      "handicap": 134
+    },
+    {
+      "number": 10,
+      "name": "Diamond Dogs",
+      "players": [
+        {
+          "name": "Paul Ford",
+          "average": 167,
+          "handicap": 38,
+          "pins": 7045,
+          "games": 42,
+          "highGame": 234,
+          "highSeries": 577,
+          "highHandicapGame": 274,
+          "highHandicapSeries": 697,
+          "weekScoresRaw": [
+            "160",
+            "173",
+            "223"
+          ],
+          "weekScores": [
+            160,
+            173,
+            223
+          ],
+          "weekTotal": 556,
+          "weekHandicapTotal": 673
+        },
+        {
+          "name": "David Wills",
+          "average": 158,
+          "handicap": 46,
+          "pins": 6179,
+          "games": 39,
+          "highGame": 195,
+          "highSeries": 520,
+          "highHandicapGame": 240,
+          "highHandicapSeries": 667,
+          "weekScoresRaw": [
+            "172",
+            "134",
+            "175"
+          ],
+          "weekScores": [
+            172,
+            134,
+            175
+          ],
+          "weekTotal": 481,
+          "weekHandicapTotal": 619
+        },
+        {
+          "name": "JD Romero",
+          "average": 126,
+          "handicap": 75,
+          "pins": 4158,
+          "games": 33,
+          "highGame": 206,
+          "highSeries": 475,
+          "highHandicapGame": 283,
+          "highHandicapSeries": 706,
+          "weekScoresRaw": [
+            "128",
+            "126",
+            "141"
+          ],
+          "weekScores": [
+            128,
+            126,
+            141
+          ],
+          "weekTotal": 395,
+          "weekHandicapTotal": 623
+        },
+        {
+          "name": "Stefan Hagfors",
+          "average": 190,
+          "handicap": 18,
+          "pins": 5142,
+          "games": 27,
+          "highGame": 269,
+          "highSeries": 641,
+          "highHandicapGame": 305,
+          "highHandicapSeries": 749,
+          "weekScoresRaw": [
+            "a190",
+            "a190",
+            "a190"
+          ],
+          "weekScores": [
+            190,
+            190,
+            190
+          ],
+          "weekTotal": 570,
+          "weekHandicapTotal": 624
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 5,
+      "won": 30,
+      "lost": 26,
+      "average": 641,
+      "handicap": 177
+    },
+    {
+      "number": 11,
+      "name": "Turkey Club",
+      "players": [
+        {
+          "name": "David Pomerico",
+          "average": 178,
+          "handicap": 28,
+          "pins": 5884,
+          "games": 33,
+          "highGame": 236,
+          "highSeries": 612,
+          "highHandicapGame": 265,
+          "highHandicapSeries": 699,
+          "weekScoresRaw": [
+            "151",
+            "172",
+            "147"
+          ],
+          "weekScores": [
+            151,
+            172,
+            147
+          ],
+          "weekTotal": 470,
+          "weekHandicapTotal": 551
+        },
+        {
+          "name": "Sean Endsley",
+          "average": 126,
+          "handicap": 75,
+          "pins": 3027,
+          "games": 24,
+          "highGame": 166,
+          "highSeries": 442,
+          "highHandicapGame": 253,
+          "highHandicapSeries": 689,
+          "weekScoresRaw": [
+            "115",
+            "123",
+            "124"
+          ],
+          "weekScores": [
+            115,
+            123,
+            124
+          ],
+          "weekTotal": 362,
+          "weekHandicapTotal": 587
+        },
+        {
+          "name": "Jordan Heffernan",
+          "average": 138,
+          "handicap": 64,
+          "pins": 968,
+          "games": 7,
+          "highGame": 178,
+          "highSeries": 459,
+          "highHandicapGame": 258,
+          "highHandicapSeries": 699,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Paul DeChadenedes",
+          "average": 146,
+          "handicap": 57,
+          "pins": 4827,
+          "games": 33,
+          "highGame": 186,
+          "highSeries": 498,
+          "highHandicapGame": 247,
+          "highHandicapSeries": 673,
+          "weekScoresRaw": [
+            "160",
+            "176",
+            "131"
+          ],
+          "weekScores": [
+            160,
+            176,
+            131
+          ],
+          "weekTotal": 467,
+          "weekHandicapTotal": 641
+        },
+        {
+          "name": "Leo Barth",
+          "average": 172,
+          "handicap": 34,
+          "pins": 3628,
+          "games": 21,
+          "highGame": 255,
+          "highSeries": 580,
+          "highHandicapGame": 282,
+          "highHandicapSeries": 694,
+          "weekScoresRaw": [
+            "182",
+            "181",
+            "201"
+          ],
+          "weekScores": [
+            182,
+            181,
+            201
+          ],
+          "weekTotal": 564,
+          "weekHandicapTotal": 672
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 20,
+      "won": 22,
+      "lost": 34,
+      "average": 588,
+      "handicap": 224
+    },
+    {
+      "number": 12,
+      "name": "Gr8 Balls of Fire",
+      "players": [
+        {
+          "name": "Kyle Roe",
+          "average": 152,
+          "handicap": 52,
+          "pins": 5959,
+          "games": 39,
+          "highGame": 199,
+          "highSeries": 568,
+          "highHandicapGame": 255,
+          "highHandicapSeries": 736,
+          "weekScoresRaw": [
+            "158",
+            "149",
+            "184"
+          ],
+          "weekScores": [
+            158,
+            149,
+            184
+          ],
+          "weekTotal": 491,
+          "weekHandicapTotal": 650
+        },
+        {
+          "name": "Domitille Chambon",
+          "average": 92,
+          "handicap": 106,
+          "pins": 2221,
+          "games": 24,
+          "highGame": 123,
+          "highSeries": 306,
+          "highHandicapGame": 230,
+          "highHandicapSeries": 634,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Matt Khalil",
+          "average": 158,
+          "handicap": 46,
+          "pins": 4288,
+          "games": 27,
+          "highGame": 219,
+          "highSeries": 508,
+          "highHandicapGame": 267,
+          "highHandicapSeries": 649,
+          "weekScoresRaw": [
+            "143",
+            "195",
+            "170"
+          ],
+          "weekScores": [
+            143,
+            195,
+            170
+          ],
+          "weekTotal": 508,
+          "weekHandicapTotal": 649
+        },
+        {
+          "name": "Kyle Block",
+          "average": 171,
+          "handicap": 35,
+          "pins": 2565,
+          "games": 15,
+          "highGame": 228,
+          "highSeries": 564,
+          "highHandicapGame": 287,
+          "highHandicapSeries": 702,
+          "weekScoresRaw": [
+            "187",
+            "166",
+            "204"
+          ],
+          "weekScores": [
+            187,
+            166,
+            204
+          ],
+          "weekTotal": 557,
+          "weekHandicapTotal": 671
+        },
+        {
+          "name": "Sean Roe",
+          "average": 205,
+          "handicap": 4,
+          "pins": 5536,
+          "games": 27,
+          "highGame": 254,
+          "highSeries": 687,
+          "highHandicapGame": 266,
+          "highHandicapSeries": 729,
+          "weekScoresRaw": [
+            "a205",
+            "a205",
+            "a205"
+          ],
+          "weekScores": [
+            205,
+            205,
+            205
+          ],
+          "weekTotal": 615,
+          "weekHandicapTotal": 627
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 9,
+      "won": 28,
+      "lost": 28,
+      "average": 573,
+      "handicap": 239
+    },
+    {
+      "number": 13,
+      "name": "Itchy",
+      "players": [
+        {
+          "name": "Ted Major",
+          "average": 150,
+          "handicap": 54,
+          "pins": 2250,
+          "games": 15,
+          "highGame": 181,
+          "highSeries": 478,
+          "highHandicapGame": 238,
+          "highHandicapSeries": 652,
+          "weekScoresRaw": [
+            "a150",
+            "a150",
+            "a150"
+          ],
+          "weekScores": [
+            150,
+            150,
+            150
+          ],
+          "weekTotal": 450,
+          "weekHandicapTotal": 612
+        },
+        {
+          "name": "Julie Bonneau",
+          "average": 132,
+          "handicap": 70,
+          "pins": 2778,
+          "games": 21,
+          "highGame": 167,
+          "highSeries": 421,
+          "highHandicapGame": 237,
+          "highHandicapSeries": 631,
+          "weekScoresRaw": [
+            "135",
+            "129",
+            "91"
+          ],
+          "weekScores": [
+            135,
+            129,
+            91
+          ],
+          "weekTotal": 355,
+          "weekHandicapTotal": 559
+        },
+        {
+          "name": "Thomas Just",
+          "average": 109,
+          "handicap": 90,
+          "pins": 328,
+          "games": 3,
+          "highGame": 122,
+          "highSeries": 328,
+          "highHandicapGame": 212,
+          "highHandicapSeries": 598,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Yvette Hendren",
+          "average": 116,
+          "handicap": 84,
+          "pins": 3491,
+          "games": 30,
+          "highGame": 157,
+          "highSeries": 380,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 632,
+          "weekScoresRaw": [
+            "127",
+            "88",
+            "157"
+          ],
+          "weekScores": [
+            127,
+            88,
+            157
+          ],
+          "weekTotal": 372,
+          "weekHandicapTotal": 627
+        },
+        {
+          "name": "William Berkowitz",
+          "average": 173,
+          "handicap": 33,
+          "pins": 4673,
+          "games": 27,
+          "highGame": 257,
+          "highSeries": 607,
+          "highHandicapGame": 295,
+          "highHandicapSeries": 721,
+          "weekScoresRaw": [
+            "154",
+            "110",
+            "194"
+          ],
+          "weekScores": [
+            154,
+            110,
+            194
+          ],
+          "weekTotal": 458,
+          "weekHandicapTotal": 551
+        },
+        {
+          "name": "Major Rath",
+          "average": 141,
+          "handicap": 62,
+          "pins": 1275,
+          "games": 9,
+          "highGame": 178,
+          "highSeries": 450,
+          "highHandicapGame": 243,
+          "highHandicapSeries": 645,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Rayn Rath",
+          "average": 169,
+          "handicap": 36,
+          "pins": 1015,
+          "games": 6,
+          "highGame": 208,
+          "highSeries": 517,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 619,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 18,
+      "won": 23.5,
+      "lost": 32.5,
+      "average": 507,
+      "handicap": 298
+    },
+    {
+      "number": 14,
+      "name": "Trash Pandas",
+      "players": [
+        {
+          "name": "Jadon Morrow",
+          "average": 151,
+          "handicap": 53,
+          "pins": 6371,
+          "games": 42,
+          "highGame": 202,
+          "highSeries": 521,
+          "highHandicapGame": 258,
+          "highHandicapSeries": 688,
+          "weekScoresRaw": [
+            "177",
+            "147",
+            "152"
+          ],
+          "weekScores": [
+            177,
+            147,
+            152
+          ],
+          "weekTotal": 476,
+          "weekHandicapTotal": 635
+        },
+        {
+          "name": "Ashley Hindes",
+          "average": 142,
+          "handicap": 61,
+          "pins": 5965,
+          "games": 42,
+          "highGame": 200,
+          "highSeries": 513,
+          "highHandicapGame": 263,
+          "highHandicapSeries": 710,
+          "weekScoresRaw": [
+            "103",
+            "131",
+            "171"
+          ],
+          "weekScores": [
+            103,
+            131,
+            171
+          ],
+          "weekTotal": 405,
+          "weekHandicapTotal": 588
+        },
+        {
+          "name": "Heather Kuhn",
+          "average": 166,
+          "handicap": 39,
+          "pins": 6989,
+          "games": 42,
+          "highGame": 220,
+          "highSeries": 557,
+          "highHandicapGame": 259,
+          "highHandicapSeries": 676,
+          "weekScoresRaw": [
+            "136",
+            "179",
+            "152"
+          ],
+          "weekScores": [
+            136,
+            179,
+            152
+          ],
+          "weekTotal": 467,
+          "weekHandicapTotal": 581
+        },
+        {
+          "name": "Gabe Melendez",
+          "average": 205,
+          "handicap": 4,
+          "pins": 7406,
+          "games": 36,
+          "highGame": 256,
+          "highSeries": 715,
+          "highHandicapGame": 270,
+          "highHandicapSeries": 737,
+          "weekScoresRaw": [
+            "255",
+            "234",
+            "226"
+          ],
+          "weekScores": [
+            255,
+            234,
+            226
+          ],
+          "weekTotal": 715,
+          "weekHandicapTotal": 736
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 6,
+      "won": 30,
+      "lost": 26,
+      "average": 664,
+      "handicap": 157
+    },
+    {
+      "number": 15,
+      "name": "The Alley Cats",
+      "players": [
+        {
+          "name": "Jim Larsen",
+          "average": 147,
+          "handicap": 56,
+          "pins": 3535,
+          "games": 24,
+          "highGame": 184,
+          "highSeries": 489,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 663,
+          "weekScoresRaw": [
+            "156",
+            "147",
+            "184"
+          ],
+          "weekScores": [
+            156,
+            147,
+            184
+          ],
+          "weekTotal": 487,
+          "weekHandicapTotal": 661
+        },
+        {
+          "name": "Eric Shelay",
+          "average": 155,
+          "handicap": 49,
+          "pins": 3885,
+          "games": 25,
+          "highGame": 223,
+          "highSeries": 521,
+          "highHandicapGame": 304,
+          "highHandicapSeries": 764,
+          "weekScoresRaw": [
+            "a155",
+            "a155",
+            "a155"
+          ],
+          "weekScores": [
+            155,
+            155,
+            155
+          ],
+          "weekTotal": 465,
+          "weekHandicapTotal": 612
+        },
+        {
+          "name": "Danielle Farmery",
+          "average": 121,
+          "handicap": 80,
+          "pins": 3994,
+          "games": 33,
+          "highGame": 165,
+          "highSeries": 441,
+          "highHandicapGame": 246,
+          "highHandicapSeries": 684,
+          "weekScoresRaw": [
+            "116",
+            "128",
+            "93"
+          ],
+          "weekScores": [
+            116,
+            128,
+            93
+          ],
+          "weekTotal": 337,
+          "weekHandicapTotal": 577
+        },
+        {
+          "name": "Nick Reed",
+          "average": 183,
+          "handicap": 24,
+          "pins": 7694,
+          "games": 42,
+          "highGame": 235,
+          "highSeries": 620,
+          "highHandicapGame": 257,
+          "highHandicapSeries": 683,
+          "weekScoresRaw": [
+            "177",
+            "193",
+            "167"
+          ],
+          "weekScores": [
+            177,
+            193,
+            167
+          ],
+          "weekTotal": 537,
+          "weekHandicapTotal": 609
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 2,
+      "won": 33,
+      "lost": 23,
+      "average": 606,
+      "handicap": 209
+    },
+    {
+      "number": 16,
+      "name": "Inconsistently Consistent",
+      "players": [
+        {
+          "name": "Chris VonFeldt",
+          "average": 145,
+          "handicap": 58,
+          "pins": 4365,
+          "games": 30,
+          "highGame": 198,
+          "highSeries": 491,
+          "highHandicapGame": 261,
+          "highHandicapSeries": 656,
+          "weekScoresRaw": [
+            "159",
+            "137",
+            "149"
+          ],
+          "weekScores": [
+            159,
+            137,
+            149
+          ],
+          "weekTotal": 445,
+          "weekHandicapTotal": 619
+        },
+        {
+          "name": "Andy VonFeldt",
+          "average": 154,
+          "handicap": 50,
+          "pins": 6038,
+          "games": 39,
+          "highGame": 216,
+          "highSeries": 564,
+          "highHandicapGame": 262,
+          "highHandicapSeries": 684,
+          "weekScoresRaw": [
+            "a154",
+            "a154",
+            "a154"
+          ],
+          "weekScores": [
+            154,
+            154,
+            154
+          ],
+          "weekTotal": 462,
+          "weekHandicapTotal": 612
+        },
+        {
+          "name": "DJ VonFeldt",
+          "average": 142,
+          "handicap": 61,
+          "pins": 5538,
+          "games": 39,
+          "highGame": 170,
+          "highSeries": 495,
+          "highHandicapGame": 237,
+          "highHandicapSeries": 684,
+          "weekScoresRaw": [
+            "166",
+            "170",
+            "159"
+          ],
+          "weekScores": [
+            166,
+            170,
+            159
+          ],
+          "weekTotal": 495,
+          "weekHandicapTotal": 684
+        },
+        {
+          "name": "Nick VonFeldt",
+          "average": 163,
+          "handicap": 42,
+          "pins": 6852,
+          "games": 42,
+          "highGame": 229,
+          "highSeries": 559,
+          "highHandicapGame": 271,
+          "highHandicapSeries": 700,
+          "weekScoresRaw": [
+            "127",
+            "164",
+            "139"
+          ],
+          "weekScores": [
+            127,
+            164,
+            139
+          ],
+          "weekTotal": 430,
+          "weekHandicapTotal": 553
+        },
+        {
+          "name": "Dan VonFeldt",
+          "average": 111,
+          "handicap": 89,
+          "pins": 335,
+          "games": 3,
+          "highGame": 151,
+          "highSeries": 335,
+          "highHandicapGame": 240,
+          "highHandicapSeries": 602,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 16,
+      "won": 25.5,
+      "lost": 30.5,
+      "average": 604,
+      "handicap": 211
+    },
+    {
+      "number": 17,
+      "name": "Bourbon Achiever",
+      "players": [
+        {
+          "name": "Drew Long",
+          "average": 159,
+          "handicap": 45,
+          "pins": 6227,
+          "games": 39,
+          "highGame": 238,
+          "highSeries": 610,
+          "highHandicapGame": 292,
+          "highHandicapSeries": 772,
+          "weekScoresRaw": [
+            "148",
+            "136",
+            "210"
+          ],
+          "weekScores": [
+            148,
+            136,
+            210
+          ],
+          "weekTotal": 494,
+          "weekHandicapTotal": 629
+        },
+        {
+          "name": "Don Oatman",
+          "average": 143,
+          "handicap": 60,
+          "pins": 3433,
+          "games": 24,
+          "highGame": 176,
+          "highSeries": 498,
+          "highHandicapGame": 239,
+          "highHandicapSeries": 687,
+          "weekScoresRaw": [
+            "113",
+            "159",
+            "145"
+          ],
+          "weekScores": [
+            113,
+            159,
+            145
+          ],
+          "weekTotal": 417,
+          "weekHandicapTotal": 597
+        },
+        {
+          "name": "Tom Tetrick",
+          "average": 194,
+          "handicap": 14,
+          "pins": 7585,
+          "games": 39,
+          "highGame": 256,
+          "highSeries": 669,
+          "highHandicapGame": 278,
+          "highHandicapSeries": 725,
+          "weekScoresRaw": [
+            "216",
+            "221",
+            "232"
+          ],
+          "weekScores": [
+            216,
+            221,
+            232
+          ],
+          "weekTotal": 669,
+          "weekHandicapTotal": 717
+        },
+        {
+          "name": "Jeff Roberts",
+          "average": 217,
+          "handicap": 0,
+          "pins": 6524,
+          "games": 30,
+          "highGame": 266,
+          "highSeries": 721,
+          "highHandicapGame": 266,
+          "highHandicapSeries": 730,
+          "weekScoresRaw": [
+            "266",
+            "229",
+            "203"
+          ],
+          "weekScores": [
+            266,
+            229,
+            203
+          ],
+          "weekTotal": 698,
+          "weekHandicapTotal": 698
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 1,
+      "won": 36,
+      "lost": 20,
+      "average": 713,
+      "handicap": 119
+    },
+    {
+      "number": 18,
+      "name": "Pins Go Boom!",
+      "players": [
+        {
+          "name": "Nick Earhart",
+          "average": 192,
+          "handicap": 16,
+          "pins": 5779,
+          "games": 30,
+          "highGame": 240,
+          "highSeries": 625,
+          "highHandicapGame": 256,
+          "highHandicapSeries": 690,
+          "weekScoresRaw": [
+            "186",
+            "201",
+            "194"
+          ],
+          "weekScores": [
+            186,
+            201,
+            194
+          ],
+          "weekTotal": 581,
+          "weekHandicapTotal": 629
+        },
+        {
+          "name": "Bindul Bhowmik",
+          "average": 152,
+          "handicap": 52,
+          "pins": 5038,
+          "games": 33,
+          "highGame": 195,
+          "highSeries": 515,
+          "highHandicapGame": 244,
+          "highHandicapSeries": 662,
+          "weekScoresRaw": [
+            "146",
+            "165",
+            "139"
+          ],
+          "weekScores": [
+            146,
+            165,
+            139
+          ],
+          "weekTotal": 450,
+          "weekHandicapTotal": 606
+        },
+        {
+          "name": "Luke Wiegand",
+          "average": 173,
+          "handicap": 33,
+          "pins": 4674,
+          "games": 27,
+          "highGame": 241,
+          "highSeries": 614,
+          "highHandicapGame": 283,
+          "highHandicapSeries": 740,
+          "weekScoresRaw": [
+            "a173",
+            "a173",
+            "a173"
+          ],
+          "weekScores": [
+            173,
+            173,
+            173
+          ],
+          "weekTotal": 519,
+          "weekHandicapTotal": 618
+        },
+        {
+          "name": "Brian Grom",
+          "average": 199,
+          "handicap": 9,
+          "pins": 5981,
+          "games": 30,
+          "highGame": 246,
+          "highSeries": 691,
+          "highHandicapGame": 288,
+          "highHandicapSeries": 807,
+          "weekScoresRaw": [
+            "201",
+            "182",
+            "203"
+          ],
+          "weekScores": [
+            201,
+            182,
+            203
+          ],
+          "weekTotal": 586,
+          "weekHandicapTotal": 613
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 3,
+      "won": 32,
+      "lost": 24,
+      "average": 716,
+      "handicap": 110
+    },
+    {
+      "number": 19,
+      "name": "Dirty Turkeys",
+      "players": [
+        {
+          "name": "Shirlee Jae Illsley",
+          "average": 136,
+          "handicap": 66,
+          "pins": 4906,
+          "games": 36,
+          "highGame": 202,
+          "highSeries": 477,
+          "highHandicapGame": 257,
+          "highHandicapSeries": 687,
+          "weekScoresRaw": [
+            "145",
+            "147",
+            "132"
+          ],
+          "weekScores": [
+            145,
+            147,
+            132
+          ],
+          "weekTotal": 424,
+          "weekHandicapTotal": 625
+        },
+        {
+          "name": "Ty Coder",
+          "average": 128,
+          "handicap": 73,
+          "pins": 3464,
+          "games": 27,
+          "highGame": 173,
+          "highSeries": 473,
+          "highHandicapGame": 247,
+          "highHandicapSeries": 695,
+          "weekScoresRaw": [
+            "81",
+            "114",
+            "136"
+          ],
+          "weekScores": [
+            81,
+            114,
+            136
+          ],
+          "weekTotal": 331,
+          "weekHandicapTotal": 547
+        },
+        {
+          "name": "Kim Illsey",
+          "average": 149,
+          "handicap": 54,
+          "pins": 3147,
+          "games": 21,
+          "highGame": 193,
+          "highSeries": 506,
+          "highHandicapGame": 244,
+          "highHandicapSeries": 621,
+          "weekScoresRaw": [
+            "165",
+            "112",
+            "169"
+          ],
+          "weekScores": [
+            165,
+            112,
+            169
+          ],
+          "weekTotal": 446,
+          "weekHandicapTotal": 608
+        },
+        {
+          "name": "Harrison Wilds",
+          "average": 188,
+          "handicap": 19,
+          "pins": 7900,
+          "games": 42,
+          "highGame": 258,
+          "highSeries": 648,
+          "highHandicapGame": 279,
+          "highHandicapSeries": 715,
+          "weekScoresRaw": [
+            "213",
+            "163",
+            "200"
+          ],
+          "weekScores": [
+            213,
+            163,
+            200
+          ],
+          "weekTotal": 576,
+          "weekHandicapTotal": 636
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 15,
+      "won": 26,
+      "lost": 30,
+      "average": 601,
+      "handicap": 212
+    },
+    {
+      "number": 20,
+      "name": "2 Fingers Sometimes 3",
+      "players": [
+        {
+          "name": "Mark Rogers",
+          "average": 166,
+          "handicap": 39,
+          "pins": 4002,
+          "games": 24,
+          "highGame": 217,
+          "highSeries": 565,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 685,
+          "weekScoresRaw": [
+            "169",
+            "166",
+            "162"
+          ],
+          "weekScores": [
+            169,
+            166,
+            162
+          ],
+          "weekTotal": 497,
+          "weekHandicapTotal": 614
+        },
+        {
+          "name": "Aimee Rogers",
+          "average": 134,
+          "handicap": 68,
+          "pins": 5260,
+          "games": 39,
+          "highGame": 167,
+          "highSeries": 448,
+          "highHandicapGame": 230,
+          "highHandicapSeries": 650,
+          "weekScoresRaw": [
+            "121",
+            "123",
+            "94"
+          ],
+          "weekScores": [
+            121,
+            123,
+            94
+          ],
+          "weekTotal": 338,
+          "weekHandicapTotal": 536
+        },
+        {
+          "name": "Matt Ammon",
+          "average": 172,
+          "handicap": 34,
+          "pins": 4831,
+          "games": 28,
+          "highGame": 223,
+          "highSeries": 562,
+          "highHandicapGame": 258,
+          "highHandicapSeries": 674,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Bruce Self",
+          "average": 212,
+          "handicap": 0,
+          "pins": 4887,
+          "games": 23,
+          "highGame": 278,
+          "highSeries": 680,
+          "highHandicapGame": 278,
+          "highHandicapSeries": 680,
+          "weekScoresRaw": [
+            "278",
+            "232",
+            "170"
+          ],
+          "weekScores": [
+            278,
+            232,
+            170
+          ],
+          "weekTotal": 680,
+          "weekHandicapTotal": 680
+        }
+      ],
+      "division": "Tastes Great!",
+      "place": 11,
+      "won": 28,
+      "lost": 28,
+      "average": 684,
+      "handicap": 141
+    },
+    {
+      "number": 21,
+      "name": "Dammit Fiser",
+      "players": [
+        {
+          "name": "Leslie Hollander",
+          "average": 150,
+          "handicap": 54,
+          "pins": 5401,
+          "games": 36,
+          "highGame": 183,
+          "highSeries": 508,
+          "highHandicapGame": 245,
+          "highHandicapSeries": 690,
+          "weekScoresRaw": [
+            "157",
+            "140",
+            "146"
+          ],
+          "weekScores": [
+            157,
+            140,
+            146
+          ],
+          "weekTotal": 443,
+          "weekHandicapTotal": 605
+        },
+        {
+          "name": "Bas Hollander",
+          "average": 119,
+          "handicap": 81,
+          "pins": 4668,
+          "games": 39,
+          "highGame": 156,
+          "highSeries": 438,
+          "highHandicapGame": 231,
+          "highHandicapSeries": 646,
+          "weekScoresRaw": [
+            "119",
+            "114",
+            "81"
+          ],
+          "weekScores": [
+            119,
+            114,
+            81
+          ],
+          "weekTotal": 314,
+          "weekHandicapTotal": 557
+        },
+        {
+          "name": "Jake Eskanos",
+          "average": 140,
+          "handicap": 63,
+          "pins": 3657,
+          "games": 26,
+          "highGame": 170,
+          "highSeries": 446,
+          "highHandicapGame": 233,
+          "highHandicapSeries": 659,
+          "weekScoresRaw": [
+            "160",
+            "124",
+            "138"
+          ],
+          "weekScores": [
+            160,
+            124,
+            138
+          ],
+          "weekTotal": 422,
+          "weekHandicapTotal": 611
+        },
+        {
+          "name": "Johno Buist",
+          "average": 186,
+          "handicap": 21,
+          "pins": 5606,
+          "games": 30,
+          "highGame": 236,
+          "highSeries": 608,
+          "highHandicapGame": 268,
+          "highHandicapSeries": 683,
+          "weekScoresRaw": [
+            "166",
+            "206",
+            "153"
+          ],
+          "weekScores": [
+            166,
+            206,
+            153
+          ],
+          "weekTotal": 525,
+          "weekHandicapTotal": 582
+        },
+        {
+          "name": "Vincent Hollander",
+          "average": 133,
+          "handicap": 69,
+          "pins": 1066,
+          "games": 8,
+          "highGame": 179,
+          "highSeries": 447,
+          "highHandicapGame": 262,
+          "highHandicapSeries": 696,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 10,
+      "won": 28,
+      "lost": 28,
+      "average": 595,
+      "handicap": 219
+    },
+    {
+      "number": 22,
+      "name": "Captive Spare",
+      "players": [
+        {
+          "name": "Tom Oates",
+          "average": 138,
+          "handicap": 64,
+          "pins": 4141,
+          "games": 30,
+          "highGame": 214,
+          "highSeries": 568,
+          "highHandicapGame": 275,
+          "highHandicapSeries": 751,
+          "weekScoresRaw": [
+            "146",
+            "121",
+            "110"
+          ],
+          "weekScores": [
+            146,
+            121,
+            110
+          ],
+          "weekTotal": 377,
+          "weekHandicapTotal": 566
+        },
+        {
+          "name": "Ben Palko",
+          "average": 142,
+          "handicap": 61,
+          "pins": 3837,
+          "games": 27,
+          "highGame": 192,
+          "highSeries": 486,
+          "highHandicapGame": 252,
+          "highHandicapSeries": 666,
+          "weekScoresRaw": [
+            "130",
+            "119",
+            "123"
+          ],
+          "weekScores": [
+            130,
+            119,
+            123
+          ],
+          "weekTotal": 372,
+          "weekHandicapTotal": 549
+        },
+        {
+          "name": "Bob McCloud",
+          "average": 128,
+          "handicap": 73,
+          "pins": 4620,
+          "games": 36,
+          "highGame": 168,
+          "highSeries": 421,
+          "highHandicapGame": 247,
+          "highHandicapSeries": 654,
+          "weekScoresRaw": [
+            "137",
+            "141",
+            "137"
+          ],
+          "weekScores": [
+            137,
+            141,
+            137
+          ],
+          "weekTotal": 415,
+          "weekHandicapTotal": 637
+        },
+        {
+          "name": "Collin Pautsch",
+          "average": 178,
+          "handicap": 28,
+          "pins": 4823,
+          "games": 27,
+          "highGame": 271,
+          "highSeries": 740,
+          "highHandicapGame": 306,
+          "highHandicapSeries": 845,
+          "weekScoresRaw": [
+            "191",
+            "180",
+            "126"
+          ],
+          "weekScores": [
+            191,
+            180,
+            126
+          ],
+          "weekTotal": 497,
+          "weekHandicapTotal": 578
+        },
+        {
+          "name": "Dave Lang",
+          "average": 142,
+          "handicap": 61,
+          "pins": 1706,
+          "games": 12,
+          "highGame": 180,
+          "highSeries": 488,
+          "highHandicapGame": 252,
+          "highHandicapSeries": 704,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Brian Faulkner",
+          "average": 141,
+          "handicap": 62,
+          "pins": 1271,
+          "games": 9,
+          "highGame": 179,
+          "highSeries": 461,
+          "highHandicapGame": 248,
+          "highHandicapSeries": 668,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 18,
+      "won": 19,
+      "lost": 37,
+      "average": 586,
+      "handicap": 226
+    },
+    {
+      "number": 23,
+      "name": "Hookers & Bowl",
+      "players": [
+        {
+          "name": "Patrick Brown",
+          "average": 147,
+          "handicap": 56,
+          "pins": 5769,
+          "games": 39,
+          "highGame": 211,
+          "highSeries": 534,
+          "highHandicapGame": 256,
+          "highHandicapSeries": 673,
+          "weekScoresRaw": [
+            "105",
+            "147",
+            "127"
+          ],
+          "weekScores": [
+            105,
+            147,
+            127
+          ],
+          "weekTotal": 379,
+          "weekHandicapTotal": 541
+        },
+        {
+          "name": "Mark Snyder",
+          "average": 145,
+          "handicap": 58,
+          "pins": 4806,
+          "games": 33,
+          "highGame": 181,
+          "highSeries": 484,
+          "highHandicapGame": 244,
+          "highHandicapSeries": 682,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Ty Goulding",
+          "average": 163,
+          "handicap": 42,
+          "pins": 6703,
+          "games": 41,
+          "highGame": 227,
+          "highSeries": 559,
+          "highHandicapGame": 269,
+          "highHandicapSeries": 694,
+          "weekScoresRaw": [
+            "140",
+            "141",
+            "227"
+          ],
+          "weekScores": [
+            140,
+            141,
+            227
+          ],
+          "weekTotal": 508,
+          "weekHandicapTotal": 634
+        },
+        {
+          "name": "Greg Zick",
+          "average": 181,
+          "handicap": 26,
+          "pins": 7075,
+          "games": 39,
+          "highGame": 244,
+          "highSeries": 597,
+          "highHandicapGame": 267,
+          "highHandicapSeries": 675,
+          "weekScoresRaw": [
+            "148",
+            "184",
+            "191"
+          ],
+          "weekScores": [
+            148,
+            184,
+            191
+          ],
+          "weekTotal": 523,
+          "weekHandicapTotal": 598
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 5,
+      "won": 33.5,
+      "lost": 22.5,
+      "average": 636,
+      "handicap": 182
+    },
+    {
+      "number": 24,
+      "name": "Pin N Juice",
+      "players": [
+        {
+          "name": "Jace Williams",
+          "average": 196,
+          "handicap": 12,
+          "pins": 1177,
+          "games": 6,
+          "highGame": 264,
+          "highSeries": 723,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 723,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Gabriel Gonzalez",
+          "average": 128,
+          "handicap": 73,
+          "pins": 4224,
+          "games": 33,
+          "highGame": 184,
+          "highSeries": 498,
+          "highHandicapGame": 262,
+          "highHandicapSeries": 732,
+          "weekScoresRaw": [
+            "143",
+            "109",
+            "163"
+          ],
+          "weekScores": [
+            143,
+            109,
+            163
+          ],
+          "weekTotal": 415,
+          "weekHandicapTotal": 640
+        },
+        {
+          "name": "Otilia Gomez",
+          "average": 134,
+          "handicap": 68,
+          "pins": 5644,
+          "games": 42,
+          "highGame": 179,
+          "highSeries": 447,
+          "highHandicapGame": 252,
+          "highHandicapSeries": 666,
+          "weekScoresRaw": [
+            "153",
+            "138",
+            "125"
+          ],
+          "weekScores": [
+            153,
+            138,
+            125
+          ],
+          "weekTotal": 416,
+          "weekHandicapTotal": 620
+        },
+        {
+          "name": "Courtney Williams",
+          "average": 159,
+          "handicap": 45,
+          "pins": 6684,
+          "games": 42,
+          "highGame": 234,
+          "highSeries": 595,
+          "highHandicapGame": 284,
+          "highHandicapSeries": 745,
+          "weekScoresRaw": [
+            "134",
+            "185",
+            "184"
+          ],
+          "weekScores": [
+            134,
+            185,
+            184
+          ],
+          "weekTotal": 503,
+          "weekHandicapTotal": 641
+        },
+        {
+          "name": "Kyle Martin",
+          "average": 168,
+          "handicap": 37,
+          "pins": 6073,
+          "games": 36,
+          "highGame": 228,
+          "highSeries": 545,
+          "highHandicapGame": 272,
+          "highHandicapSeries": 674,
+          "weekScoresRaw": [
+            "156",
+            "162",
+            "172"
+          ],
+          "weekScores": [
+            156,
+            162,
+            172
+          ],
+          "weekTotal": 490,
+          "weekHandicapTotal": 598
+        },
+        {
+          "name": "Marisa Martin",
+          "average": 0,
+          "handicap": 0,
+          "pins": 0,
+          "games": 0,
+          "highGame": 0,
+          "highSeries": 0,
+          "highHandicapGame": 0,
+          "highHandicapSeries": 0,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": null,
+          "weekHandicapTotal": null
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 14,
+      "won": 24.5,
+      "lost": 31.5,
+      "average": 617,
+      "handicap": 198
+    },
+    {
+      "number": 25,
+      "name": "Pin er Down",
+      "players": [
+        {
+          "name": "Zeb Buckey",
+          "average": 152,
+          "handicap": 52,
+          "pins": 3196,
+          "games": 21,
+          "highGame": 222,
+          "highSeries": 564,
+          "highHandicapGame": 279,
+          "highHandicapSeries": 735,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Christopher Dean",
+          "average": 138,
+          "handicap": 64,
+          "pins": 4578,
+          "games": 33,
+          "highGame": 221,
+          "highSeries": 522,
+          "highHandicapGame": 293,
+          "highHandicapSeries": 738,
+          "weekScoresRaw": [
+            "110",
+            "140",
+            "122"
+          ],
+          "weekScores": [
+            110,
+            140,
+            122
+          ],
+          "weekTotal": 372,
+          "weekHandicapTotal": 561
+        },
+        {
+          "name": "Jeff Collins",
+          "average": 141,
+          "handicap": 62,
+          "pins": 5500,
+          "games": 39,
+          "highGame": 209,
+          "highSeries": 524,
+          "highHandicapGame": 275,
+          "highHandicapSeries": 722,
+          "weekScoresRaw": [
+            "124",
+            "188",
+            "138"
+          ],
+          "weekScores": [
+            124,
+            188,
+            138
+          ],
+          "weekTotal": 450,
+          "weekHandicapTotal": 639
+        },
+        {
+          "name": "Jake Davenport",
+          "average": 169,
+          "handicap": 36,
+          "pins": 4568,
+          "games": 27,
+          "highGame": 232,
+          "highSeries": 555,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 663,
+          "weekScoresRaw": [
+            "129",
+            "170",
+            "147"
+          ],
+          "weekScores": [
+            129,
+            170,
+            147
+          ],
+          "weekTotal": 446,
+          "weekHandicapTotal": 551
+        },
+        {
+          "name": "Austen Lane",
+          "average": 188,
+          "handicap": 19,
+          "pins": 2822,
+          "games": 15,
+          "highGame": 229,
+          "highSeries": 607,
+          "highHandicapGame": 262,
+          "highHandicapSeries": 683,
+          "weekScoresRaw": [
+            "181",
+            "225",
+            "201"
+          ],
+          "weekScores": [
+            181,
+            225,
+            201
+          ],
+          "weekTotal": 607,
+          "weekHandicapTotal": 676
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 7,
+      "won": 32,
+      "lost": 24,
+      "average": 600,
+      "handicap": 214
+    },
+    {
+      "number": 26,
+      "name": "Bowl & a Blintz",
+      "players": [
+        {
+          "name": "Zach Fowlds",
+          "average": 187,
+          "handicap": 20,
+          "pins": 6181,
+          "games": 33,
+          "highGame": 224,
+          "highSeries": 637,
+          "highHandicapGame": 248,
+          "highHandicapSeries": 709,
+          "weekScoresRaw": [
+            "194",
+            "222",
+            "184"
+          ],
+          "weekScores": [
+            194,
+            222,
+            184
+          ],
+          "weekTotal": 600,
+          "weekHandicapTotal": 663
+        },
+        {
+          "name": "Tyler Ballinger",
+          "average": 171,
+          "handicap": 35,
+          "pins": 5671,
+          "games": 33,
+          "highGame": 243,
+          "highSeries": 602,
+          "highHandicapGame": 280,
+          "highHandicapSeries": 713,
+          "weekScoresRaw": [
+            "168",
+            "188",
+            "152"
+          ],
+          "weekScores": [
+            168,
+            188,
+            152
+          ],
+          "weekTotal": 508,
+          "weekHandicapTotal": 610
+        },
+        {
+          "name": "Greg Fowlds",
+          "average": 140,
+          "handicap": 63,
+          "pins": 1683,
+          "games": 12,
+          "highGame": 175,
+          "highSeries": 449,
+          "highHandicapGame": 240,
+          "highHandicapSeries": 640,
+          "weekScoresRaw": [
+            "158",
+            "112",
+            "175"
+          ],
+          "weekScores": [
+            158,
+            112,
+            175
+          ],
+          "weekTotal": 445,
+          "weekHandicapTotal": 640
+        },
+        {
+          "name": "Chris Lever",
+          "average": 169,
+          "handicap": 36,
+          "pins": 3047,
+          "games": 18,
+          "highGame": 232,
+          "highSeries": 570,
+          "highHandicapGame": 250,
+          "highHandicapSeries": 628,
+          "weekScoresRaw": [
+            "a169",
+            "a169",
+            "a169"
+          ],
+          "weekScores": [
+            169,
+            169,
+            169
+          ],
+          "weekTotal": 507,
+          "weekHandicapTotal": 615
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 17,
+      "won": 22.5,
+      "lost": 33.5,
+      "average": 667,
+      "handicap": 154
+    },
+    {
+      "number": 27,
+      "name": "Irritable Bowl Syndrome",
+      "players": [
+        {
+          "name": "Tim Hanson",
+          "average": 108,
+          "handicap": 91,
+          "pins": 3259,
+          "games": 30,
+          "highGame": 138,
+          "highSeries": 372,
+          "highHandicapGame": 227,
+          "highHandicapSeries": 639,
+          "weekScoresRaw": [
+            "100",
+            "109",
+            "116"
+          ],
+          "weekScores": [
+            100,
+            109,
+            116
+          ],
+          "weekTotal": 325,
+          "weekHandicapTotal": 598
+        },
+        {
+          "name": "Eric Mosier",
+          "average": 133,
+          "handicap": 69,
+          "pins": 4394,
+          "games": 33,
+          "highGame": 169,
+          "highSeries": 476,
+          "highHandicapGame": 240,
+          "highHandicapSeries": 689,
+          "weekScoresRaw": [
+            "156",
+            "128",
+            "129"
+          ],
+          "weekScores": [
+            156,
+            128,
+            129
+          ],
+          "weekTotal": 413,
+          "weekHandicapTotal": 623
+        },
+        {
+          "name": "Hillary Mosier",
+          "average": 123,
+          "handicap": 78,
+          "pins": 4089,
+          "games": 33,
+          "highGame": 178,
+          "highSeries": 424,
+          "highHandicapGame": 257,
+          "highHandicapSeries": 661,
+          "weekScoresRaw": [
+            "101",
+            "103",
+            "123"
+          ],
+          "weekScores": [
+            101,
+            103,
+            123
+          ],
+          "weekTotal": 327,
+          "weekHandicapTotal": 555
+        },
+        {
+          "name": "Ethan Mosier",
+          "average": 174,
+          "handicap": 32,
+          "pins": 5221,
+          "games": 30,
+          "highGame": 278,
+          "highSeries": 563,
+          "highHandicapGame": 312,
+          "highHandicapSeries": 698,
+          "weekScoresRaw": [
+            "181",
+            "158",
+            "170"
+          ],
+          "weekScores": [
+            181,
+            158,
+            170
+          ],
+          "weekTotal": 509,
+          "weekHandicapTotal": 605
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 13,
+      "won": 25,
+      "lost": 31,
+      "average": 538,
+      "handicap": 270
+    },
+    {
+      "number": 28,
+      "name": "STRIKE JUICE",
+      "players": [
+        {
+          "name": "Ered Nash",
+          "average": 144,
+          "handicap": 59,
+          "pins": 5493,
+          "games": 38,
+          "highGame": 185,
+          "highSeries": 492,
+          "highHandicapGame": 248,
+          "highHandicapSeries": 675,
+          "weekScoresRaw": [
+            "129",
+            "124",
+            "175"
+          ],
+          "weekScores": [
+            129,
+            124,
+            175
+          ],
+          "weekTotal": 428,
+          "weekHandicapTotal": 605
+        },
+        {
+          "name": "Tim Wallington",
+          "average": 170,
+          "handicap": 36,
+          "pins": 7144,
+          "games": 42,
+          "highGame": 248,
+          "highSeries": 634,
+          "highHandicapGame": 293,
+          "highHandicapSeries": 769,
+          "weekScoresRaw": [
+            "128",
+            "131",
+            "180"
+          ],
+          "weekScores": [
+            128,
+            131,
+            180
+          ],
+          "weekTotal": 439,
+          "weekHandicapTotal": 544
+        },
+        {
+          "name": "Ben Smith",
+          "average": 100,
+          "handicap": 99,
+          "pins": 1604,
+          "games": 16,
+          "highGame": 120,
+          "highSeries": 322,
+          "highHandicapGame": 224,
+          "highHandicapSeries": 646,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "David Brousseau",
+          "average": 176,
+          "handicap": 30,
+          "pins": 5295,
+          "games": 30,
+          "highGame": 239,
+          "highSeries": 632,
+          "highHandicapGame": 273,
+          "highHandicapSeries": 734,
+          "weekScoresRaw": [
+            "191",
+            "202",
+            "239"
+          ],
+          "weekScores": [
+            191,
+            202,
+            239
+          ],
+          "weekTotal": 632,
+          "weekHandicapTotal": 734
+        },
+        {
+          "name": "Marilyn Wallington",
+          "average": 0,
+          "handicap": 0,
+          "pins": 0,
+          "games": 0,
+          "highGame": 0,
+          "highSeries": 0,
+          "highHandicapGame": 0,
+          "highHandicapSeries": 0,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": null,
+          "weekHandicapTotal": null
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 4,
+      "won": 34,
+      "lost": 22,
+      "average": 590,
+      "handicap": 224
+    },
+    {
+      "number": 29,
+      "name": "Cun Th",
+      "players": [
+        {
+          "name": "Rachael Root",
+          "average": 96,
+          "handicap": 102,
+          "pins": 1933,
+          "games": 20,
+          "highGame": 139,
+          "highSeries": 331,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 679,
+          "weekScoresRaw": [
+            "a96",
+            "a96",
+            "a96"
+          ],
+          "weekScores": [
+            96,
+            96,
+            96
+          ],
+          "weekTotal": 288,
+          "weekHandicapTotal": 594
+        },
+        {
+          "name": "Jena DuPont",
+          "average": 125,
+          "handicap": 76,
+          "pins": 4518,
+          "games": 36,
+          "highGame": 191,
+          "highSeries": 451,
+          "highHandicapGame": 272,
+          "highHandicapSeries": 694,
+          "weekScoresRaw": [
+            "115",
+            "122",
+            "131"
+          ],
+          "weekScores": [
+            115,
+            122,
+            131
+          ],
+          "weekTotal": 368,
+          "weekHandicapTotal": 596
+        },
+        {
+          "name": "Jon Root",
+          "average": 157,
+          "handicap": 47,
+          "pins": 6137,
+          "games": 39,
+          "highGame": 206,
+          "highSeries": 546,
+          "highHandicapGame": 253,
+          "highHandicapSeries": 687,
+          "weekScoresRaw": [
+            "102",
+            "129",
+            "153"
+          ],
+          "weekScores": [
+            102,
+            129,
+            153
+          ],
+          "weekTotal": 384,
+          "weekHandicapTotal": 519
+        },
+        {
+          "name": "Dustin DuPont",
+          "average": 179,
+          "handicap": 27,
+          "pins": 6461,
+          "games": 36,
+          "highGame": 235,
+          "highSeries": 617,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 689,
+          "weekScoresRaw": [
+            "194",
+            "161",
+            "235"
+          ],
+          "weekScores": [
+            194,
+            161,
+            235
+          ],
+          "weekTotal": 590,
+          "weekHandicapTotal": 677
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 15,
+      "won": 24,
+      "lost": 32,
+      "average": 557,
+      "handicap": 252
+    },
+    {
+      "number": 30,
+      "name": "Salty Gutter Balls",
+      "players": [
+        {
+          "name": "Eric Vogel",
+          "average": 137,
+          "handicap": 65,
+          "pins": 4537,
+          "games": 33,
+          "highGame": 200,
+          "highSeries": 473,
+          "highHandicapGame": 268,
+          "highHandicapSeries": 677,
+          "weekScoresRaw": [
+            "178",
+            "136",
+            "152"
+          ],
+          "weekScores": [
+            178,
+            136,
+            152
+          ],
+          "weekTotal": 466,
+          "weekHandicapTotal": 667
+        },
+        {
+          "name": "Brian Konczak",
+          "average": 157,
+          "handicap": 47,
+          "pins": 6142,
+          "games": 39,
+          "highGame": 233,
+          "highSeries": 619,
+          "highHandicapGame": 286,
+          "highHandicapSeries": 778,
+          "weekScoresRaw": [
+            "193",
+            "222",
+            "169"
+          ],
+          "weekScores": [
+            193,
+            222,
+            169
+          ],
+          "weekTotal": 584,
+          "weekHandicapTotal": 734
+        },
+        {
+          "name": "Matt Friesleben",
+          "average": 153,
+          "handicap": 51,
+          "pins": 5075,
+          "games": 33,
+          "highGame": 202,
+          "highSeries": 502,
+          "highHandicapGame": 254,
+          "highHandicapSeries": 682,
+          "weekScoresRaw": [
+            "154",
+            "146",
+            "202"
+          ],
+          "weekScores": [
+            154,
+            146,
+            202
+          ],
+          "weekTotal": 502,
+          "weekHandicapTotal": 658
+        },
+        {
+          "name": "Greg Martin",
+          "average": 165,
+          "handicap": 40,
+          "pins": 6458,
+          "games": 39,
+          "highGame": 232,
+          "highSeries": 577,
+          "highHandicapGame": 273,
+          "highHandicapSeries": 735,
+          "weekScoresRaw": [
+            "132",
+            "204",
+            "181"
+          ],
+          "weekScores": [
+            132,
+            204,
+            181
+          ],
+          "weekTotal": 517,
+          "weekHandicapTotal": 637
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 16,
+      "won": 23,
+      "lost": 33,
+      "average": 612,
+      "handicap": 203
+    },
+    {
+      "number": 31,
+      "name": "Bada Bing!!!!",
+      "players": [
+        {
+          "name": "BJ Michaelis",
+          "average": 117,
+          "handicap": 83,
+          "pins": 3866,
+          "games": 33,
+          "highGame": 153,
+          "highSeries": 375,
+          "highHandicapGame": 236,
+          "highHandicapSeries": 623,
+          "weekScoresRaw": [
+            "83",
+            "127",
+            "102"
+          ],
+          "weekScores": [
+            83,
+            127,
+            102
+          ],
+          "weekTotal": 312,
+          "weekHandicapTotal": 558
+        },
+        {
+          "name": "Tim Swenson",
+          "average": 155,
+          "handicap": 49,
+          "pins": 5133,
+          "games": 33,
+          "highGame": 213,
+          "highSeries": 505,
+          "highHandicapGame": 269,
+          "highHandicapSeries": 660,
+          "weekScoresRaw": [
+            "a155",
+            "a155",
+            "a155"
+          ],
+          "weekScores": [
+            155,
+            155,
+            155
+          ],
+          "weekTotal": 465,
+          "weekHandicapTotal": 612
+        },
+        {
+          "name": "Greg Miller",
+          "average": 170,
+          "handicap": 36,
+          "pins": 4610,
+          "games": 27,
+          "highGame": 213,
+          "highSeries": 563,
+          "highHandicapGame": 249,
+          "highHandicapSeries": 669,
+          "weekScoresRaw": [
+            "160",
+            "112",
+            "171"
+          ],
+          "weekScores": [
+            160,
+            112,
+            171
+          ],
+          "weekTotal": 443,
+          "weekHandicapTotal": 542
+        },
+        {
+          "name": "Ted Romero",
+          "average": 202,
+          "handicap": 7,
+          "pins": 6688,
+          "games": 33,
+          "highGame": 268,
+          "highSeries": 671,
+          "highHandicapGame": 282,
+          "highHandicapSeries": 713,
+          "weekScoresRaw": [
+            "214",
+            "205",
+            "243"
+          ],
+          "weekScores": [
+            214,
+            205,
+            243
+          ],
+          "weekTotal": 662,
+          "weekHandicapTotal": 689
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 6,
+      "won": 33,
+      "lost": 23,
+      "average": 644,
+      "handicap": 175
+    },
+    {
+      "number": 32,
+      "name": "Split On My Ball",
+      "players": [
+        {
+          "name": "Devin Rice",
+          "average": 200,
+          "handicap": 9,
+          "pins": 5419,
+          "games": 27,
+          "highGame": 256,
+          "highSeries": 685,
+          "highHandicapGame": 264,
+          "highHandicapSeries": 706,
+          "weekScoresRaw": [
+            "224",
+            "147",
+            "160"
+          ],
+          "weekScores": [
+            224,
+            147,
+            160
+          ],
+          "weekTotal": 531,
+          "weekHandicapTotal": 549
+        },
+        {
+          "name": "Laura Rice",
+          "average": 102,
+          "handicap": 97,
+          "pins": 2264,
+          "games": 22,
+          "highGame": 132,
+          "highSeries": 328,
+          "highHandicapGame": 230,
+          "highHandicapSeries": 622,
+          "weekScoresRaw": [
+            "103",
+            "101",
+            "104"
+          ],
+          "weekScores": [
+            103,
+            101,
+            104
+          ],
+          "weekTotal": 308,
+          "weekHandicapTotal": 599
+        },
+        {
+          "name": "Melody Talbot",
+          "average": 104,
+          "handicap": 95,
+          "pins": 3149,
+          "games": 30,
+          "highGame": 143,
+          "highSeries": 356,
+          "highHandicapGame": 240,
+          "highHandicapSeries": 642,
+          "weekScoresRaw": [
+            "78",
+            "107",
+            "103"
+          ],
+          "weekScores": [
+            78,
+            107,
+            103
+          ],
+          "weekTotal": 288,
+          "weekHandicapTotal": 570
+        },
+        {
+          "name": "Shea Talbot",
+          "average": 156,
+          "handicap": 48,
+          "pins": 4693,
+          "games": 30,
+          "highGame": 225,
+          "highSeries": 550,
+          "highHandicapGame": 249,
+          "highHandicapSeries": 656,
+          "weekScoresRaw": [
+            "149",
+            "119",
+            "133"
+          ],
+          "weekScores": [
+            149,
+            119,
+            133
+          ],
+          "weekTotal": 401,
+          "weekHandicapTotal": 539
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 19,
+      "won": 19,
+      "lost": 37,
+      "average": 562,
+      "handicap": 249
+    },
+    {
+      "number": 33,
+      "name": "Brutal Poodle",
+      "players": [
+        {
+          "name": "Darci Dillin",
+          "average": 136,
+          "handicap": 66,
+          "pins": 3149,
+          "games": 23,
+          "highGame": 185,
+          "highSeries": 506,
+          "highHandicapGame": 254,
+          "highHandicapSeries": 704,
+          "weekScoresRaw": [
+            "124",
+            "99",
+            "97"
+          ],
+          "weekScores": [
+            124,
+            99,
+            97
+          ],
+          "weekTotal": 320,
+          "weekHandicapTotal": 506
+        },
+        {
+          "name": "Lachelle Traverson",
+          "average": 114,
+          "handicap": 86,
+          "pins": 3787,
+          "games": 33,
+          "highGame": 151,
+          "highSeries": 381,
+          "highHandicapGame": 239,
+          "highHandicapSeries": 645,
+          "weekScoresRaw": [
+            "115",
+            "112",
+            "143"
+          ],
+          "weekScores": [
+            115,
+            112,
+            143
+          ],
+          "weekTotal": 370,
+          "weekHandicapTotal": 631
+        },
+        {
+          "name": "Reema Gandhi",
+          "average": 98,
+          "handicap": 100,
+          "pins": 2261,
+          "games": 23,
+          "highGame": 153,
+          "highSeries": 354,
+          "highHandicapGame": 259,
+          "highHandicapSeries": 672,
+          "weekScoresRaw": [
+            "104",
+            "95",
+            "a98"
+          ],
+          "weekScores": [
+            104,
+            95,
+            98
+          ],
+          "weekTotal": 297,
+          "weekHandicapTotal": 597
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 20,
+      "won": 16,
+      "lost": 40,
+      "average": 468,
+      "handicap": 333
+    },
+    {
+      "number": 34,
+      "name": "Team 34",
+      "players": [
+        {
+          "name": "Wes Keith",
+          "average": 186,
+          "handicap": 21,
+          "pins": 5040,
+          "games": 27,
+          "highGame": 244,
+          "highSeries": 639,
+          "highHandicapGame": 276,
+          "highHandicapSeries": 778,
+          "weekScoresRaw": [
+            "146",
+            "199",
+            "155"
+          ],
+          "weekScores": [
+            146,
+            199,
+            155
+          ],
+          "weekTotal": 500,
+          "weekHandicapTotal": 554
+        },
+        {
+          "name": "Ryan Gaston",
+          "average": 188,
+          "handicap": 19,
+          "pins": 6211,
+          "games": 33,
+          "highGame": 256,
+          "highSeries": 617,
+          "highHandicapGame": 284,
+          "highHandicapSeries": 701,
+          "weekScoresRaw": [
+            "234",
+            "187",
+            "192"
+          ],
+          "weekScores": [
+            234,
+            187,
+            192
+          ],
+          "weekTotal": 613,
+          "weekHandicapTotal": 676
+        },
+        {
+          "name": "Dmitri Shindyapin",
+          "average": 159,
+          "handicap": 45,
+          "pins": 4308,
+          "games": 27,
+          "highGame": 213,
+          "highSeries": 569,
+          "highHandicapGame": 265,
+          "highHandicapSeries": 725,
+          "weekScoresRaw": [
+            "150",
+            "179",
+            "201"
+          ],
+          "weekScores": [
+            150,
+            179,
+            201
+          ],
+          "weekTotal": 530,
+          "weekHandicapTotal": 671
+        },
+        {
+          "name": "Charles Garrison",
+          "average": 196,
+          "handicap": 12,
+          "pins": 8249,
+          "games": 42,
+          "highGame": 245,
+          "highSeries": 668,
+          "highHandicapGame": 257,
+          "highHandicapSeries": 704,
+          "weekScoresRaw": [
+            "156",
+            "203",
+            "229"
+          ],
+          "weekScores": [
+            156,
+            203,
+            229
+          ],
+          "weekTotal": 588,
+          "weekHandicapTotal": 624
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 1,
+      "won": 40,
+      "lost": 16,
+      "average": 729,
+      "handicap": 97
+    },
+    {
+      "number": 35,
+      "name": "Gremory House",
+      "players": [
+        {
+          "name": "Buddy Mapp",
+          "average": 127,
+          "handicap": 74,
+          "pins": 4214,
+          "games": 33,
+          "highGame": 232,
+          "highSeries": 506,
+          "highHandicapGame": 319,
+          "highHandicapSeries": 740,
+          "weekScoresRaw": [
+            "178",
+            "180",
+            "148"
+          ],
+          "weekScores": [
+            178,
+            180,
+            148
+          ],
+          "weekTotal": 506,
+          "weekHandicapTotal": 740
+        },
+        {
+          "name": "Sid Farquhar",
+          "average": 185,
+          "handicap": 22,
+          "pins": 7771,
+          "games": 42,
+          "highGame": 255,
+          "highSeries": 645,
+          "highHandicapGame": 282,
+          "highHandicapSeries": 713,
+          "weekScoresRaw": [
+            "187",
+            "190",
+            "245"
+          ],
+          "weekScores": [
+            187,
+            190,
+            245
+          ],
+          "weekTotal": 622,
+          "weekHandicapTotal": 694
+        },
+        {
+          "name": "Zaine Davis",
+          "average": 162,
+          "handicap": 43,
+          "pins": 6349,
+          "games": 39,
+          "highGame": 210,
+          "highSeries": 556,
+          "highHandicapGame": 253,
+          "highHandicapSeries": 712,
+          "weekScoresRaw": [
+            "170",
+            "191",
+            "142"
+          ],
+          "weekScores": [
+            170,
+            191,
+            142
+          ],
+          "weekTotal": 503,
+          "weekHandicapTotal": 632
+        },
+        {
+          "name": "Greg Shea",
+          "average": 196,
+          "handicap": 12,
+          "pins": 7084,
+          "games": 36,
+          "highGame": 300,
+          "highSeries": 709,
+          "highHandicapGame": 313,
+          "highHandicapSeries": 748,
+          "weekScoresRaw": [
+            "131",
+            "225",
+            "204"
+          ],
+          "weekScores": [
+            131,
+            225,
+            204
+          ],
+          "weekTotal": 560,
+          "weekHandicapTotal": 593
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 9,
+      "won": 28,
+      "lost": 28,
+      "average": 670,
+      "handicap": 151
+    },
+    {
+      "number": 36,
+      "name": "High Rollers",
+      "players": [
+        {
+          "name": "Shawn Comegys",
+          "average": 124,
+          "handicap": 77,
+          "pins": 3354,
+          "games": 27,
+          "highGame": 171,
+          "highSeries": 432,
+          "highHandicapGame": 252,
+          "highHandicapSeries": 693,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Ben Purvis",
+          "average": 131,
+          "handicap": 71,
+          "pins": 2360,
+          "games": 18,
+          "highGame": 167,
+          "highSeries": 454,
+          "highHandicapGame": 242,
+          "highHandicapSeries": 676,
+          "weekScoresRaw": [
+            "135",
+            "110",
+            "126"
+          ],
+          "weekScores": [
+            135,
+            110,
+            126
+          ],
+          "weekTotal": 371,
+          "weekHandicapTotal": 581
+        },
+        {
+          "name": "Brian Rubin",
+          "average": 118,
+          "handicap": 82,
+          "pins": 3567,
+          "games": 30,
+          "highGame": 152,
+          "highSeries": 413,
+          "highHandicapGame": 235,
+          "highHandicapSeries": 665,
+          "weekScoresRaw": [
+            "a118",
+            "a118",
+            "a118"
+          ],
+          "weekScores": [
+            118,
+            118,
+            118
+          ],
+          "weekTotal": 354,
+          "weekHandicapTotal": 600
+        },
+        {
+          "name": "Hugo Hellberg",
+          "average": 154,
+          "handicap": 50,
+          "pins": 5568,
+          "games": 36,
+          "highGame": 214,
+          "highSeries": 597,
+          "highHandicapGame": 273,
+          "highHandicapSeries": 774,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Andy Tenorio",
+          "average": 107,
+          "handicap": 92,
+          "pins": 323,
+          "games": 3,
+          "highGame": 126,
+          "highSeries": 323,
+          "highHandicapGame": 218,
+          "highHandicapSeries": 599,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Matt McGarey",
+          "average": 109,
+          "handicap": 90,
+          "pins": 658,
+          "games": 6,
+          "highGame": 142,
+          "highSeries": 335,
+          "highHandicapGame": 231,
+          "highHandicapSeries": 602,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Jordan Stone",
+          "average": 117,
+          "handicap": 83,
+          "pins": 2119,
+          "games": 18,
+          "highGame": 146,
+          "highSeries": 389,
+          "highHandicapGame": 245,
+          "highHandicapSeries": 648,
+          "weekScoresRaw": [
+            "116",
+            "136",
+            "137"
+          ],
+          "weekScores": [
+            116,
+            136,
+            137
+          ],
+          "weekTotal": 389,
+          "weekHandicapTotal": 644
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 8,
+      "won": 28,
+      "lost": 28,
+      "average": 527,
+      "handicap": 280
+    },
+    {
+      "number": 37,
+      "name": "The Vintage Strikers",
+      "players": [
+        {
+          "name": "Nick Schar",
+          "average": 141,
+          "handicap": 62,
+          "pins": 5109,
+          "games": 36,
+          "highGame": 204,
+          "highSeries": 492,
+          "highHandicapGame": 269,
+          "highHandicapSeries": 681,
+          "weekScoresRaw": [
+            "137",
+            "188",
+            "167"
+          ],
+          "weekScores": [
+            137,
+            188,
+            167
+          ],
+          "weekTotal": 492,
+          "weekHandicapTotal": 681
+        },
+        {
+          "name": "Brandon Wilson",
+          "average": 168,
+          "handicap": 37,
+          "pins": 4555,
+          "games": 27,
+          "highGame": 234,
+          "highSeries": 558,
+          "highHandicapGame": 272,
+          "highHandicapSeries": 685,
+          "weekScoresRaw": [
+            "a168",
+            "a168",
+            "a168"
+          ],
+          "weekScores": [
+            168,
+            168,
+            168
+          ],
+          "weekTotal": 504,
+          "weekHandicapTotal": 615
+        },
+        {
+          "name": "John Evenson",
+          "average": 192,
+          "handicap": 16,
+          "pins": 7519,
+          "games": 39,
+          "highGame": 268,
+          "highSeries": 645,
+          "highHandicapGame": 286,
+          "highHandicapSeries": 699,
+          "weekScoresRaw": [
+            "197",
+            "201",
+            "135"
+          ],
+          "weekScores": [
+            197,
+            201,
+            135
+          ],
+          "weekTotal": 533,
+          "weekHandicapTotal": 575
+        },
+        {
+          "name": "Robert Wilson",
+          "average": 208,
+          "handicap": 1,
+          "pins": 7503,
+          "games": 36,
+          "highGame": 289,
+          "highSeries": 716,
+          "highHandicapGame": 289,
+          "highHandicapSeries": 734,
+          "weekScoresRaw": [
+            "225",
+            "180",
+            "180"
+          ],
+          "weekScores": [
+            225,
+            180,
+            180
+          ],
+          "weekTotal": 585,
+          "weekHandicapTotal": 585
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 3,
+      "won": 34.5,
+      "lost": 21.5,
+      "average": 709,
+      "handicap": 116
+    },
+    {
+      "number": 38,
+      "name": "Turkey Goblins",
+      "players": [
+        {
+          "name": "Mario Torres",
+          "average": 162,
+          "handicap": 43,
+          "pins": 5377,
+          "games": 33,
+          "highGame": 209,
+          "highSeries": 565,
+          "highHandicapGame": 259,
+          "highHandicapSeries": 715,
+          "weekScoresRaw": [
+            "158",
+            "145",
+            "170"
+          ],
+          "weekScores": [
+            158,
+            145,
+            170
+          ],
+          "weekTotal": 473,
+          "weekHandicapTotal": 599
+        },
+        {
+          "name": "Colby Ausen",
+          "average": 178,
+          "handicap": 28,
+          "pins": 3747,
+          "games": 21,
+          "highGame": 230,
+          "highSeries": 598,
+          "highHandicapGame": 260,
+          "highHandicapSeries": 685,
+          "weekScoresRaw": [
+            "a178",
+            "a178",
+            "a178"
+          ],
+          "weekScores": [
+            178,
+            178,
+            178
+          ],
+          "weekTotal": 534,
+          "weekHandicapTotal": 618
+        },
+        {
+          "name": "Kyle ONeal",
+          "average": 184,
+          "handicap": 23,
+          "pins": 5888,
+          "games": 32,
+          "highGame": 248,
+          "highSeries": 608,
+          "highHandicapGame": 263,
+          "highHandicapSeries": 668,
+          "weekScoresRaw": [
+            "a184",
+            "a184",
+            "a184"
+          ],
+          "weekScores": [
+            184,
+            184,
+            184
+          ],
+          "weekTotal": 552,
+          "weekHandicapTotal": 621
+        },
+        {
+          "name": "Sean McCarthy",
+          "average": 181,
+          "handicap": 26,
+          "pins": 7073,
+          "games": 39,
+          "highGame": 244,
+          "highSeries": 628,
+          "highHandicapGame": 261,
+          "highHandicapSeries": 674,
+          "weekScoresRaw": [
+            "190",
+            "185",
+            "146"
+          ],
+          "weekScores": [
+            190,
+            185,
+            146
+          ],
+          "weekTotal": 521,
+          "weekHandicapTotal": 596
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 12,
+      "won": 26,
+      "lost": 30,
+      "average": 705,
+      "handicap": 120
+    },
+    {
+      "number": 39,
+      "name": "Balls Deep",
+      "players": [
+        {
+          "name": "Dustin Sorensen",
+          "average": 169,
+          "handicap": 36,
+          "pins": 5080,
+          "games": 30,
+          "highGame": 258,
+          "highSeries": 589,
+          "highHandicapGame": 305,
+          "highHandicapSeries": 730,
+          "weekScoresRaw": [
+            "201",
+            "170",
+            "182"
+          ],
+          "weekScores": [
+            201,
+            170,
+            182
+          ],
+          "weekTotal": 553,
+          "weekHandicapTotal": 667
+        },
+        {
+          "name": "Michelle Deines",
+          "average": 123,
+          "handicap": 78,
+          "pins": 4798,
+          "games": 39,
+          "highGame": 168,
+          "highSeries": 445,
+          "highHandicapGame": 252,
+          "highHandicapSeries": 697,
+          "weekScoresRaw": [
+            "105",
+            "108",
+            "120"
+          ],
+          "weekScores": [
+            105,
+            108,
+            120
+          ],
+          "weekTotal": 333,
+          "weekHandicapTotal": 564
+        },
+        {
+          "name": "Matt Pantaleo",
+          "average": 138,
+          "handicap": 64,
+          "pins": 4145,
+          "games": 30,
+          "highGame": 215,
+          "highSeries": 518,
+          "highHandicapGame": 292,
+          "highHandicapSeries": 749,
+          "weekScoresRaw": [
+            "a138",
+            "a138",
+            "a138"
+          ],
+          "weekScores": [
+            138,
+            138,
+            138
+          ],
+          "weekTotal": 414,
+          "weekHandicapTotal": 606
+        },
+        {
+          "name": "Mandy Deines",
+          "average": 145,
+          "handicap": 58,
+          "pins": 3929,
+          "games": 27,
+          "highGame": 214,
+          "highSeries": 492,
+          "highHandicapGame": 275,
+          "highHandicapSeries": 686,
+          "weekScoresRaw": [
+            "178",
+            "132",
+            "128"
+          ],
+          "weekScores": [
+            178,
+            132,
+            128
+          ],
+          "weekTotal": 438,
+          "weekHandicapTotal": 612
+        },
+        {
+          "name": "Julie Losh",
+          "average": 0,
+          "handicap": 0,
+          "pins": 0,
+          "games": 0,
+          "highGame": 0,
+          "highSeries": 0,
+          "highHandicapGame": 0,
+          "highHandicapSeries": 0,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": null,
+          "weekHandicapTotal": null
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 11,
+      "won": 27,
+      "lost": 29,
+      "average": 575,
+      "handicap": 236
+    },
+    {
+      "number": 40,
+      "name": "Whiskey Tango Foxtrot",
+      "players": [
+        {
+          "name": "Taylor Keating",
+          "average": 160,
+          "handicap": 45,
+          "pins": 5300,
+          "games": 33,
+          "highGame": 230,
+          "highSeries": 533,
+          "highHandicapGame": 277,
+          "highHandicapSeries": 671,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Natalie Lyons",
+          "average": 171,
+          "handicap": 35,
+          "pins": 7195,
+          "games": 42,
+          "highGame": 217,
+          "highSeries": 574,
+          "highHandicapGame": 255,
+          "highHandicapSeries": 685,
+          "weekScoresRaw": [
+            "176",
+            "154",
+            "214"
+          ],
+          "weekScores": [
+            176,
+            154,
+            214
+          ],
+          "weekTotal": 544,
+          "weekHandicapTotal": 652
+        },
+        {
+          "name": "DC Herrick",
+          "average": 172,
+          "handicap": 34,
+          "pins": 4658,
+          "games": 27,
+          "highGame": 232,
+          "highSeries": 573,
+          "highHandicapGame": 265,
+          "highHandicapSeries": 662,
+          "weekScoresRaw": [],
+          "weekScores": [],
+          "weekTotal": 0,
+          "weekHandicapTotal": 0
+        },
+        {
+          "name": "Michael Bates",
+          "average": 175,
+          "handicap": 31,
+          "pins": 7361,
+          "games": 42,
+          "highGame": 236,
+          "highSeries": 608,
+          "highHandicapGame": 266,
+          "highHandicapSeries": 698,
+          "weekScoresRaw": [
+            "171",
+            "151",
+            "159"
+          ],
+          "weekScores": [
+            171,
+            151,
+            159
+          ],
+          "weekTotal": 481,
+          "weekHandicapTotal": 571
+        },
+        {
+          "name": "Hayley Lyons",
+          "average": 113,
+          "handicap": 87,
+          "pins": 682,
+          "games": 6,
+          "highGame": 130,
+          "highSeries": 353,
+          "highHandicapGame": 220,
+          "highHandicapSeries": 623,
+          "weekScoresRaw": [
+            "130",
+            "112",
+            "111"
+          ],
+          "weekScores": [
+            130,
+            112,
+            111
+          ],
+          "weekTotal": 353,
+          "weekHandicapTotal": 623
+        }
+      ],
+      "division": "Less Filling!",
+      "place": 2,
+      "won": 36,
+      "lost": 20,
+      "average": 678,
+      "handicap": 145
+    }
+  ],
+  "substitutes": [
+    {
+      "name": "Jason Agin",
+      "average": 108,
+      "handicap": 91,
+      "pins": 326,
+      "games": 3,
+      "highGame": 114,
+      "highSeries": 326,
+      "highHandicapGame": 205,
+      "highHandicapSeries": 599,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Ty Berkowitz",
+      "average": 127,
+      "handicap": 74,
+      "pins": 763,
+      "games": 6,
+      "highGame": 153,
+      "highSeries": 388,
+      "highHandicapGame": 229,
+      "highHandicapSeries": 616,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Josh Berrelez",
+      "average": 197,
+      "handicap": 11,
+      "pins": 593,
+      "games": 3,
+      "highGame": 230,
+      "highSeries": 593,
+      "highHandicapGame": 241,
+      "highHandicapSeries": 626,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Delancy Bitzer",
+      "average": 112,
+      "handicap": 88,
+      "pins": 1348,
+      "games": 12,
+      "highGame": 136,
+      "highSeries": 375,
+      "highHandicapGame": 228,
+      "highHandicapSeries": 651,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Mazo Books",
+      "average": 142,
+      "handicap": 61,
+      "pins": 427,
+      "games": 3,
+      "highGame": 163,
+      "highSeries": 427,
+      "highHandicapGame": 224,
+      "highHandicapSeries": 610,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "David Boone",
+      "average": 127,
+      "handicap": 74,
+      "pins": 1146,
+      "games": 9,
+      "highGame": 149,
+      "highSeries": 414,
+      "highHandicapGame": 228,
+      "highHandicapSeries": 651,
+      "weekScoresRaw": [
+        "136",
+        "149",
+        "129"
+      ],
+      "weekScores": [
+        136,
+        149,
+        129
+      ],
+      "weekTotal": 414,
+      "weekHandicapTotal": 651
+    },
+    {
+      "name": "Matt Crittenden",
+      "average": 195,
+      "handicap": 13,
+      "pins": 586,
+      "games": 3,
+      "highGame": 210,
+      "highSeries": 586,
+      "highHandicapGame": 223,
+      "highHandicapSeries": 625,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Jason Crum",
+      "average": 99,
+      "handicap": 99,
+      "pins": 897,
+      "games": 9,
+      "highGame": 122,
+      "highSeries": 321,
+      "highHandicapGame": 214,
+      "highHandicapSeries": 597,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Andy Davis",
+      "average": 170,
+      "handicap": 36,
+      "pins": 1535,
+      "games": 9,
+      "highGame": 221,
+      "highSeries": 531,
+      "highHandicapGame": 251,
+      "highHandicapSeries": 621,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Josh Davis",
+      "average": 175,
+      "handicap": 31,
+      "pins": 1052,
+      "games": 6,
+      "highGame": 205,
+      "highSeries": 566,
+      "highHandicapGame": 248,
+      "highHandicapSeries": 695,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Armando Delgado",
+      "average": 0,
+      "handicap": 0,
+      "pins": 0,
+      "games": 0,
+      "highGame": 0,
+      "highSeries": 0,
+      "highHandicapGame": 0,
+      "highHandicapSeries": 0,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": null,
+      "weekHandicapTotal": null
+    },
+    {
+      "name": "Jillian Diffendaffer",
+      "average": 117,
+      "handicap": 83,
+      "pins": 705,
+      "games": 6,
+      "highGame": 165,
+      "highSeries": 395,
+      "highHandicapGame": 236,
+      "highHandicapSeries": 608,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Samantha DuPont",
+      "average": 60,
+      "handicap": 135,
+      "pins": 542,
+      "games": 9,
+      "highGame": 94,
+      "highSeries": 225,
+      "highHandicapGame": 215,
+      "highHandicapSeries": 588,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Eric Emeott",
+      "average": 161,
+      "handicap": 44,
+      "pins": 3705,
+      "games": 23,
+      "highGame": 201,
+      "highSeries": 587,
+      "highHandicapGame": 253,
+      "highHandicapSeries": 743,
+      "weekScoresRaw": [
+        "189",
+        "153",
+        "125"
+      ],
+      "weekScores": [
+        189,
+        153,
+        125
+      ],
+      "weekTotal": 467,
+      "weekHandicapTotal": 599
+    },
+    {
+      "name": "Scott Garret",
+      "average": 97,
+      "handicap": 101,
+      "pins": 291,
+      "games": 3,
+      "highGame": 129,
+      "highSeries": 291,
+      "highHandicapGame": 230,
+      "highHandicapSeries": 594,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Michael Grossman",
+      "average": 164,
+      "handicap": 41,
+      "pins": 2962,
+      "games": 18,
+      "highGame": 199,
+      "highSeries": 524,
+      "highHandicapGame": 236,
+      "highHandicapSeries": 653,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Sean Harkins",
+      "average": 123,
+      "handicap": 78,
+      "pins": 2214,
+      "games": 18,
+      "highGame": 156,
+      "highSeries": 405,
+      "highHandicapGame": 227,
+      "highHandicapSeries": 622,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Joe Harmed",
+      "average": 130,
+      "handicap": 72,
+      "pins": 1173,
+      "games": 9,
+      "highGame": 169,
+      "highSeries": 430,
+      "highHandicapGame": 246,
+      "highHandicapSeries": 661,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Brian Harwod",
+      "average": 124,
+      "handicap": 77,
+      "pins": 373,
+      "games": 3,
+      "highGame": 152,
+      "highSeries": 373,
+      "highHandicapGame": 229,
+      "highHandicapSeries": 604,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Dave Hollingsworth",
+      "average": 132,
+      "handicap": 70,
+      "pins": 264,
+      "games": 2,
+      "highGame": 138,
+      "highSeries": 264,
+      "highHandicapGame": 208,
+      "highHandicapSeries": 0,
+      "weekScoresRaw": [
+        "0"
+      ],
+      "weekScores": [
+        0
+      ],
+      "weekTotal": null,
+      "weekHandicapTotal": null
+    },
+    {
+      "name": "Chris Hugley",
+      "average": 110,
+      "handicap": 90,
+      "pins": 330,
+      "games": 3,
+      "highGame": 137,
+      "highSeries": 330,
+      "highHandicapGame": 227,
+      "highHandicapSeries": 600,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Brian I???",
+      "average": 141,
+      "handicap": 62,
+      "pins": 846,
+      "games": 6,
+      "highGame": 167,
+      "highSeries": 424,
+      "highHandicapGame": 230,
+      "highHandicapSeries": 613,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Luke Jobman",
+      "average": 191,
+      "handicap": 17,
+      "pins": 4011,
+      "games": 21,
+      "highGame": 258,
+      "highSeries": 651,
+      "highHandicapGame": 258,
+      "highHandicapSeries": 651,
+      "weekScoresRaw": [
+        "144",
+        "192",
+        "145"
+      ],
+      "weekScores": [
+        144,
+        192,
+        145
+      ],
+      "weekTotal": 481,
+      "weekHandicapTotal": 517
+    },
+    {
+      "name": "Kimberly Konczak",
+      "average": 110,
+      "handicap": 90,
+      "pins": 1657,
+      "games": 15,
+      "highGame": 149,
+      "highSeries": 372,
+      "highHandicapGame": 240,
+      "highHandicapSeries": 645,
+      "weekScoresRaw": [
+        "100",
+        "94",
+        "106"
+      ],
+      "weekScores": [
+        100,
+        94,
+        106
+      ],
+      "weekTotal": 300,
+      "weekHandicapTotal": 561
+    },
+    {
+      "name": "Colton Martin",
+      "average": 152,
+      "handicap": 52,
+      "pins": 458,
+      "games": 3,
+      "highGame": 181,
+      "highSeries": 458,
+      "highHandicapGame": 233,
+      "highHandicapSeries": 614,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Andy Martinez",
+      "average": 0,
+      "handicap": 0,
+      "pins": 0,
+      "games": 0,
+      "highGame": 0,
+      "highSeries": 0,
+      "highHandicapGame": 0,
+      "highHandicapSeries": 0,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": null,
+      "weekHandicapTotal": null
+    },
+    {
+      "name": "Sal Martinez",
+      "average": 88,
+      "handicap": 109,
+      "pins": 176,
+      "games": 2,
+      "highGame": 89,
+      "highSeries": 176,
+      "highHandicapGame": 198,
+      "highHandicapSeries": 0,
+      "weekScoresRaw": [
+        "0"
+      ],
+      "weekScores": [
+        0
+      ],
+      "weekTotal": null,
+      "weekHandicapTotal": null
+    },
+    {
+      "name": "Steve Massey",
+      "average": 238,
+      "handicap": 0,
+      "pins": 5018,
+      "games": 21,
+      "highGame": 280,
+      "highSeries": 816,
+      "highHandicapGame": 280,
+      "highHandicapSeries": 816,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Chris McDowell",
+      "average": 161,
+      "handicap": 44,
+      "pins": 485,
+      "games": 3,
+      "highGame": 177,
+      "highSeries": 485,
+      "highHandicapGame": 221,
+      "highHandicapSeries": 617,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Bill McGuire",
+      "average": 143,
+      "handicap": 60,
+      "pins": 2155,
+      "games": 15,
+      "highGame": 181,
+      "highSeries": 481,
+      "highHandicapGame": 242,
+      "highHandicapSeries": 679,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Haley McMahon",
+      "average": 190,
+      "handicap": 18,
+      "pins": 572,
+      "games": 3,
+      "highGame": 214,
+      "highSeries": 572,
+      "highHandicapGame": 232,
+      "highHandicapSeries": 626,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Amanda McPherson",
+      "average": 114,
+      "handicap": 86,
+      "pins": 342,
+      "games": 3,
+      "highGame": 140,
+      "highSeries": 342,
+      "highHandicapGame": 226,
+      "highHandicapSeries": 600,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Diego Moreno",
+      "average": 110,
+      "handicap": 90,
+      "pins": 332,
+      "games": 3,
+      "highGame": 128,
+      "highSeries": 332,
+      "highHandicapGame": 218,
+      "highHandicapSeries": 602,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Scott Nason",
+      "average": 168,
+      "handicap": 37,
+      "pins": 504,
+      "games": 3,
+      "highGame": 178,
+      "highSeries": 504,
+      "highHandicapGame": 215,
+      "highHandicapSeries": 615,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Alex Porter",
+      "average": 0,
+      "handicap": 0,
+      "pins": 0,
+      "games": 0,
+      "highGame": 0,
+      "highSeries": 0,
+      "highHandicapGame": 0,
+      "highHandicapSeries": 0,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": null,
+      "weekHandicapTotal": null
+    },
+    {
+      "name": "Weston Powell",
+      "average": 187,
+      "handicap": 20,
+      "pins": 1125,
+      "games": 6,
+      "highGame": 214,
+      "highSeries": 582,
+      "highHandicapGame": 240,
+      "highHandicapSeries": 660,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Ochirkhuyag Purevsaik",
+      "average": 212,
+      "handicap": 0,
+      "pins": 636,
+      "games": 3,
+      "highGame": 224,
+      "highSeries": 636,
+      "highHandicapGame": 224,
+      "highHandicapSeries": 636,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Melissa Rath",
+      "average": 110,
+      "handicap": 90,
+      "pins": 660,
+      "games": 6,
+      "highGame": 131,
+      "highSeries": 372,
+      "highHandicapGame": 208,
+      "highHandicapSeries": 603,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Mike Reece",
+      "average": 110,
+      "handicap": 90,
+      "pins": 330,
+      "games": 3,
+      "highGame": 131,
+      "highSeries": 330,
+      "highHandicapGame": 221,
+      "highHandicapSeries": 600,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Alex Rice",
+      "average": 114,
+      "handicap": 86,
+      "pins": 684,
+      "games": 6,
+      "highGame": 145,
+      "highSeries": 365,
+      "highHandicapGame": 225,
+      "highHandicapSeries": 605,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Stephanie Rickher",
+      "average": 131,
+      "handicap": 71,
+      "pins": 1969,
+      "games": 15,
+      "highGame": 159,
+      "highSeries": 417,
+      "highHandicapGame": 231,
+      "highHandicapSeries": 633,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Marty Rodriguez",
+      "average": 141,
+      "handicap": 62,
+      "pins": 1275,
+      "games": 9,
+      "highGame": 241,
+      "highSeries": 472,
+      "highHandicapGame": 310,
+      "highHandicapSeries": 679,
+      "weekScoresRaw": [
+        "131",
+        "100",
+        "241"
+      ],
+      "weekScores": [
+        131,
+        100,
+        241
+      ],
+      "weekTotal": 472,
+      "weekHandicapTotal": 679
+    },
+    {
+      "name": "James Sattizanhn",
+      "average": 187,
+      "handicap": 20,
+      "pins": 3938,
+      "games": 21,
+      "highGame": 245,
+      "highSeries": 628,
+      "highHandicapGame": 265,
+      "highHandicapSeries": 697,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Megan Self",
+      "average": 106,
+      "handicap": 93,
+      "pins": 319,
+      "games": 3,
+      "highGame": 119,
+      "highSeries": 319,
+      "highHandicapGame": 212,
+      "highHandicapSeries": 598,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Craig Seykota",
+      "average": 94,
+      "handicap": 104,
+      "pins": 283,
+      "games": 3,
+      "highGame": 121,
+      "highSeries": 283,
+      "highHandicapGame": 225,
+      "highHandicapSeries": 595,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Kris Shuter",
+      "average": 142,
+      "handicap": 61,
+      "pins": 1282,
+      "games": 9,
+      "highGame": 200,
+      "highSeries": 460,
+      "highHandicapGame": 265,
+      "highHandicapSeries": 655,
+      "weekScoresRaw": [
+        "112",
+        "200",
+        "148"
+      ],
+      "weekScores": [
+        112,
+        200,
+        148
+      ],
+      "weekTotal": 460,
+      "weekHandicapTotal": 655
+    },
+    {
+      "name": "Colton Smith",
+      "average": 207,
+      "handicap": 2,
+      "pins": 4358,
+      "games": 21,
+      "highGame": 280,
+      "highSeries": 678,
+      "highHandicapGame": 301,
+      "highHandicapSeries": 711,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Cayce St Aubin",
+      "average": 126,
+      "handicap": 75,
+      "pins": 1139,
+      "games": 9,
+      "highGame": 158,
+      "highSeries": 396,
+      "highHandicapGame": 228,
+      "highHandicapSeries": 606,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Shyla Stumpf",
+      "average": 65,
+      "handicap": 130,
+      "pins": 390,
+      "games": 6,
+      "highGame": 90,
+      "highSeries": 213,
+      "highHandicapGame": 215,
+      "highHandicapSeries": 588,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Jeff Troftgruben",
+      "average": 139,
+      "handicap": 63,
+      "pins": 2923,
+      "games": 21,
+      "highGame": 181,
+      "highSeries": 505,
+      "highHandicapGame": 254,
+      "highHandicapSeries": 706,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Devin Walsh",
+      "average": 135,
+      "handicap": 67,
+      "pins": 405,
+      "games": 3,
+      "highGame": 154,
+      "highSeries": 405,
+      "highHandicapGame": 221,
+      "highHandicapSeries": 606,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Chris Welsh",
+      "average": 142,
+      "handicap": 61,
+      "pins": 427,
+      "games": 3,
+      "highGame": 148,
+      "highSeries": 427,
+      "highHandicapGame": 209,
+      "highHandicapSeries": 610,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Zach Wilhelm",
+      "average": 123,
+      "handicap": 78,
+      "pins": 1487,
+      "games": 12,
+      "highGame": 163,
+      "highSeries": 427,
+      "highHandicapGame": 246,
+      "highHandicapSeries": 676,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    },
+    {
+      "name": "Larry Williams",
+      "average": 119,
+      "handicap": 81,
+      "pins": 357,
+      "games": 3,
+      "highGame": 129,
+      "highSeries": 357,
+      "highHandicapGame": 210,
+      "highHandicapSeries": 600,
+      "weekScoresRaw": [],
+      "weekScores": [],
+      "weekTotal": 0,
+      "weekHandicapTotal": 0
+    }
+  ],
+  "archive": {
+    "week": 14,
+    "revision": 2,
+    "pdfSha256": "e25a37c340ad55621cbd08dc86e331acd38d44878322c6cc6b29742e7023d965",
+    "pdfFile": "week-14-r2.pdf",
+    "archivedAt": "2026-12-18T17:48:45.709Z"
+  }
+}

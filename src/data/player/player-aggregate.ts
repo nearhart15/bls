@@ -1,21 +1,17 @@
-import {playedGame} from "../league/played-game";
-import {inheritDataExpiry} from "../utils/cache";
-import {leagueEntries} from "../league/league-entries";
-import {sharedLoad} from "../utils/shared-load";
-import {statsValues} from "./stat-projection";
+import { inheritDataExpiry } from "../utils/cache";
 /*
  * Player cross-league aggregation © 2026
  */
 
-import {metricCounts, type MetricCounts} from "./metric-counts";
-import {leagueDetailsFetcher, leagueInfoListFetcher} from "../league/league-api";
-import type {LeaguePlayerStats} from "../league/league-team-details";
-import type {TeamPlayerGameScore} from "../league/league-matchup";
-import {PlayerStats} from "./player-stats";
-import {calculatePlayerStats} from "./player-stats-calculator";
-import {playerListFetcher} from "./player-api";
-import {PlayerInfo} from "./player-info";
-import type {Moment} from "moment";
+import { type MetricCounts } from "./metric-counts";
+import type { LeaguePlayerStats } from "../league/league-team-details";
+import type { TeamPlayerGameScore } from "../league/league-matchup";
+import { PlayerStats } from "./player-stats";
+import { PlayerInfo } from "./player-info";
+import type { Moment } from "moment";
+import { scanAllRosters,appearanceKey } from "./roster-scan";
+import { statsFromSeries,ratingSummary,richFromStats,buildSeasonStats,calendarStats } from "./player-summaries";
+export {richFromStats} from "./player-summaries";
 
 export interface PlayerLeagueAppearance {
     season: string;
@@ -125,222 +121,8 @@ export interface PlayerListEntry {
     lastBowled?: Moment;
 }
 export const PLAYER_DETAIL_CACHE_CATEGORY = "player-detail-v5-performance-sessions";
-export const PLAYER_INDEX_CACHE_CATEGORY = "player-index-v9-scoped-rating";
-interface RatingSample {
-    season: string;
-    year: string;
-    leagueKey: string;
-    delta: number;
-}
-interface RosterScanResult {
-    warnings: string[];
-    dates: Map<TeamPlayerGameScore[], string>;
-    weeks: Map<TeamPlayerGameScore[], number>;
-    playerMap: Map<string, {name: string; lastBowled?: Moment}>;
-    seriesByPlayerSeason: Map<string, Map<string, TeamPlayerGameScore[][]>>;
-    seriesByPlayer: Map<string, TeamPlayerGameScore[][]>;
-    seriesByPlayerLeague: Map<string, Map<string, TeamPlayerGameScore[][]>>;
-    appearancesByPlayer: Map<string, PlayerLeagueAppearance[]>;
-    ratingSamplesByPlayer: Map<string, RatingSample[]>;
-    weekSeriesByPlayer: Map<string, number[]>;
-    weekAveragesByPlayer: Map<string, number[]>;
-}
+export const PLAYER_INDEX_CACHE_CATEGORY = "player-index-v11-verified-series";
 
-function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => NoInfer<V>): V {
-    const existing = map.get(key);
-    if (existing !== undefined) return existing;
-    const value = create();
-    map.set(key, value);
-    return value;
-}
-
-// A player can appear on more than one team in the same league and season.
-function appearanceKey(season: string, leagueId: string, teamId: string): string {
-    return JSON.stringify([season, leagueId, teamId]);
-}
-
-function scanAllRosters(): Promise<RosterScanResult> {
-    return sharedLoad("roster-scan", "all", loadAllRosters);
-}
-
-async function loadAllRosters(): Promise<RosterScanResult> {
-    const [players, leagues] = await Promise.all([playerListFetcher(), leagueInfoListFetcher()]);
-    const dependencies: object[] = [players, leagues];
-    const dates = new Map<TeamPlayerGameScore[], string>();
-    const weeks = new Map<TeamPlayerGameScore[], number>();
-    const failures: string[] = [];
-    let loadedLeagues = 0;
-    const seen = new Set<string>();
-    const playerMap = new Map<string, {name: string; lastBowled?: Moment}>();
-    for (const p of players.players) playerMap.set(p.id, {name: p.name ?? p.id, lastBowled: p.lastBowled});
-    const seriesByPlayerSeason = new Map<string, Map<string, TeamPlayerGameScore[][]>>(),
-        seriesByPlayer = new Map<string, TeamPlayerGameScore[][]>(),
-        appearancesByPlayer = new Map<string, PlayerLeagueAppearance[]>(),
-        ratingSamplesByPlayer = new Map<string, RatingSample[]>(),
-        weekSeriesByPlayer = new Map<string, number[]>(),
-        weekAveragesByPlayer = new Map<string, number[]>(),
-        seriesByPlayerLeague = new Map<string, Map<string, TeamPlayerGameScore[][]>>();
-    const addSeries = (
-        playerId: string,
-        season: string,
-        leagueId: string,
-        teamId: string,
-        date: string,
-        games: TeamPlayerGameScore[],
-        week: number
-    ) => {
-        const recordKey = JSON.stringify([playerId, season, leagueId, teamId, date, week]);
-        if (seen.has(recordKey)) throw new Error("Duplicate player matchup: " + recordKey);
-        seen.add(recordKey);
-        dates.set(games, date);
-        weeks.set(games, week);
-        getOrCreate(seriesByPlayer, playerId, () => []).push(games);
-        const bySeason = getOrCreate(seriesByPlayerSeason, playerId, () => new Map());
-        getOrCreate(bySeason, season, () => []).push(games);
-        const byLeague = getOrCreate(seriesByPlayerLeague, playerId, () => new Map());
-        getOrCreate(byLeague, appearanceKey(season, leagueId, teamId), () => []).push(games);
-    };
-    for (const {season, league, leagueId, dataLoc} of leagueEntries(leagues)) {
-        const seasonLabel = season.season ?? "";
-            try {
-                const details = await leagueDetailsFetcher(dataLoc, leagueId);
-                dependencies.push(details);
-                failures.push(...(details.warnings ?? []));
-                loadedLeagues++;
-                for (const team of details.teams) {
-                    for (const rosterPlayer of team.roster) {
-                        const playerId = rosterPlayer.id;
-                        if (!playerId) continue;
-                        const info = getOrCreate(playerMap, playerId, () => ({
-                            name: rosterPlayer.name ?? playerId
-                        }));
-                        if (rosterPlayer.name && (!info.name || info.name === playerId)) {
-                            info.name = rosterPlayer.name;
-                        }
-                        const appearance: PlayerLeagueAppearance = {
-                            season: seasonLabel,
-                            leagueId: leagueId,
-                            leagueName: league.name ?? leagueId,
-                            teamId: team.id ?? "",
-                            teamName: team.name ?? "",
-                            teamNumber: team.number,
-                            status: rosterPlayer.status ?? "REGULAR",
-                            stats: rosterPlayer.playerStats
-                        };
-                        getOrCreate(appearancesByPlayer, playerId, () => []).push(appearance);
-                        const weekSeries: number[] = [],
-                            weekAvgs: number[] = [];
-                        for (const matchup of team.matchups) {
-                            const ps = matchup.scores?.playerScores.find((s) => s.player === playerId);
-                            if (ps?.games.some(playedGame)) {
-                                const date = matchup.bowlDate ?? matchup.scheduledDate;
-                                if (!date?.isValid()) throw new Error("Scored matchup has no valid date");
-                                const teamId = team.id ?? "";
-                                addSeries(
-                                    playerId,
-                                    seasonLabel,
-                                    leagueId,
-                                    teamId,
-                                    date.format("YYYY-MM-DD"),
-                                    ps.games,
-                                    matchup.week
-                                );
-                                if (!info.lastBowled || date.isAfter(info.lastBowled)) info.lastBowled = date;
-                                if (ps.series?.scratchScore) weekSeries.push(ps.series.scratchScore);
-                                if (ps.series?.average) weekAvgs.push(ps.series.average);
-                                const enteringAverage = ps.hdcpSettingDay ? 0 : ps.enteringAverage;
-                                const fallbackAverage = rosterPlayer.playerStats?.gameStats.average ?? 0;
-                                const basis = enteringAverage > 0 ? enteringAverage : fallbackAverage;
-                                if (basis > 0) {
-                                    const samples = ratingSamplesByPlayer.get(playerId) ?? [];
-                                    const leagueKey = appearanceKey(seasonLabel, leagueId, teamId);
-                                    for (const game of ps.games) {
-                                        if (!playedGame(game)) continue;
-                                        samples.push({
-                                            season: seasonLabel,
-                                            year: date.format("YYYY"),
-                                            leagueKey,
-                                            delta: game.scratchScore - basis
-                                        });
-                                    }
-                                    ratingSamplesByPlayer.set(playerId, samples);
-                                }
-                            }
-                        }
-                        if (weekSeries.length > 0) {
-                            weekSeriesByPlayer.set(playerId, [
-                                ...(weekSeriesByPlayer.get(playerId) ?? []),
-                                ...weekSeries
-                            ]);
-                            weekAveragesByPlayer.set(playerId, [
-                                ...(weekAveragesByPlayer.get(playerId) ?? []),
-                                ...weekAvgs
-                            ]);
-                        }
-                    }
-                }
-            } catch (err) {
-                failures.push(`${leagueId}: ${err instanceof Error ? err.message : String(err)}`);
-            }
-    }
-    if (failures.length && loadedLeagues === 0)
-        throw new Error(
-            "Statistics are unavailable because some leagues could not be loaded. Retry after correcting: " +
-                failures.join("; ")
-        );
-    return inheritDataExpiry({
-        warnings: failures,
-        dates,
-        weeks,
-        playerMap,
-        seriesByPlayerSeason,
-        seriesByPlayer,
-        seriesByPlayerLeague,
-        appearancesByPlayer,
-        ratingSamplesByPlayer,
-        weekSeriesByPlayer,
-        weekAveragesByPlayer
-    }, dependencies);
-}
-function statsFromSeries(allSeries: TeamPlayerGameScore[][]): PlayerStats {
-    const stats = new PlayerStats();
-    if (allSeries.length > 0) calculatePlayerStats(allSeries, stats);
-    return stats;
-}
-function ratingSummary(samples: RatingSample[]) {
-    let total = 0,
-        count = 0;
-    for (const sample of samples) {
-        if (!Number.isFinite(sample.delta)) continue;
-        total += sample.delta;
-        count++;
-    }
-    return {ratingDelta: count > 0 ? total / count : null, ratingGameCount: count};
-}
-export function richFromStats(stats: PlayerStats) {
-    return {metrics: metricCounts(stats), ...statsValues(stats)};
-}
-function buildSeasonStats(seriesBySeason: Map<string, PlayerStats>): PlayerSeasonStats[] {
-    const rows: PlayerSeasonStats[] = [];
-    for (const [season, stats] of seriesBySeason.entries()) {
-        rows.push({
-            season,
-            leagues: 0,
-            frameGames: stats.firstBallCount / 10,
-            games: stats.gameStats.count,
-            average: stats.gameStats.average,
-            pinfall: stats.pinfall,
-            highGame: stats.gameStats.max,
-            highSeries: stats.seriesStats.max,
-            games200: stats.games200,
-            cleanGames: stats.cleanGames,
-            hungCount: stats.hungCount,
-            turkeyCount: stats.turkeyCount
-        });
-    }
-    rows.sort((a, b) => b.season.localeCompare(a.season));
-    return rows;
-}
 export async function buildFullPlayerList(): Promise<PlayerListEntry[]> {
     const scan = await scanAllRosters();
     const entries: PlayerListEntry[] = [];
@@ -496,16 +278,4 @@ export async function aggregatePlayerData(playerId: string): Promise<AggregatedP
         appearanceSlicesFull,
         performanceSessions
     }, [scan]);
-}
-function calendarStats(
-    series: TeamPlayerGameScore[][],
-    dates: Map<TeamPlayerGameScore[], string>
-): Record<string, PlayerStats> {
-    const groups = new Map<string, TeamPlayerGameScore[][]>();
-    for (const games of series) {
-        const year = dates.get(games)?.slice(0, 4);
-        if (!year) continue;
-        getOrCreate(groups, year, () => []).push(games);
-    }
-    return Object.fromEntries([...groups].map(([year, games]) => [year, statsFromSeries(games)]));
 }

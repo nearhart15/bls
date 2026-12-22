@@ -14,15 +14,23 @@ test('changing players hides stale results, ignores late loads and clears partia
     const root = createRoot(document.getElementById('root'));
     const slow = Promise.withResolvers();
     const seen = [];
-    function Player({id, fetcher}) {
-        const result = useCachedFetcher(fetcher, 'players', id);
-        seen.push(result.isLoading ? 'pending' : result.data.name);
+    function Player({id, fetcher, enabled}) {
+        const result = useCachedFetcher(fetcher, 'players', id, enabled);
+        seen.push(result.isLoading ? 'pending' : result.data?.name ?? 'idle');
         return null;
     }
-    const show = (id, fetcher) => act(async () => {
-        root.render(h(ContextCacheProvider, null, h(Player, {id, fetcher})));
+    const show = (id, fetcher, enabled=true) => act(async () => {
+        root.render(h(ContextCacheProvider, null, h(Player, {id, fetcher, enabled})));
     });
     try {
+        let calls=0;
+        const loadWhenReady=async()=>{calls++;return {name:'Ready'};};
+        await show('waiting',loadWhenReady,false);
+        assert.equal(seen.at(-1),'idle');
+        assert.equal(calls,0);
+        await show('waiting',loadWhenReady);
+        assert.equal(calls,1);
+        assert.equal(seen.at(-1),'Ready');
         applicationCache.put('players', 'A', {name:'A'});
         const cached = () => assert.fail('unexpected cache miss');
         await show('A', cached);

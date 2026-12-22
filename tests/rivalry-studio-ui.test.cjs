@@ -55,6 +55,7 @@ test('studio starts with saved bowler and nearest rival; suggestions, pickers an
  assert.equal(view.board(),'Lee vs Zara');
  await view.click(view.container.querySelector('[aria-label="Swap bowlers"]'));
  assert.equal(view.board(),'Zara vs Lee');
+ assert.match(view.container.querySelector('.bls-average-duel').textContent,/Zara leads by 25 pins/);
  const params=new URLSearchParams(view.container.querySelector('#location').textContent.split('?')[1]);
  for (const [key,value] of Object.entries({source:'frame',a:'zara',b:'lee',season:'2026 - 27'})) assert.equal(params.get(key),value);
 });
@@ -89,4 +90,15 @@ test('failed clipboard exposes a selectable readonly matchup URL',async t=>{
  const input=view.container.querySelector('[aria-label="Matchup link"]');
  assert.ok(input);assert.equal(input.readOnly,true);assert.match(input.value,/https:\/\/example\.test\/bls\/#\/player\/compare\?/);
  assert.match(view.container.textContent,/Select and copy the matchup link below/);
+});
+
+test("average comparison labels both bars and explains the displayed difference",()=>{
+ const {AverageComparison}=load('src/pages/components/comparison/rivalry-studio.tsx');
+ const render=(a,b)=>require("react-dom/server").renderToStaticMarkup(React.createElement(AverageComparison,{
+  a:{id:"n",name:"Nick",average:a},b:{id:"b",name:"Brian",average:b}
+ }));
+ assert.match(render(192.5,199.8),/Brian leads by 7.3 pins.*Nick.*192.5.*Brian.*199.8/);
+ assert.match(render(190,189),/Nick leads by 1 pin</);
+ assert.match(render(190.01,190.02),/Tied/);
+ assert.match(render(null,200),/Comparison unavailable/);
 });

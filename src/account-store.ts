@@ -3,6 +3,8 @@ import {readStorage, setProfileStorage, writeStorage} from "./pages/components/s
 import {designIds} from "./pages/components/theme";
 
 const keys = new Set([
+    "bls-home-order-frame",
+    "bls-my-player-frame", "bls-my-player-api", "bls-my-player-pair",
     "bls-home-bowler-api", "bls-home-bowler-frame", "bls-data-source", "bls-motion", "bls-design",
     ...designIds.map(id => id === "classic" ? "bls-theme" : "bls-theme." + id),
 ]);
@@ -10,7 +12,7 @@ type Settings = Record<string, string>;
 function settings(input: unknown): Settings {
     if (!input || typeof input !== "object") return {};
     return Object.fromEntries(Object.entries(input).filter(([key, value]) =>
-        keys.has(key) && typeof value === "string" && value.length <= 128));
+        keys.has(key) && typeof value === "string" && value.length <= (key.startsWith("bls-my-player-") ? 512 : 128)));
 }
 
 type Firebase = typeof import("./account-firebase");
@@ -61,14 +63,20 @@ function guestProfile() {
 
 function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
     const values = settings(remote.saved);
+    const dirty = new Map<string, number>();
     let revision = 0;
     function save() {
         const current = ++revision;
         retry = undefined;
         report("Saving…");
         const snapshot = {...values};
+        const changes = new Map(dirty);
         pending = pending.then(async () => {
-            await remote.save(snapshot);
+            const changed = [...changes.keys()].filter(key => dirty.get(key) === changes.get(key));
+            if (changed.length) await remote.save(snapshot, changed);
+            for (const [key, version] of changes) {
+                if (dirty.get(key) === version) dirty.delete(key);
+            }
             if (current === revision) report("Saved to account");
         }).catch(() => {
             if (current !== revision) return;
@@ -82,6 +90,7 @@ function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
         write(key, value) {
             if (value === null) Reflect.deleteProperty(values, key);
             else values[key] = value;
+            dirty.set(key, revision + 1);
             save();
             return true;
         },
@@ -159,7 +168,11 @@ export async function signIn() {
 }
 
 export async function signOut() {
-    await pending;
+    let draining;
+    do {
+        draining = pending;
+        await draining;
+    } while (pending !== draining);
     if (retry && !window.confirm("Sign out and discard unsaved preferences?")) return;
     try {
         await client?.logout();

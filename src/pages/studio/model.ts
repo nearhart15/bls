@@ -51,6 +51,16 @@ export function series(gs: Game[]) {
     .filter((row) => row.length === 3)
     .map((row) => sum(row.map((g) => g.score)));
 }
+/** Keep the most recent games for each competitor without changing playback order. */
+export function lastTenPerBowler(games: Game[]) {
+  const counts = new Map<string, number>();
+  return games.slice().reverse().filter(game => {
+    const count = counts.get(game.id) ?? 0;
+    counts.set(game.id, count + 1);
+    return count < 10;
+  }).reverse();
+}
+
 export function filterGames(
   gs: Game[],
   range: string,
@@ -79,6 +89,9 @@ export function frameStats(fs: Frame[]) {
     a.filter((f) => f.ballScores[1]?.[1] === "/").length;
   const opens = tries.length - spares(tries);
   return {
+    strikes: fs.length-tries.length,
+    converted: spares(tries),
+    opens,
     strike: (100 * (fs.length - tries.length)) / fs.length,
     spare: (100 * spares(tries)) / tries.length,
     single: (100 * spares(singles)) / singles.length,
@@ -109,7 +122,7 @@ async function archive() {
           date: w.date,
           season: season?.label ?? w.date.slice(0, 4),
           league: season?.key ?? w.date.slice(0, 4),
-          slot: i + 1,
+          slot: p.slots?.[i] ?? i + 1,
           score,
           frames: [],
         }),

@@ -79,7 +79,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, sheetGame
     const chartBase = baseChartOptions(theme, `${metricOption.label} over time`, design);
 
     const leagueSeries = {
-        name: "League Avg",
+        name: "Archive Avg",
         type: "line" as const,
         data: leagueProgress.map(point => ({x: dateValue(point.date), y: point.value})),
     };
@@ -220,8 +220,8 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, sheetGame
                 </div>
             </div>
             <p className="text-secondary small mb-3">
-                Archive · {importedWeeks} league weeks overall. Trailing ranges end at this bowler’s latest archive date. High games use dated scores only.
-                {metric === "average" ? " League Avg weights each recorded game equally." : metric === "averageSeries" ? " League Avg weights each recorded series equally." : " League Avg is the mean across bowlers with available data."}
+                Archive · {importedWeeks} weeks overall. Some weeks cover only part of the league. Trailing ranges end at this bowler’s latest archive date. High games use dated scores only.
+                {metric === "average" ? " Archive Avg weights each recorded game equally." : metric === "averageSeries" ? " Archive Avg weights each recorded series equally." : " Archive Avg is the mean across bowlers with available data."}
             </p>
             <div className="bls-surface-card p-2 p-md-3">
                 {points.length < 2 ? <p role="status" className="text-center my-4">
@@ -230,7 +230,7 @@ const ApiPlayerHistoryCharts: FC<Props> = ({historical, importedWeeks, sheetGame
                     <div ref={plot} className="bls-chart pb-3">
                         <div className="d-flex gap-2 flex-wrap align-items-center">
                             {hasLeague && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={overlay}
-                                onClick={() => { setOverlay(!overlay); }}>League Avg {overlay ? "on" : "off"}</button>}
+                                onClick={() => { setOverlay(!overlay); }}>Archive Avg {overlay ? "on" : "off"}</button>}
                             {peak && <button className="btn btn-sm btn-outline-primary" type="button" aria-pressed={showPeak}
                                 onClick={() => { setShowPeak(!showPeak); }}>Show peak</button>}
                             {change != null && <small>{firstValue?.date} → {lastValue?.date} · {change.toLocaleString("en-US", {signDisplay: "exceptZero", maximumFractionDigits: 1})}</small>}

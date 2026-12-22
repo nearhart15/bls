@@ -71,20 +71,23 @@ html[data-motion]:not([data-motion="System"]) {
     .navbar-toggler-icon { transition: transform var(--bls-press); }
     .navbar-toggler:active .navbar-toggler-icon { transform: scale(.9); }
 
-    :is(.bls-header-links .nav-link, .bls-quick-links a, .bls-header-sources button) {
-      position: relative;
-      &::before {
-        content: "";
-        position: absolute;
-        pointer-events: none;
-        inset: auto 12% 2px;
-        height: 2px;
-        border-radius: 2px;
-        background: currentColor;
-        transform: scaleX(0);
-        transition: transform var(--bls-state) ease-out;
+    // Phone navigation already has a single active line on each control.
+    @media (min-width: 992px) {
+      :is(.bls-header-links .nav-link, .bls-header-sources button) {
+        position: relative;
+        &::before {
+          content: "";
+          position: absolute;
+          pointer-events: none;
+          inset: auto 12% 2px;
+          height: 2px;
+          border-radius: 2px;
+          background: currentColor;
+          transform: scaleX(0);
+          transition: transform var(--bls-state) ease-out;
+        }
+        &:is(.active, [aria-current="page"], [aria-pressed="true"])::before { transform: scaleX(1); }
       }
-      &:is(.active, [aria-current="page"], [aria-pressed="true"])::before { transform: scaleX(1); }
     }
   }
 }

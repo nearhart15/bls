@@ -1,6 +1,5 @@
-import {useId, type FC} from "react";
-import {Link} from "react-router";
-import {useDesign} from "../theme";
+import { useId,type FC } from "react";
+import { Link } from "react-router";
 import "../../../sass/player-scorecard.scss";
 
 interface PlayerScorecardProps {
@@ -26,18 +25,12 @@ const PlayerScorecard: FC<PlayerScorecardProps> = ({
     name, source, context, rivalryPath, recordsLabel, records, latest,
 }) => {
     const titleId = useId();
-    const standalone = useDesign() === undefined;
     const recordedGames = latest?.games.filter(game => game.score != null).length ?? 0;
     return (
         <section className="bls-player-scorecard" aria-labelledby={titleId}>
-            {standalone && <div className="bls-player-scorecard-topline">
-                <span><i aria-hidden="true" /> The player card</span>
-                <span>{source}</span>
-            </div>}
             <div className="bls-player-scorecard-main">
                 <div className="bls-player-scorecard-identity">
-                    {standalone ? <span className="bls-player-scorecard-eyebrow">Know your game.</span>
-                        : <span className="bb-player-source">{source}</span>}
+                    <span className="bb-player-source">{source}</span>
                     <h1 id={titleId}>{name}</h1>
                     <p>{context}</p>
                     <div className="bls-player-scorecard-actions">
@@ -50,7 +43,6 @@ const PlayerScorecard: FC<PlayerScorecardProps> = ({
                 <div className="bls-player-scorecard-board">
                     <div className="bls-player-scorecard-board-heading">
                         <h2>{latest?.label ?? "Your next score starts here"}</h2>
-                        {standalone && <span className="bls-player-scorecard-mark" aria-hidden="true">X</span>}
                     </div>
                     {latest ? <>
                         <p className="bls-player-scorecard-board-context">{latest.context}</p>

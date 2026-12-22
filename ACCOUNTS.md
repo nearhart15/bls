@@ -1,6 +1,6 @@
 # Google sign-in for the Boom Board
 
-Open **Utilities → Account → Continue with Google** on the
+Open **Settings → Account → Continue with Google** on the
 [live site](https://nearhart15.github.io/bls/).
 For local testing run `npm run dev:test` and open `http://localhost:5173/bls/`.
 Use localhost because Firebase checks the hostname. If necessary run
@@ -23,14 +23,16 @@ the single-use state, audience and nonce.
 
 Production guests keep
 their original device settings. Preview guests use a separate key. A first login starts
-with defaults. Choose a bowler on the home page, then set the theme and
-motion under Utilities. The site saves each change automatically.
+with defaults. Under **Settings → My player**, pick a data source, team and name.
+BinBin and A.B.C. each remember a separate default. Switching bowlers on
+Home leaves your saved default in place. Use **Clear default** to return
+to the previous Home behavior. The site saves each change automatically.
 
 Each account has one Firestore document at `previewPreferences/{uid}`.
 Only the home bowler IDs for each source, selected source, design, theme
 modes and motion are saved. A preferred bowler grants no permissions.
 Practice scores, attendance and other records are excluded. Preferences
-refresh at login or reload. The last successful save wins across devices.
+refresh at login or reload. Saves merge only changed preferences. For the same setting, the last successful save wins across devices.
 Failed writes offer a retry. Failed reads use guest settings until reconnect.
 
 ## Deployment

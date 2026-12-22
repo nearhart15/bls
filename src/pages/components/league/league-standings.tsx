@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {useId, useState, type ReactNode} from "react";
 import {Card, Table} from "react-bootstrap";
 import {Link} from "react-router";
@@ -6,6 +7,9 @@ import {useDesign} from "../theme";
 import TeamSheetRoster from "./team-sheet-roster";
 
 interface StandingsProps {
+    selectedTeam?:number;
+    selectedDivision?:string|null;
+    onTeam?:(number:number,division?:string|null)=>void;
     standings: BeerStanding[];
     teams: BeerTeam[];
     sheetDate?: string | null;
@@ -28,7 +32,7 @@ function DivisionTable({rows, selected, choose}: TableProps) {
     const outside = !preview.includes(selected);
     const visible = expanded ? rows : outside ? [...preview, selected] : preview;
     return <div>
-        <table id={tableId} className="bb-division-table" aria-label={divisionName(selected.division) + " standings"}>
+        <div className="table-responsive"><table id={tableId} className="bb-division-table" aria-label={divisionName(selected.division) + " standings"}>
             <thead><tr>
                 <th scope="col" aria-label="Place">#</th><th scope="col">Team</th>
                 <th scope="col" aria-label="Points won">W</th><th scope="col" aria-label="Points lost">L</th>
@@ -45,7 +49,7 @@ function DivisionTable({rows, selected, choose}: TableProps) {
                 <td className="bb-sheet-extra">{points.format(row.highScratchGame)}</td>
                 <td className="bb-sheet-extra">{points.format(row.highScratchSeries)}</td>
             </tr>)}</tbody>
-        </table>
+        </table></div>
         <div className="bb-division-foot">
             <span>Rank follows the published league sheet.</span>
             {rows.length > 8 && <button type="button" aria-controls={tableId} aria-expanded={expanded}
@@ -76,10 +80,16 @@ function DivisionComparison({selected, opponent, comparison}: {selected: BeerSta
     </aside>;
 }
 
-export default function LeagueStandings({standings, teams, sheetDate, renderPlayerName}: StandingsProps) {
+export default function LeagueStandings({selectedTeam,selectedDivision,onTeam,standings, teams, sheetDate, renderPlayerName}: StandingsProps) {
     const id = useId();
     const custom = useDesign() !== undefined;
-    const [teamNumber, setTeamNumber] = useState<number>();
+    const preferred = useMyPlayer("api");
+    const [localTeam,setLocalTeam]=useState<number>();
+    const teamNumber=onTeam?selectedTeam:localTeam;
+    function setTeamNumber(n:number){
+        if(onTeam)onTeam(n,standings.find(s=>s.number===n)?.division);
+        else setLocalTeam(n);
+    }
     const grouped = new Map<string | null, BeerStanding[]>();
     for (const row of standings) {
         const division = row.division || null;
@@ -91,6 +101,8 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
     if (divisions.length === 0) return <p className="text-body-secondary" role="status">Standings are unavailable for this sheet.</p>;
 
     const selected = standings.find(row => row.number === teamNumber)
+        ?? (selectedDivision ? standings.find(row=>row.division===selectedDivision) : undefined)
+        ?? standings.find(row => preferred?.teamId === "beer-team-" + row.number)
         ?? standings.find(row => normalizePlayerName(row.name) === "pinsgoboom")
         ?? divisions[0].rows[0];
     const divisionIndex = divisions.findIndex(division => division.rows.includes(selected));
@@ -120,7 +132,8 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                         const next = divisions[Number(event.target.value)];
                         if (next) {
                             const home = custom && next.rows.find(row => ["pinsgoboom", "hookersbowl", "hookersandbowl"].includes(normalizePlayerName(row.name)));
-                            setTeamNumber(home ? home.number : next.rows[0].number);
+                            const mine = next.rows.find(row => preferred?.teamId === "beer-team-" + row.number);
+                            setTeamNumber(mine?.number ?? (home ? home.number : next.rows[0].number));
                         }
                     }}>
                         {divisions.map(({name}, index) => <option key={index} value={index}>{divisionName(name)}</option>)}
@@ -147,6 +160,7 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                     <span style={{transform: "scaleX(" + Math.max(0, selected.won / maxPoints) + ")"}}/>
                 </div>
             </header>
+            <small className="d-md-none">↔ Scroll the table for more stats</small>
             <div className={opponent ? "bb-division-layout" : undefined}>
                 <DivisionTable key={divisionIndex} rows={division.rows} selected={selected} choose={setTeamNumber}/>
                 {opponent && <DivisionComparison selected={selected} opponent={opponent} comparison={comparison}/>}
@@ -206,7 +220,7 @@ export default function LeagueStandings({standings, teams, sheetDate, renderPlay
                 <Card.Header as="h3" className="fs-6 fw-semibold">{divisionName(name)} standings</Card.Header>
                 <Card.Body className="p-0">
                     <div className="table-responsive" tabIndex={0} role="region" aria-label={divisionName(name) + " standings table"}>
-                        <Table className="mb-0 align-middle">
+                        <Table className="mb-0 align-middle sheet-standings">
                             <thead><tr>
                                 <th scope="col">Place</th><th scope="col">Team</th>
                                 <th scope="col" className="text-end">W</th><th scope="col" className="text-end">L</th>

@@ -1,8 +1,3 @@
-import {playedGame} from "./played-game";
-import {blindPenalty} from "./blind-penalty";
-import {calculatePercentageHandicap} from "./handicap";
-import {accumulateFrameScores, buildFrames, isCleanGame, analyzeStrikes} from "./frame-scoring";
-export {accumulateFrameScores, buildFrames} from "./frame-scoring";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  *
@@ -19,187 +14,21 @@ export {accumulateFrameScores, buildFrames} from "./frame-scoring";
  * limitations under the License.
  */
 
-import {type LeagueAccolade, LeagueDetails} from "./league-details";
+import { playedGame } from "./played-game";
+import { blindPenalty } from "./blind-penalty";
+import { accumulateFrameScores,buildFrames,isCleanGame,analyzeStrikes } from "./frame-scoring";
+import { LeagueDetails } from "./league-details";
 import {
-    Frame,
-    type GameScore,
-    LeagueMatchup,
-    LeagueTeamPlayerScore, LeagueTeamScore,
-    MatchupGameScore, SeriesScore,
-    TeamPlayerGameScore, TeamScore
+Frame,LeagueMatchup,
+LeagueTeamPlayerScore,MatchupGameScore,SeriesScore,
+TeamPlayerGameScore
 } from "./league-matchup";
-import {LeagueBowlingDays, LeagueScoringRules, VacantOrAbsentOpponentScoring} from "./league-setup-config";
-import {LeaguePlayer, LeaguePlayerStats, TeamStats, type TrackedLeagueTeam} from "./league-team-details";
-import {calculatePlayerStats} from "../player/player-stats-calculator";
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Interfaces and Implementations
-// ---------------------------------------------------------------------------------------------------------------------
-
-interface HandicapCalculator {
-    calculateAverge(games: GameScore[], carryOverPins?: number, carryOverGames?: number): number;
-    calculateHandicap(average: number): number;
-}
-
-class ZeroHandicapCalculator implements HandicapCalculator {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    calculateHandicap(_average: number): number {
-        return 0;
-    }
-
-    calculateAverge(games: GameScore[], carryOverPins?: number, carryOverGames?: number): number {
-        let pinFall = games.reduce((accum, g) => accum + g.scratchScore, 0);
-        let gameCount = games.length;
-        if (carryOverPins && carryOverGames) {
-            pinFall += carryOverPins;
-            gameCount += carryOverGames;
-        }
-        return pinFall / gameCount;
-    }
-}
-
-class PercentAverageToTargetHandicapCapculator extends ZeroHandicapCalculator implements HandicapCalculator {
-    targetPins: number;
-    pctToTarget: number;
-
-    constructor(targetPins: number, pctToTarget: number) {
-        super();
-        this.targetPins = targetPins;
-        this.pctToTarget = pctToTarget;
-    }
-
-    calculateHandicap(average: number): number {
-        return calculatePercentageHandicap(average, this.targetPins, this.pctToTarget);
-    }
-}
-
-interface PointsCalculator {
-    assignPoints(teamScoreA: LeagueTeamScore, teamScoreB: TeamScore): void;
-    assignVacantOrAbsentOpponentPoints(teamScoreA: LeagueTeamScore, isVacantTeam: boolean, isAbsentTeam: boolean): void;
-}
-
-class PpgPpsPointsCalculator implements PointsCalculator {
-    pointsOnGameWin: number;
-    pointsOnSeriesWin: number;
-    pointsOnGameTie: number;
-    pointsOnSeriesTie: number;
-    vacantOpponentScoring?: VacantOrAbsentOpponentScoring;
-    absentOpponentScoring?: VacantOrAbsentOpponentScoring;
-    zeroHandicapCalculator: HandicapCalculator = new ZeroHandicapCalculator();
-
-    constructor(pointsOnGameWin: number, pointsOnGameTie: number, pointsOnSeriesWin: number, pointsOnSeriesTie: number,
-                vacantOpponentScoring?: VacantOrAbsentOpponentScoring, absentOpponentScoring?: VacantOrAbsentOpponentScoring) {
-        this.pointsOnGameWin = pointsOnGameWin;
-        this.pointsOnGameTie = pointsOnGameTie;
-        this.pointsOnSeriesWin = pointsOnSeriesWin;
-        this.pointsOnSeriesTie = pointsOnSeriesTie;
-        this.vacantOpponentScoring = vacantOpponentScoring;
-        this.absentOpponentScoring = absentOpponentScoring;
-    }
-
-    assignVacantOrAbsentOpponentPoints(teamScoreA: LeagueTeamScore, isVacantTeam: boolean, isAbsentTeam: boolean): void {
-        if (isAbsentTeam) {
-            this.assignVacantOrAbsentOpporentPoints(teamScoreA, this.absentOpponentScoring);
-        } else if (isVacantTeam) {
-            this.assignVacantOrAbsentOpporentPoints(teamScoreA, this.vacantOpponentScoring);
-        }
-    }
-
-    private assignVacantOrAbsentOpporentPoints(teamScoreA: LeagueTeamScore, scoringRules?: VacantOrAbsentOpponentScoring) {
-        if (scoringRules?.allowed) {
-            if (scoringRules.scoringType === "FORFEIT") {
-                // Team gets all the points
-                teamScoreA.games.forEach(ga => ga.pointsWon = this.pointsOnGameWin);
-                teamScoreA.series.pointsWon = this.pointsOnSeriesWin;
-            } else if (scoringRules.scoringType === "POINTS_WITHIN_AVG" && scoringRules.pointsWithinAverageConfig) {
-                let targetScore = 0;
-                teamScoreA.playerScores.forEach((ps) => {
-                    targetScore += ps.enteringHdcp;
-                    if (ps.hdcpSettingDay) {
-                        // TODO Refactor this to remove handicap calculator dependency when this gets moved to the backend
-                        targetScore += this.zeroHandicapCalculator.calculateAverge(ps.games);
-                    } else {
-                        targetScore += ps.enteringAverage;
-                    }
-                })
-                targetScore -= scoringRules.pointsWithinAverageConfig.pointsWithinTeamAverage;
-
-                teamScoreA.absentVacantHdcpGameTarget = targetScore;
-                teamScoreA.absentVacantHdcpSeriesTarget = targetScore * teamScoreA.games.length;
-
-                teamScoreA.games.forEach(ga => {
-                    if (ga.hdcpScore >= targetScore) {
-                        ga.pointsWon = this.pointsOnGameWin;
-                    }
-                });
-                if (teamScoreA.series.hdcpScore >= (targetScore * teamScoreA.games.length)) {
-                    teamScoreA.series.pointsWon = this.pointsOnSeriesWin;
-                }
-            } else {
-                console.error("Unable to assign points for team against absent or vacant ooponent due to invalid or missing config: ", scoringRules);
-                throw new Error("Unable to assign points for team against absent or vacant ooponent due to invalid or missing config.");
-            }
-        }
-        // If scoring is not allowed team will get 0 points
-    }
-
-    assignPoints(teamScoreA: TeamScore, teamScoreB: TeamScore) {
-        teamScoreA.games.forEach((ga: MatchupGameScore, i: number) => {
-            const gb = teamScoreB.games[i];
-            if (ga.hdcpScore == gb.hdcpScore) {
-                ga.pointsWon = this.pointsOnGameTie;
-                gb.pointsWon = this.pointsOnGameTie;
-            } else if (ga.hdcpScore > gb.hdcpScore) {
-                ga.pointsWon = this.pointsOnGameWin;
-            } else {
-                gb.pointsWon = this.pointsOnGameWin;
-            }
-        });
-        if (teamScoreA.series.hdcpScore == teamScoreB.series.hdcpScore) {
-            teamScoreA.series.pointsWon = this.pointsOnSeriesTie;
-            teamScoreB.series.pointsWon = this.pointsOnSeriesTie;
-        } else if (teamScoreA.series.hdcpScore > teamScoreB.series.hdcpScore) {
-            teamScoreA.series.pointsWon = this.pointsOnSeriesWin;
-        } else {
-            teamScoreB.series.pointsWon = this.pointsOnSeriesWin;
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Factories
-// ---------------------------------------------------------------------------------------------------------------------
-
-function selectHandicapCalculator(leagueScoringRules: LeagueScoringRules | undefined): HandicapCalculator {
-    const type = leagueScoringRules?.handicap?.type;
-    if (type) {
-        if (type === "NONE") {
-            return new ZeroHandicapCalculator();
-        } else if (type === "PCT_AVG_TO_TGT" && leagueScoringRules.handicap?.pctAvgToTargetConfig) {
-            const config = leagueScoringRules.handicap.pctAvgToTargetConfig;
-            return new PercentAverageToTargetHandicapCapculator(config.target, config.pctToTarget)
-        }
-    }
-    console.debug("Missing or incorrect handicap calcualtor config, returning Zero Handicap Calculator", leagueScoringRules?.handicap);
-    return new ZeroHandicapCalculator();
-}
-
-function selectPointsCalculator(leagueScoringRules: LeagueScoringRules | undefined): PointsCalculator {
-    const type = leagueScoringRules?.pointScoring?.matchupPointScoringRule;
-    if (type) {
-        if (type === "PPG_PPS" && leagueScoringRules.pointScoring?.ppgPpsMatchupPointScoringConfig) {
-            const config = leagueScoringRules.pointScoring.ppgPpsMatchupPointScoringConfig;
-            return new PpgPpsPointsCalculator(config.pointsPerGame, config.pointsPerGameOnTie, config.pointsPerSeries, config.pointsPerSeriesOnTie,
-                leagueScoringRules.pointScoring.vacantOpponentScoring, leagueScoringRules.pointScoring.absentOpponentScoring);
-        }
-    }
-    console.debug("Missing or incorrect League Points Calculator, returning O points assignment", leagueScoringRules?.pointScoring);
-    return new PpgPpsPointsCalculator(0, 0, 0, 0, undefined, undefined);
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Loops through leagues
-// ---------------------------------------------------------------------------------------------------------------------
+import { LeagueScoringRules } from "./league-setup-config";
+import { LeaguePlayer } from "./league-team-details";
+import { selectHandicapCalculator,selectPointsCalculator,type HandicapCalculator,type PointsCalculator } from "./scoring-rules";
+import { rollupTeamScoresAndPoints,calculateLeaguePlayerStats,gatherLeagueStatsAndLeaders } from "./league-totals";
+export {accumulateFrameScores, buildFrames} from "./frame-scoring";
+export {PpgPpsPointsCalculator} from "./scoring-rules";
 
 function calculateFrameScores(playerGame: TeamPlayerGameScore, player?: LeaguePlayer) {
 
@@ -402,7 +231,7 @@ export function assignScoresAndPoints(matchup: LeagueMatchup, scoringRules: Leag
         // Preserve a recorded per-game handicap (for example when an opponent lineup changes mid-series).
         // Fall back to the matchup-level team handicap for older data that does not provide one per game.
         matchup.opponent.scores.games.forEach((game) => {
-            if (!game.hdcp || game.hdcp === 0) {
+            if (!game.hasRecordedHandicap) {
                 game.hdcp = matchup.opponent?.teamHdcp ?? 0;
             }
             game.effectiveScratchScore = game.scratchScore;
@@ -433,187 +262,6 @@ export function assignScoresAndPoints(matchup: LeagueMatchup, scoringRules: Leag
         pointsLost += matchup.opponent.scores?.series.pointsWon ?? 0;
         matchup.pointsWonLost = [pointsWon, pointsLost];
     }
-}
-
-function rollupTeamScoresAndPoints(team: TrackedLeagueTeam) {
-    let pointsWon = 0;
-    let pointsLost = 0;
-    let teamScratch = 0;
-    let highGame = 0;
-    let highSeries = 0;
-    let lowGame: number = Number.MAX_SAFE_INTEGER;
-    let lowSeries: number = Number.MAX_SAFE_INTEGER;
-    team.matchups.forEach((matchup) => {
-        pointsWon += matchup.pointsWonLost[0];
-        pointsLost += matchup.pointsWonLost[1];
-        if (matchup.scores) {
-            const scores = matchup.scores;
-            teamScratch += scores.series.effectiveScratchScore;
-            if (scores.series.effectiveScratchScore > highSeries) {
-                highSeries = scores.series.effectiveScratchScore;
-            }
-            if (scores.series.effectiveScratchScore < lowSeries) {
-                lowSeries = scores.series.effectiveScratchScore;
-            }
-            scores.games.forEach((game) => {
-                if (game.effectiveScratchScore > highGame) {
-                    highGame = game.effectiveScratchScore;
-                }
-                if (game.effectiveScratchScore < lowGame) {
-                    lowGame = game.effectiveScratchScore;
-                }
-            })
-        }
-    })
-    team.pointsWonLost = [pointsWon, pointsLost];
-    team.teamStats = new TeamStats();
-    team.teamStats.scratchPins = teamScratch;
-    team.teamStats.highGame = highGame;
-    team.teamStats.highSeries = highSeries;
-    team.teamStats.lowGame = lowGame;
-    team.teamStats.lowSeries = lowSeries;
-}
-
-function recordSeriesOverAverage(best: LeagueAccolade, score: LeagueTeamPlayerScore, when: LeagueAccolade["when"]) {
-    if (score.hdcpSettingDay || score.enteringAverage <= 0 || !score.games.length || !score.games.every(playedGame)) return;
-    const baseline = score.enteringAverage * score.games.length;
-    const surplus = score.series.scratchScore - baseline;
-    if (surplus <= best.howMuch) return;
-    best.who = score.player ?? "UNKNOWN";
-    best.when = when;
-    best.howMuch = surplus;
-    best.description = [score.series.scratchScore, "-", baseline, "=", surplus].join(" ");
-}
-
-function calculateLeaguePlayerStats(team: TrackedLeagueTeam, hdcpCalculator: HandicapCalculator, bowlingDays: LeagueBowlingDays | undefined) {
-  team.roster.forEach((player) => {
-      const playerGames: TeamPlayerGameScore[][] = [];
-      team.matchups.forEach((matchup) => {
-          const games = matchup.scores?.playerScores.find(ps => ps.player == player.id);
-          if (games) {
-              playerGames.push(games.games);
-          }
-      })
-
-      const playerStats = new LeaguePlayerStats();
-      // Compute common game stats
-      calculatePlayerStats(playerGames, playerStats);
-
-      // Compute League Player Stats
-      if (playerStats.gameStats.average > 0 || player.carryOverStats) {
-          playerStats.leaguePinfall = playerStats.pinfall;
-          playerStats.leagueGames = playerStats.gameStats.count;
-          playerStats.leagueAverage = playerStats.gameStats.average;
-
-          // Handle carry over stats from previous half league season
-          if (player.carryOverStats) {
-              playerStats.leaguePinfall += player.carryOverStats.pins ?? 0;
-              playerStats.leagueGames += player.carryOverStats.games ?? 0;
-
-              if (playerStats.leagueGames > 0) {
-                  playerStats.leagueAverage = playerStats.leaguePinfall / playerStats.leagueGames;
-              }
-
-              if (player.carryOverStats.enteringHdcp && player.carryOverStats.enteringHdcp > 0) {
-                  playerStats.leagueHandicap = player.carryOverStats.enteringHdcp;
-              }
-          }
-      }
-      if (playerStats.leagueAverage > 0) {
-          playerStats.leagueHandicap = hdcpCalculator.calculateHandicap(playerStats.leagueAverage);
-          const gamesPerSeries = bowlingDays?.gamesPerWeek ?? 3; // Default 3
-          playerStats.averageBoosterSeries = Math.ceil(((Math.floor(playerStats.leagueAverage) + 1) * (playerStats.leagueGames + gamesPerSeries)) - playerStats.leaguePinfall);
-      }
-
-      const indGameOverAverage : LeagueAccolade = {type: "IND-GAME-OVER-AVERAGE", who: player.id ?? "UNKNOWN", when: undefined, howMuch: 0, description: ""};
-      const indSeriesOverAverage : LeagueAccolade = {type: "IND-SERIES-OVER-AVERAGE", who: player.id ?? "UNKNOWN", when: undefined, howMuch: 0, description: ""};
-      team.matchups.forEach((matchup) => {
-          const playerScore = matchup.scores?.playerScores.find(ps => ps.player == player.id);
-          if (playerScore?.enteringAverage) {
-              const enteringAvg = playerScore.enteringAverage;
-              playerScore.games.forEach((game) => {
-                  if (game.scratchScore - enteringAvg > indGameOverAverage.howMuch) {
-                      indGameOverAverage.howMuch = game.scratchScore - enteringAvg;
-                      indGameOverAverage.when = matchup.bowlDate;
-                      indGameOverAverage.description = String(game.scratchScore) + " - " + String(enteringAvg) + " = " + String(indGameOverAverage.howMuch);
-                  }
-              })
-              recordSeriesOverAverage(indSeriesOverAverage, playerScore, matchup.bowlDate);
-          }
-      })
-      if (indGameOverAverage.howMuch > 0) {
-          playerStats.bestGameOverAverage = indGameOverAverage;
-      }
-      if (indSeriesOverAverage.howMuch > 0) {
-          playerStats.bestSeriesOverAverage = indSeriesOverAverage;
-      }
-
-      player.playerStats = playerStats;
-  })
-}
-
-function gatherLeagueStatsAndLeaders(league: LeagueDetails) {
-    // "IND-SCRATCH-GAME" | "IND-SCRATCH-SERIES" | "TEAM-SCRATCH-GAME" | "TEAM-SCRATCH-SERIES" | "IND-HIGH-AVERAGE" | "IND-GAME-OVER-AVERAGE" | "IND-SERIES-OVER-AVERAGE";
-    const indScratchGame : LeagueAccolade = {type: "IND-SCRATCH-GAME", who: "", when: undefined, howMuch: 0, description: ""};
-    const indScratchSeries : LeagueAccolade = {type: "IND-SCRATCH-SERIES", who: "", when: undefined, howMuch: 0, description: ""};
-    const teamScratchGame : LeagueAccolade = {type: "TEAM-SCRATCH-GAME", who: "", when: undefined, howMuch: 0, description: ""};
-    const teamScratchSeries : LeagueAccolade = {type: "TEAM-SCRATCH-SERIES", who: "", when: undefined, howMuch: 0, description: ""};
-    const indHighAverage : LeagueAccolade = {type: "IND-HIGH-AVERAGE", who: "", when: undefined, howMuch: 0, description: ""};
-    const indGameOverAverage : LeagueAccolade = {type: "IND-GAME-OVER-AVERAGE", who: "", when: undefined, howMuch: 0, description: ""};
-    const indSeriesOverAverage : LeagueAccolade = {type: "IND-SERIES-OVER-AVERAGE", who: "", when: undefined, howMuch: 0, description: ""};
-
-    league.teams.forEach((team) => {
-        const teamId = team.id ?? "UNKNOWN";
-        team.matchups.forEach(matchup => {
-            if (matchup.scores) {
-                const bowlDate = matchup.bowlDate;
-                matchup.scores.games.forEach((teamGame) => {
-                    if (teamGame.scratchScore > teamScratchGame.howMuch) {
-                        teamScratchGame.who = teamId;
-                        teamScratchGame.when = bowlDate;
-                        teamScratchGame.howMuch = teamGame.scratchScore;
-                    }
-                })
-                if (matchup.scores.series.scratchScore > teamScratchSeries.howMuch) {
-                    teamScratchSeries.who = teamId;
-                    teamScratchSeries.when = bowlDate;
-                    teamScratchSeries.howMuch = matchup.scores.series.scratchScore
-                }
-
-                matchup.scores.playerScores.forEach((playerScore) => {
-                    const player = playerScore.player ?? "UNKNOWN";
-                    const hdcpSettingDay = playerScore.hdcpSettingDay;
-                    const enteringAverage = playerScore.enteringAverage;
-                    playerScore.games.forEach((game) => {
-                        if (game.scratchScore > indScratchGame.howMuch) {
-                            indScratchGame.who = player;
-                            indScratchGame.when = bowlDate;
-                            indScratchGame.howMuch = game.scratchScore;
-                        }
-                        if (!hdcpSettingDay && !game.blind && !game.vacant && (game.scratchScore - enteringAverage) > indGameOverAverage.howMuch) {
-                            indGameOverAverage.who = player;
-                            indGameOverAverage.when = bowlDate;
-                            indGameOverAverage.howMuch = game.scratchScore - enteringAverage;
-                            indGameOverAverage.description = String(game.scratchScore) + " - " + String(enteringAverage) + " = " + String(indGameOverAverage.howMuch);
-                        }
-                    });
-                    if (playerScore.series.scratchScore > indScratchSeries.howMuch) {
-                        indScratchSeries.who = player;
-                        indScratchSeries.when = bowlDate;
-                        indScratchSeries.howMuch = playerScore.series.scratchScore;
-                    }
-                    recordSeriesOverAverage(indSeriesOverAverage, playerScore, bowlDate);
-                })
-            }
-        });
-        team.roster.forEach((p) => {
-            if (p.playerStats && p.playerStats.gameStats.average > indHighAverage.howMuch) {
-                indHighAverage.who = p.id ?? "UNKNOWN";
-                indHighAverage.howMuch = p.playerStats.gameStats.average;
-            }
-        })
-    })
-    league.leagueAccolades.push(indScratchGame, indScratchSeries, teamScratchGame, teamScratchSeries, indGameOverAverage, indSeriesOverAverage, indHighAverage);
 }
 
 export function decorateLeagueDetails (league : LeagueDetails) :LeagueDetails {

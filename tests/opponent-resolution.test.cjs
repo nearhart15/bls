@@ -237,3 +237,20 @@ test("an incomplete frame isolates only its matchup", async () => {
   assert.equal(league.teams[0].matchups[0].scores, undefined);
   assert.equal(league.teams[0].matchups[1].resultsUnavailable, false);
 });
+
+test("a recorded zero overrides a positive matchup handicap", async () => {
+  const data = fixture();
+  data.team.matchups[0].opponent.scores.games[0].hdcp = 0;
+  const team = (await fetchFixture(data)).teams[0];
+  assert.deepEqual(team.matchups[0].opponent.scores.games.map(g => g.hdcp), [0,10,10]);
+  assert.deepEqual(team.pointsWonLost,[4,0]);
+});
+
+test("a missing opponent game leaves player scores intact without awarding points", async () => {
+  const data = fixture();
+  data.team.matchups[0].opponent.scores.games.pop();
+  const league = await fetchFixture(data);
+  assert.match(league.warnings[0], /incomplete opponent/);
+  assert.deepEqual(league.teams[0].pointsWonLost,[0,0]);
+  assert.equal(league.teams[0].roster[0].playerStats.gameStats.count,3);
+});

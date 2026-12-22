@@ -30,7 +30,7 @@ const chartThemes = {
     },
     cardinal: {
         light: tones("#ffffff", "#f6f6f7", "#202124", "#595b63", "#d9d9de", ["#9d2235", "#344967", "#006b63", "#915114", "#744085"]),
-        dark: tones("#202124", "#292a2e", "#ffffff", "#c9c9cf", "#48494f", ["#ff8897", "#a9cbff", "#79e2cc", "#ffca86", "#dfbaff"]),
+        dark: tones("#202124", "#292a2e", "#ffffff", "#c9c9cf", "#48494f", ["#e42b36", "#a9cbff", "#79e2cc", "#ffca86", "#dfbaff"]),
     },
     scoreboard: {
         light: tones("#ffffff", "#f5f7f1", "#16181b", "#545c55", "#cdd5c5", ["#456400", "#604189", "#006479", "#a52748", "#80511c"]),

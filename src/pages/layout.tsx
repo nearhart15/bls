@@ -1,4 +1,6 @@
-import DataQualityNotice from "./components/data-quality-notice";
+import {BowlerSelectionContext,type BowlerSelection} from "./components/home/current-bowler";
+import {useMyPlayer} from "./components/my-player";
+import {readStorage} from "./components/safe-storage";
 /*
  * Layout - glass nav + OLED shell (c) 2026
  */
@@ -17,17 +19,16 @@ import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
-const ThemeSelector = lazy(() => import("./components/theme-selector"));
+const DataQualityNotice = lazy(() => import("./components/data-quality-notice"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
 const Layout :FC = () => {
     const motion = useMotion();
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
-    const [utilitiesOpen, setUtilitiesOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
-    const isPlayerCompare = location.pathname === "/player/compare";
+    const isPlayerCompare = location.pathname === "/player/compare" || location.pathname === "/player/leaderboard";
     const linkedSource = new URLSearchParams(location.search).get("source");
     const isScoreLab = location.pathname === "/score-utils" || location.pathname === "/practice" || location.pathname === "/pinfall-input";
     const isFullLeagueInfo = location.pathname === "/beer-league" || location.pathname.startsWith("/beer-league/");
@@ -36,14 +37,19 @@ const Layout :FC = () => {
     // Website-only player links use an api-* id. Those profiles have no BinBin
     // counterpart, so showing the global source switch would only lead to an error.
     const isApiOnlyPlayer = location.pathname.startsWith("/player/api-");
-    const isApiLockedTeamCompare = location.pathname === "/team/compare" && new URLSearchParams(location.search).get("source") === "api";
-    const displayedSource = isApiLockedTeamCompare ? "api" : isPlayerCompare && (linkedSource === "api" || linkedSource === "frame") ? linkedSource : source;
+    const displayedSource = isPlayerCompare && (linkedSource === "api" || linkedSource === "frame") ? linkedSource : source;
     function changeDataSource(next: DataSource) {
         setSource(next);
         if (isPlayerCompare && next !== displayedSource) void navigate({pathname: location.pathname, search: "?source=" + next}, {replace: true});
     }
+    const [selection,selectBowler]=useState<BowlerSelection>();
+    const currentSelection=selection?.entry===location.key&&selection.source===source?selection.id:undefined;
+    const saved=useMyPlayer(source);
+    const fallback=useMyPlayer("frame");
+    const profile=/^\/player\/([^/]+)$/.exec(location.pathname)?.[1];
+    const target=profile&&!["leaderboard","compare","handicap"].includes(profile)?profile:currentSelection??saved?.playerId??readStorage("bls-home-bowler-"+source)??fallback?.playerId??"ne1";
     const isStudio = location.pathname.startsWith("/studio/");
-    const showDataSourceToggle = !isStudio && !isScoreLab && !isFullLeagueInfo && !isTeamLeagueData && !isFrameOnlyStatsPage && !isApiOnlyPlayer;
+    const showDataSourceToggle = location.pathname!=="/team/compare" && !isStudio && !isScoreLab && !isFullLeagueInfo && !isTeamLeagueData && !isFrameOnlyStatsPage && !isApiOnlyPlayer;
 
     const pageTitle = isFrameOnlyStatsPage ? "Handicap Guide" : location.pathname === "/player" ? "Players" : null;
 
@@ -79,32 +85,26 @@ const Layout :FC = () => {
                             <Nav.Link as={Link} eventKey="/beer-league" to="/beer-league" active={isFullLeagueInfo} aria-current={isFullLeagueInfo ? "page" : undefined}>Full League Info</Nav.Link>
                             <NavDropdown title="Stats" align="end" active={isStats} id="players-nav">
                                 <NavDropdown.Item as={Link} eventKey="/player" to="/player">Players</NavDropdown.Item>
-                                <NavDropdown.Item as={Link} eventKey="/studio" to="/studio/binbin/ne1">Stat Lab</NavDropdown.Item>
+                                <NavDropdown.Item as={Link} eventKey="/studio" to={isStudio?location.pathname+location.search:"/studio/"+(target.startsWith("api-")?"archive/":"binbin/")+encodeURIComponent(target)}>Stat Lab</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/leaderboard" to="/player/leaderboard">Leaderboard</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/compare" to="/player/compare">Player Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/team/compare" to="/team/compare">Team Compare</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/player/handicap" to="/player/handicap">Handicap Guide</NavDropdown.Item>
                             </NavDropdown>
-                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab}
-                                id="utilities-nav" show={utilitiesOpen} onToggle={setUtilitiesOpen}>
+                            <NavDropdown title="Utilities" className="bls-utilities" align="end" active={isScoreLab} id="utilities-nav">
                                 <NavDropdown.Item as={Link} eventKey="/score-utils" to="/score-utils">Series Chase</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/practice" to="/practice">Practice</NavDropdown.Item>
                                 <NavDropdown.Item as={Link} eventKey="/pinfall-input" to="/pinfall-input">Pinfall Data Input</NavDropdown.Item>
-                                <NavDropdown.Divider />
-                                {utilitiesOpen && <Suspense fallback={<span role="status">Loading themes…</span>}>
-                                    <ThemeSelector {...motion} />
-                                </Suspense>}
                             </NavDropdown>
+                            <Nav.Link as={Link} className="d-none d-lg-flex" eventKey="/settings" to="/settings" active={location.pathname === "/settings"}>Settings</Nav.Link>
                         </Nav>
                     </Navbar.Collapse>
                     {showDataSourceToggle && (
                         <div className="bls-header-sources" role="group" aria-label="Stats data source">
                             <DataSourceStatus source={displayedSource}/>
-                            {!isApiLockedTeamCompare && (
-                                <button type="button" onClick={() => { changeDataSource("frame"); }} aria-pressed={displayedSource === "frame"} title="Use stats calculated from BLS frame files">
+                            <button type="button" onClick={() => { changeDataSource("frame"); }} aria-pressed={displayedSource === "frame"} title="Use stats calculated from BLS frame files">
                                     BinBin Data
                                 </button>
-                            )}
                             <button type="button" onClick={() => { changeDataSource("api"); }} aria-pressed={displayedSource === "api"} title="Use stats imported from the bowling center website">
                                 A.B.C. Data
                             </button>
@@ -119,8 +119,8 @@ const Layout :FC = () => {
                     {isTeamLeagueData && <h1 className="visually-hidden">Team League Data</h1>}
                     {pageTitle && <header className="bls-page-header"><h1>{pageTitle}</h1></header>}
                     <PageErrorBoundary page={location.key + displayedSource}>
-                        <DataQualityNotice/>
-                        <Suspense fallback={<Loader/>}><Outlet/></Suspense>
+                        <Suspense fallback={null}><DataQualityNotice/></Suspense>
+                        <Suspense fallback={<Loader/>}><BowlerSelectionContext.Provider value={id=>{selectBowler({id,source,entry:location.key});}}><Outlet context={motion}/></BowlerSelectionContext.Provider></Suspense>
                     </PageErrorBoundary>
                 </main>
                 <Suspense fallback={null}>

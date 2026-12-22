@@ -61,3 +61,17 @@ test('missing and invalid schedule dates cannot become next or pending', () => {
     assert.equal(result.lastMatchup, null);
     assert.deepEqual(matchupSchedule([], moment('2026-11-09')), {nextMatchup: null, pendingMatchups: [], lastMatchup: null});
 });
+
+test("only a matching league final removes an unassigned extra date, preserving real fixtures", () => {
+    const {publishedMatchups} = load('src/pages/components/league/league-matchup-schedule.ts');
+    const last = {...matchup('2026-12-10'),week:14};
+    const extra = {...matchup('2026-12-17'),week:15,opponent:{teamId:"PENDING"},lanes:[0,0]};
+    const team = {number:18,name:"Pins Go Boom!",matchups:[last, extra]};
+    const sheet = {league:{week:14,totalWeeks:14,date:"12/10/2026"},standings:[{number:18,name:team.name}]};
+    assert.deepEqual(publishedMatchups(team,sheet),[last]);
+    assert.equal(team.matchups.length,2);
+    for (const update of [{date:"12/10/2025"},{totalWeeks:15}])
+        assert.deepEqual(publishedMatchups(team,{...sheet,league:{...sheet.league,...update}}),team.matchups);
+    for (const update of [{lanes:[1,2]},{opponent:{teamId:"real"}},{scores:{games:[{}],playerScores:[]}}])
+        assert.equal(publishedMatchups({...team,matchups:[last,{...extra,...update}]},sheet).length,2);
+});

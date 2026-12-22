@@ -2,45 +2,58 @@
  * Home — shout-outs, tighter leagues, current-season bowlers © 2026
  */
 
-import {Suspense, lazy, type FC} from "react";
+import { type FC } from "react";
 
 import NewsHighlights from "./components/news/news";
-import LeagueList from "./components/league/league-list";
-import PlayerList from "./components/player/player-list";
-import Loader from "./components/loader";
-
-const ApiPlayerList = lazy(async () => ({default: (await import("./components/player/api-player-screens")).ApiPlayerList}));
-import {useDataSource} from "./components/data-source";
+import { Link, useNavigate } from "react-router";
+import { usePlayerIndexData } from "./components/player/use-player-index-data";
+import { useDataSource } from "./components/data-source";
 import TodaysLanes from "./components/home/todays-lanes";
 import BowlerLaunchpad from "./components/home/bowler-launchpad";
+import HomeLayout from "./components/home/home-layout";
 import "../sass/bowler-launchpad.scss";
-
-const PINS_GO_BOOM = ["Nick", "Bindul", "Luke", "Brian"];
-const HOOKERS_AND_BOWL = ["Patrick", "Greg", "Ty", "Mark"];
-const REGULAR_BOWLERS = [...PINS_GO_BOOM, ...HOOKERS_AND_BOWL];
+import "../sass/club-home.scss";
 
 const Home: FC = () => {
-    const {source} = useDataSource();
-    return (
-        <>
-            <TodaysLanes/>
-            <BowlerLaunchpad compact/>
-            <div className="mb-3"><NewsHighlights shoutOuts /></div>
+  const { source } = useDataSource();
+  const navigate = useNavigate();
+  const { data } = usePlayerIndexData(source);
+  return (
+    <HomeLayout source={source}>
+      <TodaysLanes />
+      <BowlerLaunchpad compact />
 
-            {source === "api" ? (
-                <Suspense fallback={<Loader/>}><ApiPlayerList title="Beer League Bowlers" /></Suspense>
-            ) : (
-                <div className="row g-3">
-                    <div className="col-lg-5"><LeagueList /></div>
-                    <div className="col-lg-7 d-grid gap-3">
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={PINS_GO_BOOM} title="Pins Go Boom" />
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} includeFirstNames={HOOKERS_AND_BOWL} title="Hookers and Bowl" />
-                        <PlayerList defaultScope="current" lockScope showTrend={false} showRating={false} excludeFirstNames={REGULAR_BOWLERS} title="Subs" />
-                    </div>
-                </div>
-            )}
-        </>
-    );
+      <form
+        className="home-leagues card mb-3 p-3 d-flex flex-row flex-wrap gap-2 align-items-center"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void navigate(
+            "/player?q=" +
+              encodeURIComponent(
+                event.currentTarget.querySelector("input")?.value ?? "",
+              ),
+          );
+        }}
+      >
+        <input
+          name="q"
+          type="search"
+          className="form-control flex-grow-1"
+          style={{ width: 160 }}
+          aria-label="Search player directory"
+          placeholder="Search player directory"
+        />
+        <button className="btn btn-primary">Search</button>
+        <Link to="/player">
+          View all {source === "api" && data ? data.length + " " : ""}bowlers
+        </Link>
+      </form>
+      <div className="mb-3 home-news">
+        <NewsHighlights shoutOuts />
+      </div>
+    </HomeLayout>
+  );
 };
 
 export default Home;

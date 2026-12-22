@@ -1,5 +1,7 @@
+import {BowlerSelectionContext} from "./current-bowler";
 import {canonicalPlayerId} from "../../../data/player/api-identity";
-import {useId, useMemo, useRef, useState} from "react";
+import {useMyPlayer} from "../my-player";
+import {useContext,useId, useMemo, useRef, useState} from "react";
 import {ArrowRight, Bullseye, Calendar3, Search, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
@@ -12,10 +14,11 @@ import {bowlerSeasonPreview, bowlerTeamNames, currentBowlerSeason, findBowlers} 
 
 const averageFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
-function BowlerFinder({source, compact}: {source: DataSource; compact: boolean}) {
+function BowlerFinder({source, compact, preferred}: {source: DataSource; compact: boolean; preferred?: string}) {
     const {data, isLoading, error} = usePlayerIndexData(source);
+    const selectForLab=useContext(BowlerSelectionContext);
     const [query, setQuery] = useState("");
-    const [selectedId, setSelectedId] = useState(() => readStorage(`bls-home-bowler-${source}`));
+    const [selectedId, setSelectedId] = useState(() => preferred ?? readStorage(`bls-home-bowler-${source}`));
     const switcher = useRef<HTMLDetailsElement>(null);
     const inputId = useId();
     const resultsId = useId();
@@ -33,7 +36,8 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
 
     function choose(player: PlayerListEntry) {
         setSelectedId(player.id);
-        if (!player.id.startsWith("api-unresolved-")) writeStorage(`bls-home-bowler-${source}`, player.id);
+        selectForLab?.(player.id);
+        if (!preferred && !player.id.startsWith("api-unresolved-")) writeStorage(`bls-home-bowler-${source}`, player.id);
         if (compact) closeSwitcher();
     }
 
@@ -70,25 +74,18 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
         </form>
     );
 
-    const shortcuts = (
-        <nav className="bls-launchpad-shortcuts" aria-label="Explore bowling stats">
-            <Link to="/beer-league"><Trophy aria-hidden="true"/><span>League standings</span><ArrowRight aria-hidden="true"/></Link>
-            <Link to="/score-utils"><Bullseye aria-hidden="true"/><span>Chase a series</span><ArrowRight aria-hidden="true"/></Link>
-            <Link to="/player/compare"><span className="bls-launchpad-vs" aria-hidden="true">VS</span><span>Settle the rivalry</span><ArrowRight aria-hidden="true"/></Link>
-        </nav>
-    );
-
     if (compact) {
         return (
             <section className="bb-home" aria-labelledby="launchpad-title">
                 <div className="bb-home-tools">
+                    <Link to="/settings?open=player">My player</Link>
                     <span><Calendar3 aria-hidden="true"/>{season || "Season overview"}</span>
                     <details ref={switcher}
                         onToggle={event => {
                             if (event.currentTarget.open) event.currentTarget.querySelector("input")?.focus();
                         }}
                         onKeyDown={event => { if (event.key === "Escape") closeSwitcher(); }}>
-                        <summary><Search aria-hidden="true"/>Switch bowler</summary>
+                        <summary><Search aria-hidden="true"/>Change bowler</summary>
                         {finder}
                     </details>
                 </div>
@@ -100,7 +97,6 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
                         </div>
                         <Link to="/player" className="bb-home-action">Player directory <ArrowRight aria-hidden="true"/></Link>
                     </div>}
-                {shortcuts}
             </section>
         );
     }
@@ -133,15 +129,15 @@ function BowlerFinder({source, compact}: {source: DataSource; compact: boolean})
                     </dl>
                     {stats.games === 0 && <p className="bls-bowler-no-games">No games recorded this season. Your profile has the full story.</p>}
                     <Link className="bls-bowler-profile" to={`/player/${encodeURIComponent(selected.id)}`}>Open {selected.name}’s stats <ArrowRight aria-hidden="true"/></Link>
-                    <p className="bls-bowler-pass-note">Choose a bowler once. Jump back in next visit.</p>
+                    <p className="bls-bowler-pass-note">Set your default in Settings → My player.</p>
                 </> : <div className="bls-bowler-pass-empty"><Trophy aria-hidden="true"/><h2>Your next bragging right starts here.</h2><p>Pick a bowler to see their season at a glance.</p><Link to="/player">Explore the player directory <ArrowRight aria-hidden="true"/></Link></div>}
             </div>
-            {shortcuts}
         </section>
     );
 }
 
 export default function BowlerLaunchpad({compact = false}: {compact?: boolean}) {
     const {source} = useDataSource();
-    return <BowlerFinder key={source} source={source} compact={compact}/>;
+    const player = useMyPlayer(source);
+    return <BowlerFinder key={source + ":" + (player?.playerId ?? "")} source={source} compact={compact} preferred={player?.playerId}/>;
 }

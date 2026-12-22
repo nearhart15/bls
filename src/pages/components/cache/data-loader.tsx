@@ -23,16 +23,17 @@ export interface CachedFetcherReturn<T> {
     isLoading: boolean;
     error: unknown;
 }
-export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, category: string, key?:string): CachedFetcherReturn<T> {
+export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, category: string, key?:string, enabled=true): CachedFetcherReturn<T> {
     const contextCache = useContextCache();
     // Returning to the same key after a switch starts a distinct load.
-    const source = useMemo(() => ({category, key, contextCache}), [category, key, contextCache]);
+    const source = useMemo(() => ({category, key, contextCache, enabled}), [category, key, contextCache, enabled]);
     const [result, setResult] = useState<{source: typeof source; value: CachedFetcherReturn<T>}>();
     const noticeId = useId();
     const fetcherRef = useRef(fetcher);
     useEffect(() => { fetcherRef.current = fetcher; }, [fetcher]);
 
     useEffect(() => {
+        if (!source.enabled) return;
         let cancelled = false;
         const {category, key, contextCache} = source;
         async function load() {
@@ -60,5 +61,6 @@ export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, ca
         return () => { cancelled = true; reportDataQuality(noticeId, []); };
     }, [source, noticeId]);
 
+    if (!enabled) return {data:null,isLoading:false,error:null};
     return result?.source === source ? result.value : {data: null, isLoading: true, error: null};
 }

@@ -8,10 +8,10 @@ const playerIndex = load('src/pages/components/player/use-player-index-data.ts')
 
 function bowler(id, name, team) {
     const slice = {season: '2026 - 27', average: 190, games: 6, pinfall: 1140, highGame: 240, highSeries: 630, games200: 2};
-    return {id, name, appearanceSlices: [{...slice, teamName: team}], seasonSlices: [slice]};
+    return {id, name, appearanceSlices: [{...slice, teamName: team, teamId: team, leagueId: "league", leagueName: "League"}], seasonSlices: [slice]};
 }
 
-async function fixture(t, getResult) {
+async function fixture(t, getResult, extra = null) {
     const {dom, restoreDom} = createTestDom({url: 'https://example.test', pretendToBeVisual: true});
     const previousStorage = Object.getOwnPropertyDescriptor(global, 'localStorage');
     Object.defineProperty(global, 'localStorage', {configurable: true, value: dom.window.localStorage});
@@ -27,7 +27,8 @@ async function fixture(t, getResult) {
         return React.createElement(React.Fragment, null,
             React.createElement('button', {id: 'use-api', onClick: () => setSource('api')}, 'Use API'),
             React.createElement('button', {id: 'use-frame', onClick: () => setSource('frame')}, 'Use frame'),
-            React.createElement(BowlerLaunchpad));
+            React.createElement(load('src/pages/components/player-settings.tsx').default),
+            React.createElement(BowlerLaunchpad), extra);
     }
     const render = async () => act(async () => {
         root ??= createRoot(container);
@@ -47,7 +48,7 @@ async function fixture(t, getResult) {
         choices: () => [...container.querySelectorAll('.bls-bowler-choice')],
         profile: () => container.querySelector('.bls-bowler-profile'),
         search: async value => act(async () => {
-            const input = container.querySelector('input[type="search"]');
+            const input = container.querySelector('form input[type="search"]');
             Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(input, value);
             input.dispatchEvent(new dom.window.Event('input', {bubbles: true}));
         }),
@@ -102,4 +103,95 @@ test('loading, failed, and empty source states preserve directory access without
     await view.render();
     assert.match(view.container.querySelector('.bls-bowler-results').textContent, /No bowlers are available/);
     assert.equal(view.profile(), null);
+});
+
+test('My player filters teammates, updates Home and survives browsing, source changes and reload', async t => {
+    const frame = [bowler('amy', 'Amy', 'Blue'), bowler('lee', 'Lee', 'Red'), bowler('sam', 'Sam', 'Red')];
+    const api = [bowler('api-kim', 'Kim', 'Green'), bowler('api-sam', 'Sam Smith', 'Red!')];
+    const Practice = load('src/pages/practice.tsx').default;
+    const view = await fixture(t, source => ({data: source === 'api' ? api : frame}), React.createElement(Practice));
+    const find = selector => view.container.querySelector(selector);
+    const open = () => act(async () => {
+        const details = find('details.bls-appearance');
+        details.open = true;
+        details.dispatchEvent(new view.dom.window.Event('toggle'));
+    });
+    const change = (selector, value) => act(async () => {
+        const input = find(selector);
+        input.value = value;
+        input.dispatchEvent(new view.dom.window.Event('change', {bubbles: true}));
+    });
+    await open();
+    assert.equal(find('#my-player').disabled, true);
+    await change('#my-team', 'red');
+    assert.deepEqual([...find('#my-player').options].map(option => option.value), ['', 'lee', 'sam']);
+    await change('#my-player', 'sam');
+    assert.equal(view.profile().getAttribute('href'), '/player/sam');
+    assert.equal(find('#practice-player').value, 'sam');
+    await change('#practice-player', 'lee');
+    assert.equal(find('#practice-player').value, 'lee');
+    assert.equal(find('#my-player').value, 'sam');
+    await view.click(view.choices().find(button => button.textContent.includes('Amy')));
+    assert.equal(view.profile().getAttribute('href'), '/player/amy');
+    assert.equal(find('#my-source'), null);
+    await view.click(find('#use-api'));
+    assert.equal(view.profile().getAttribute('href'), '/player/api-sam');
+    assert.equal(find('#my-player').value, 'sam');
+    assert.equal(find('#practice-player').value, 'lee', 'explicit practice link keeps its player and source');
+    await view.click(find('#use-frame'));
+    await view.unmount();
+    await view.render();
+    await open();
+    assert.equal(view.profile().getAttribute('href'), '/player/sam');
+    await view.click(find('details.bls-appearance button'));
+    assert.equal(find('#my-team').value, '');
+    assert.equal(view.profile().getAttribute('href'), '/player/amy');
+    await view.click(find('#use-api'));
+    assert.equal(find('#my-player').value, '');
+});
+
+test('team matching keeps the newest appearance and resolves a surname initial only on the same team', () => {
+    const {playerTeams} = load('src/data/player/player-teams.ts');
+    const greg = bowler('gz', 'Greg Z', 'Hookers and Bowl');
+    greg.appearanceSlices.unshift({...greg.appearanceSlices[0], season:'2024 - 25', teamId:'old'});
+    const teams = playerTeams([greg], [
+        bowler('api-z', 'Greg Zick', 'Hookers & Bowl'),
+        bowler('api-w', 'Greg Wilson', 'Hookers & Bowl'),
+        bowler('other', 'Greg Zick', 'Blue'),
+    ]);
+    assert.equal(teams.length, 2);
+    const linked = teams[0].players.find(row => row.id === 'gz');
+    assert.equal(linked.pair.frame.teamId, 'Hookers and Bowl');
+    assert.equal(linked.pair.api.playerId, 'api-z');
+    assert.equal(teams[1].players[0].pair.frame, undefined);
+});
+
+test('ambiguous first names and substitutes stay separate', () => {
+    const {playerTeams} = load('src/data/player/player-teams.ts');
+    const teams = playerTeams([bowler('sam', 'Sam', 'Red'), bowler('joe', 'Joe', 'Red')], [
+        bowler('api-a', 'Sam Adams', 'Red'),
+        bowler('api-b', 'Sam Baker', 'Red'),
+        bowler('api-joe', 'Joe', 'Substitutes'),
+    ]);
+    assert.equal(teams.flatMap(team => team.players).length, 5);
+    assert.ok(teams.every(team => team.players.every(row => !row.pair.frame || !row.pair.api)));
+});
+
+test('home series picker shows the selected scores and returns to the latest night', async t => {
+    const {SeriesRecap} = load('src/pages/components/home/bowler-dashboard.tsx');
+    const series = [
+        {date:'2026-11-19', scores:[150,192,237]},
+        {date:'2026-11-05', scores:[240,170,174]},
+    ];
+    const {container,click} = await fixture(t, () => ({data:[]}), React.createElement(SeriesRecap,{series}));
+    const newer = container.querySelector('[aria-label="Newer series"]');
+    const older = container.querySelector('[aria-label="Older series"]');
+    const scores = () => [...container.querySelectorAll('.bb-home-latest dd')].map(node => Number(node.textContent));
+    assert.equal(newer.disabled,true);
+    await click(older);
+    assert.deepEqual(scores(),[240,170,174,584]);
+    assert.equal(older.disabled,true);
+    await click(container.querySelector('.bb-home-trend button'));
+    assert.deepEqual(scores(),[150,192,237,579]);
+    assert.equal(newer.disabled,true);
 });

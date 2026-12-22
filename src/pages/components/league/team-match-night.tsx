@@ -1,6 +1,6 @@
 import {useReplay} from "../replay";
 import {jumpToScoreboard} from "./jump-to-scoreboard";
-import {type FC, type ReactNode, useId, useRef, useState} from "react";
+import {type FC, type ReactNode, useEffect, useId, useState} from "react";
 import {Link} from "react-router";
 import moment from "moment";
 import {beerSheetFetcher, type BeerLeagueData} from "../../../data/league/beer-sheet";
@@ -41,10 +41,8 @@ function teamSnapshot(team: TrackedLeagueTeam, data: BeerLeagueData) {
 
 function GameMargins({margins, team, opponent}: {margins: number[]; team: string; opponent: string}) {
     const {step, controls} = useReplay(margins.length, 1400);
-    const [big, setBig] = useState(false);
-    const screen = useRef<HTMLDialogElement>(null);
     const scale = Math.max(1, ...margins.map(Math.abs));
-    const recap = <div className="bb-margins">
+    return <div className="bb-margins">
         <div>Handicap pin margin · {team} vs {opponent}</div>
         {margins.map((margin, i) => <div key={i} className="bb-margin" data-current={step === i + 1}>
             <span>G{i + 1}</span>
@@ -58,15 +56,6 @@ function GameMargins({margins, team, opponent}: {margins: number[]; team: string
         {step > 0 && <div role="status">Game {step} · {margins[step - 1] === 0 ? "Tie" :
             (margins[step - 1] > 0 ? team : opponent) + " by " + Math.abs(margins[step - 1]) + " with handicap"}</div>}
     </div>;
-    return <>
-        {!big && recap}
-        <button type="button" className="btn btn-sm btn-outline-primary mt-2"
-            onClick={() => { screen.current?.showModal(); setBig(true); }}>Big screen</button>
-        <dialog onClose={() => { setBig(false); }} ref={screen} className="bb-big-screen" aria-label="Match recap">
-            {big && recap}
-            <button type="button" className="btn btn-outline-primary" onClick={() => { screen.current?.close(); }}>Close</button>
-        </dialog>
-    </>;
 }
 
 function MatchGames({match, team, opponent}: {match: LeagueMatchup; team: string; opponent: string}) {
@@ -112,7 +101,7 @@ function PublishedBriefing(props: BriefingProps) {
 
 const TeamMatchNight: FC<TeamMatchNightProps> = props => {
     const custom = useDesign() !== undefined;
-    const needsSheet = props.leagueOngoing && (custom || !/^[1-9]\d*$/.test(props.team.currentRank.trim()));
+    const needsSheet = props.leagueOngoing;
     return needsSheet ? <PublishedBriefing {...props} custom={custom}/> : <TeamBriefing {...props} custom={custom}/>;
 };
 
@@ -142,12 +131,18 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
     const hasSchedule = team.matchups.some(matchup => matchup.scheduledDate?.isValid());
     const currentRank = team.currentRank.trim();
     const standing = snapshot?.standing;
+    useEffect(()=>{
+        if(!standing||!window.location.hash.includes("focus=record"))return;
+        const target=document.getElementById("record-note")??document.getElementById("team-record");
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"center"});
+    },[standing]);
     const rank = /^[1-9]\d*$/.test(currentRank) ? currentRank : snapshot ? <span>
         {snapshot.standing.place}
         <span className="visually-hidden">{snapshot.standing.division ? ` in ${snapshot.standing.division} division` : ""} as of {snapshot.date.format("MMM D, YYYY")}</span>
     </span> : "—";
     const jump = hasSchedule && <button type="button" className="bls-match-night-jump" onClick={jumpToScoreboard}>
-        Jump to current week <span aria-hidden="true">↓</span>
+        {pendingMatchups.length?"Pending result · W"+Math.max(...pendingMatchups.map(m=>m.week)):"Jump to current week"} <span aria-hidden="true">↓</span>
     </button>;
     const seasonStats = [
         ["Starting average", team.teamStats?.average],
@@ -159,7 +154,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
     ] as const;
 
     return <section className="bls-match-night" aria-labelledby={titleId}>
-        <header className="bls-match-night-heading">
+        <header tabIndex={-1} id="team-record" className="bls-match-night-heading">
             <div>
                 <p className="bls-match-night-kicker">{custom ? [`Team ${team.number}`, standing?.division, snapshot?.leagueName ?? league?.name].filter(Boolean).join("  /  ") : `Team briefing · #${team.number}`}</p>
                 <h2 id={titleId}>{team.name ?? "Your team"}</h2>
@@ -180,6 +175,22 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
             {snapshot && <Link to="/beer-league">Division standings <span aria-hidden="true">→</span></Link>}
             {jump}
         </div>}
+        {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
+            <p id="record-note" tabIndex={-1} className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
+                {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
+        <div className="d-flex flex-wrap gap-2 mb-2">
+            {[lastMatchup,nextMatchup].map((match,index)=>match && <button key={match.week} type="button" className="btn btn-outline-primary btn-sm" onClick={()=>{
+                jumpToScoreboard();
+                window.requestAnimationFrame(()=>{
+                    const target=document.querySelector<HTMLButtonElement>('[data-match-week="'+match.week+'"]');
+                    target?.click();
+                    window.requestAnimationFrame(()=>{
+                        target?.focus({preventScroll:true});
+                        target?.scrollIntoView({block:"center",behavior:"instant"});
+                    });
+                });
+            }}>{index===0?"Latest result":"Next match"} · W{match.week}</button>)}
+        </div>
         <div className="bls-match-night-grid">
             <article className="bls-match-night-fixture">
                 <div className="bls-match-night-fixture-top">
@@ -229,16 +240,14 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
         </div>
         {pendingMatchups.length > 0 && <p className="bls-match-night-pending" role="status">
             <strong>{custom && "BinBin · "}{pendingMatchups.length} {pendingMatchups.length === 1 ? "matchup awaiting results" : "matchups awaiting results"}</strong>
-            <span>{pendingMatchups[0].scheduledDate?.format("MMM D")}{pendingMatchups.length > 1 ? " – " + pendingMatchups[pendingMatchups.length - 1].scheduledDate?.format("MMM D, YYYY") : ", " + pendingMatchups[0].scheduledDate?.format("YYYY")}</span>
+            <span>W{pendingMatchups[0].week} · {pendingMatchups[0].scheduledDate?.format("MMM D")}{pendingMatchups.length > 1 ? " – " + pendingMatchups[pendingMatchups.length - 1].scheduledDate?.format("MMM D, YYYY") : ", " + pendingMatchups[0].scheduledDate?.format("YYYY")}</span>
         </p>}
         {custom && snapshot?.topSeries && <p className="bb-division-highlight">
             <span>Division high series with handicap</span> <strong>{statValue(snapshot.standing.highHandicapSeries)}</strong>
             <span>{team.name} · A.B.C. · {snapshot.date.format("MMM D")}</span>
         </p>}
         {custom && snapshot?.players && snapshot.players.length > 0 && <TeamSheetRoster number={team.number} players={snapshot.players} heading="A.B.C. season roster"/>}
-        {standing && (standing.won !== team.pointsWonLost[0] || standing.lost !== team.pointsWonLost[1] || standing.scratchPins !== team.teamStats?.scratchPins) &&
-            <p className="small text-warning-emphasis">Official A.B.C. record · {standing.won}–{standing.lost} · {standing.scratchPins?.toLocaleString()} scratch pins.
-                {" "}BinBin calculates {team.pointsWonLost.join("–")} · {team.teamStats?.scratchPins?.toLocaleString()} pins including team absence credits.</p>}
+
         {!custom && <dl className="bls-match-night-standing">
             <div><dt>Division</dt><dd>{team.division || "—"}</dd></div>
             <div><dt>Current rank</dt><dd>{rank}</dd></div>

@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {FullStatsGrid} from "../player/player-detail-tables";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
@@ -150,10 +151,12 @@ interface LeagueTeamRosterProps {
     leagueDetailsLoading: boolean;
 }
 const TeamRoster: FC<LeagueTeamRosterProps> = ({teamDetails, currentBreakpoint, leagueDetailsLoading}: LeagueTeamRosterProps) => {
-    const [playerDetailsDisplay, setPlayerDetailsDisplay] = useState<string | undefined>(undefined);
+    const preferred = useMyPlayer("frame");
+    const [manualId, setPlayerDetailsDisplay] = useState<string>();
+    const playerDetailsDisplay = manualId ?? teamDetails.roster.find(player => player.id === preferred?.playerId)?.id;
 
     const closePlayerDetails = () => {
-        setPlayerDetailsDisplay(undefined);
+        setPlayerDetailsDisplay("");
     }
 
     return (

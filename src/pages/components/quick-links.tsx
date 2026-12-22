@@ -1,12 +1,13 @@
 import "../../sass/feedback.scss";
 import {NavLink} from "react-router";
-import {BarChartLine, House, People, Trophy} from "react-bootstrap-icons";
+import {BarChartLine, Gear, House, People, Trophy} from "react-bootstrap-icons";
 
 const quickLinks = [
     {path: "/", title: "Home", Icon: House},
     {path: "/league", title: "Teams", Icon: People},
     {path: "/beer-league", title: "Standings", Icon: Trophy},
     {path: "/player", title: "Players", Icon: BarChartLine},
+    {path: "/settings", title: "Settings", Icon: Gear},
 ];
 
 export default function QuickLinks({onNavigate}: {onNavigate: () => void}) {

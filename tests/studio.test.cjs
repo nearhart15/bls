@@ -12,6 +12,13 @@ test("frame summaries exclude bonus balls and show missing spare opportunities",
   assert.equal(frameStats(perfect).strike, 100);
   assert.ok(Number.isNaN(frameStats(perfect).spare));
 });
+test("frame outcomes sum to all racks and conversion only counts attempts",()=>{
+  const spare=buildFrames([...Array(9).fill(["9","/"]),["9","/","9"]])[0];
+  const open=buildFrames(Array(10).fill(["8","-"]))[0];
+  const result=frameStats([...Array(16).fill(perfect[0]),...Array(4).fill(spare),...Array(7).fill(open)]);
+  assert.deepEqual([result.strikes,result.converted,result.opens,result.n,result.tries],[16,4,7,27,11]);
+  assert.equal(result.spare.toFixed(1),"36.4");
+});
 test("date filters include endpoints, count games separately and exclude incomplete series", () => {
   const games = Array.from({ length: 12 }, (_, i) => ({
     date: ["2026-01-01", "2026-01-08", "2026-01-29", "2026-02-05"][
@@ -61,6 +68,12 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
     settings = useTheme();
     return null;
   }
+  t.mock.method(load("src/pages/studio/identity.ts"), "useStudioIdentity", (_archive,id)=>({id,other:"choose"}));
+  let query;
+  function Location() {
+    query = new URLSearchParams(require("react-router").useLocation().search);
+    return null;
+  }
   const Studio = load("src/pages/studio/studio.tsx").default;
   const games = ["2025", "2026"].map((season, i) => ({
     season,
@@ -84,6 +97,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
         h(
           MemoryRouter,
           { initialEntries: ["/studio/binbin/a"] },
+          h(Location),
           h(
             Routes,
             null,
@@ -102,6 +116,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
   await act(async () =>
     buttons.find((b) => b.textContent === "Career").click(),
   );
+  assert.equal(query.get("period"), "Career");
   assert.equal(average(), "175.0");
   for (const design of designIds) {
     await act(async () => settings.chooseDesign(design));
@@ -118,4 +133,24 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
     buttons.find((b) => b.textContent === "Season").click(),
   );
   assert.equal(average(), "200.0");
+  await act(async () => buttons.find(b => b.textContent === "Custom").click());
+  assert.equal(query.get("period"), "Custom");
+  assert.equal(query.get("from"), "2026-09-01");
+  assert.equal(query.get("to"), "2026-09-01");
+  assert.equal(average(), "200.0");
+});
+
+test("race limits every bowler to ten games in playback order", () => {
+  const {lastTenPerBowler} = load("src/pages/studio/model.ts");
+  const games = Array.from({length:18}, (_,i)=>({id:"a",score:i}));
+  games.splice(10,0,{id:"b",score:99});
+  assert.deepEqual(lastTenPerBowler(games).map(g=>g.score),[8,9,99,10,11,12,13,14,15,16,17]);
+});
+
+test("histogram work scales linearly with comparison games", () => {
+  const {Histogram} = load("src/pages/studio/charts.tsx");
+  let reads=0;
+  const b=Array.from({length:1000},()=>({get score(){reads++;return 170;}}));
+  require("react-dom/server").renderToStaticMarkup(require("react").createElement(Histogram,{a:[{score:150,name:"A"}],b,rival:"Pool"}));
+  assert.ok(reads < 200*b.length);
 });

@@ -62,17 +62,6 @@ html[data-motion="System"] {
   .bls-attr-toast-events { animation: frame-stamp 160ms ease-out; }
 }
 @keyframes recap-light { from { opacity: .35; } to { opacity: 0; } }
-.bb-big-screen {
-  width: min(96vw, 75rem);
-  color: var(--bls-text);
-  background: var(--bls-surface);
-  border-radius: 1rem;
-  border: 1px solid var(--bls-border);
-  &::backdrop { background: rgb(0 0 0 / .75); }
-  .bb-margins { font-size: clamp(1.1rem, 3vw, 3rem); margin-bottom: 1rem; }
-  .bb-margin { grid-template-columns: 2em minmax(0,1fr) 3.5em; }
-  .bb-playback button { font-size: 1.1rem; }
-}
 .bb-rematch {
   font-size: .85rem;
   margin-block: .55rem;

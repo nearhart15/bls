@@ -27,6 +27,9 @@ import {TrackedLeagueTeam} from "../../../data/league/league-team-details";
 import type {LeagueDetails} from "../../../data/league/league-details";
 import {isNumeric} from "../../../data/utils/utils";
 
+import {beerSheetFetcher} from "../../../data/league/beer-sheet";
+import {useCachedFetcher} from "../cache/data-loader";
+import {publishedMatchups} from "./league-matchup-schedule";
 import Loader from "../loader";
 import {type Breakpoint} from "../ui-utils";
 import LeagueTeamRoster from "./league-team-roster";
@@ -69,11 +72,16 @@ interface LeagueTeamDetailsProps {
     children?: ReactNode;
 }
 const LeagueTeamDetails : FC<LeagueTeamDetailsProps> = ({leagueOngoing, leagueDetails, leagueDetailsLoading, currentBreakpoint, teamId}: LeagueTeamDetailsProps) => {
-    const teamDetails = leagueDetails?.teams.find(team => team.id === teamId) ?? null;
+    const team = leagueDetails?.teams.find(t => t.id === teamId);
+    const {data: sheet} = useCachedFetcher(beerSheetFetcher, "beer-sheet", undefined, leagueOngoing);
+    const matchups = team && publishedMatchups(team, leagueOngoing ? sheet ?? undefined : undefined);
+    const ended = team && matchups && matchups.length < team.matchups.length;
+    const teamDetails = ended ? Object.assign(new TrackedLeagueTeam(), team, {matchups}) : team;
 
     return <>
         {leagueDetailsLoading && <Loader/>}
         {teamDetails && <>
+            {ended && <p className="small text-body-secondary">A.B.C. finished this season in Week {sheet?.league?.week}. BinBin frame results may still be pending.</p>}
             <TeamMatchNight key={teamDetails.id} team={teamDetails} league={leagueDetails} leagueOngoing={leagueOngoing}>
                 <TeamStatGraph teamPosScores={buildTeamPositionScoreData(teamDetails)}/>
             </TeamMatchNight>

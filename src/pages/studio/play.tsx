@@ -1,5 +1,7 @@
+import {competitionRanks, descendingScore} from "../../data/player/ranking";
 import { useState, useEffect } from "react";
 import { type Game, type Deck, pct, unique, avg, sum } from "./model";
+import type {SeasonRoster} from "../../data/player/api-player-history";
 import type { Data } from "./charts";
 
 function Transport({
@@ -205,7 +207,9 @@ export function Leaves({ a, b, rival }: Data) {
     </article>
   );
 }
-export function Race({ games, id }: { games: Game[]; id: string }) {
+export function Race({ games, id, roster }: { games: Game[]; id: string; roster?: SeasonRoster }) {
+  const [playback, setPlayback] = useState(false);
+  const sheet = roster?.roster.length && !playback ? roster : undefined;
   const [step, set] = useState(0),
     [metric, choose] = useState("Pinfall");
   const dates = unique(games.map((g) => g.date));
@@ -216,16 +220,20 @@ export function Race({ games, id }: { games: Game[]; id: string }) {
     if (group) group.push(g);
     else groups.set(g.id, [g]);
   }
-  const rows = Array.from(groups, ([player, gs]) => {
+  const rows = (sheet ? sheet.roster.map(p => ({
+    id: p.id ?? p.team + ":" + p.name, name: p.name, count: p.games,
+    value: metric === "Pinfall" ? p.pins : p.pins / p.games,
+  })) : Array.from(groups, ([player, gs]) => {
     return {
       id: player,
       name: gs[0]?.name,
       value: metric === "Pinfall" ? sum(gs.map((g) => g.score)) : avg(gs),
       count: gs.length,
     };
-  })
+  }))
     .filter((p) => p.count)
-    .sort((x, y) => y.value - x.value || x.name.localeCompare(y.name));
+    .sort(descendingScore);
+  const ranks = competitionRanks(rows, p => p.value);
   const high = rows[0]?.value || 1;
   return (
     <article className="wide">
@@ -242,15 +250,20 @@ export function Race({ games, id }: { games: Game[]; id: string }) {
           <option>Average</option>
         </select>
       </div>
-      <p>
-        {dates[step]} · Night {step + 1} / {dates.length} · {rows.length}{" "}
-        recorded players · Cumulative scratch results, all game counts eligible.
-        Top ten plus the selected bowler. Official team standings use different
-        rules.
-      </p>
-      <Transport step={step} set={set} end={dates.length - 1} />
+      {roster && roster.roster.length > 0 && <div className="tools">
+        <button aria-pressed={!playback} onClick={() => { setPlayback(false); }}>Sheet rankings</button>
+        <button aria-pressed={playback} onClick={() => { setPlayback(true); }}>Archive playback</button>
+      </div>}
+      {sheet ? <p>{sheet.date} · {rows.length} rostered bowlers with at least one game.
+        Substitutes excluded. {metric === "Average" && "Ranked by pins divided by games."}
+        {!rows.some(row => row.id === id) && " Selected bowler is outside this roster."}</p> : <>
+        <p>{dates[step]} · Night {step + 1} / {dates.length} · {rows.length} recorded players.
+          Only recorded games count. Missing games can change these ranks.</p>
+        <Transport step={step} set={set} end={dates.length - 1} />
+      </>}
+      <p>Top ten plus the selected bowler. Individual scratch results.</p>
       <p aria-live="polite">
-        {rows[0].name} leads ·{" "}
+        {sheet ? "Sheet" : "Recorded games"} · {rows[0].name} leads ·{" "}
         {metric === "Pinfall"
           ? rows[0].value + " pins"
           : rows[0].value.toFixed(1) + " average"}
@@ -258,7 +271,7 @@ export function Race({ games, id }: { games: Game[]; id: string }) {
       <div className="race" style={{ height: Math.min(rows.length, 11) * 46 }}>
         {rows.map((p, i) => {
           if (i >= 10 && p.id !== id) return null;
-          const rank = rows.findIndex((r) => r.value === p.value) + 1;
+          const rank = ranks[i];
           return (
             <div
               key={p.id}

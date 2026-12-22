@@ -40,7 +40,7 @@ test('partial shared results are retried rather than cached as complete', async 
 
 test('deployment packaging retains runtime history and excludes source snapshots without deleting originals', t => {
     const dir = tempWorkspace(t), source = path.join(dir, 'public'), destination = path.join(dir, 'dist');
-    const files = ['theme-init.js', 'data/beer-league.json', 'data/beer-league-history/week.pdf', 'data/leaguesecretary-beer-history/fall-2025/week-01.json', 'data/leaguesecretary-beer-history/index.json', 'data/leaguesecretary-beer-history/player-history-index.json', 'data/leaguesecretary-beer-history/league-week-history.json', 'data/leaguesecretary-beer-history/players/pat.json'];
+    const files = ['theme-init.js', 'data/beer-league.json', 'data/beer-league-history/week.pdf', 'data/leaguesecretary-beer-history/fall-2025/week-01.json', 'data/leaguesecretary-beer-history/index.json', 'data/leaguesecretary-beer-history/player-history-index.json', 'data/leaguesecretary-beer-history/league-week-history.json', 'data/leaguesecretary-beer-history/season-roster.json', 'data/leaguesecretary-beer-history/players/pat.json'];
     for (const file of files) {fs.mkdirSync(path.dirname(path.join(source, file)), {recursive:true});fs.writeFileSync(path.join(source, file), file);}
     load('scripts/public-assets.ts').copyRuntimeAssets(source, destination);
     for (const file of files) {

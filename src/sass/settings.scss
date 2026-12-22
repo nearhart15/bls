@@ -1,0 +1,20 @@
+.bls-settings-page {
+    max-width: 38rem;
+    grid-template-columns: minmax(0, 1fr);
+
+    .bls-appearance {
+        padding: .5rem;
+        border: 1px solid var(--bb-line, var(--bs-border-color));
+        border-radius: 1rem;
+        background: var(--bb-surface, var(--bs-body-bg));
+    }
+    summary.dropdown-item {
+        padding: .5rem;
+        font-weight: 600;
+        white-space: normal;
+        .bls-theme-current { font-weight: 400; overflow-wrap: anywhere; }
+    }
+    .bls-mode-options label, .bls-design-choice, select { min-height: 44px; }
+    select { font-size: 1rem; }
+    legend { font-size: 1rem; color: inherit; margin-top: 0; }
+}

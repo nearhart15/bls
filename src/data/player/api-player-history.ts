@@ -1,3 +1,4 @@
+import {sharedLoad} from "../utils/shared-load";
 import {fetchJson} from "../utils/fetch-json";
 
 /* LeagueSecretary historical player trend data © 2026 */
@@ -64,6 +65,7 @@ export interface ApiHistoricalLeagueBowlerWeek {
     weekPins: number | null;
     weekSeries: number | null;
     weekScores: number[];
+    slots?: number[];
     handicap: number | null;
 }
 
@@ -91,6 +93,7 @@ type CompactLeagueBowler = [
 ];
 
 interface CompactHistoricalLeagueHistory {
+    slots?: Record<string, number[]>;
     version: 2;
     generatedAt: string;
     qualifyingTeam: string;
@@ -98,13 +101,27 @@ interface CompactHistoricalLeagueHistory {
     weeks: [date: string, week: number, bowlers: CompactLeagueBowler[]][];
 }
 
-export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v3";
-export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v3";
-export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v2";
-
-export function normalizeHistoricalPlayerName(name: string): string {
-    return name.toLocaleLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+export interface SeasonRoster {
+    season: string;
+    date: string;
+    roster: {id?: string; name: string; team: number; games: number; pins: number; nights: number[][]}[];
 }
+
+export function seasonRosterFetcher() {
+    return sharedLoad("season-roster-v2", "current", async () => {
+        const data = await fetchJson((import.meta.env.BASE_URL || "/") +
+            "data/leaguesecretary-beer-history/season-roster.json") as unknown as SeasonRoster;
+        if (!Array.isArray(data.roster)) throw new Error("Invalid season roster");
+        return data;
+    });
+}
+
+export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index-v6";
+export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v6";
+export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v5";
+
+import {normalizePlayerName as normalizeHistoricalPlayerName} from "../league/beer-sheet";
+export {normalizeHistoricalPlayerName};
 
 export function findHistoricalPlayer(data: ApiPlayerHistoryIndexFile, playerName: string, teamName?: string): ApiHistoricalPlayerIndexEntry | null {
     const normalized = normalizeHistoricalPlayerName(playerName);
@@ -148,6 +165,7 @@ export function expandHistoricalLeagueHistory(data: CompactHistoricalLeagueHisto
                 weekPins,
                 weekSeries,
                 weekScores,
+                slots: data.slots?.[date + ":" + data.players[playerIndex]],
                 handicap,
             })),
         })),

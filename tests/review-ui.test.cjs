@@ -77,7 +77,7 @@ async function pinfall(){
  window.HTMLCanvasElement.prototype.getContext=()=>({drawImage(){draws++},fillRect(){},strokeRect(){},fillText(){}});
  const Input=load('src/pages/pinfall-input.tsx').default;
  await act(async()=>root.render(h(Input,{key:'guest'})));
- await click('Enter scores without a token');
+ await click('Enter scores');
  assert.ok(select('#pinfall-league'));
  assert.equal(select('[type=password]'),null);
  const field=i=>document.querySelectorAll('select')[i];

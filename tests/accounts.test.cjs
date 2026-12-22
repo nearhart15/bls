@@ -39,10 +39,13 @@ test("guest choices survive reload without changing production preferences", asy
     await guest.store.initialize();
     assert.equal(guest.store.getProfile(), "Guest");
     guest.storage.writeStorage("bls-design", "clubhouse");
+    const choice = JSON.stringify({leagueId:"league", teamId:"red", playerId:"sam"});
+    guest.storage.writeStorage("bls-my-player-frame", choice);
     assert.equal(localStorage.getItem("bls-design"), "classic");
     const reload = boot();
     await reload.store.initialize();
     assert.equal(reload.storage.readStorage("bls-design"), "clubhouse");
+    assert.equal(reload.storage.readStorage("bls-my-player-frame"), choice);
 });
 
 test("signed-in settings use the Firebase UID, exclude other data and retry a failed save", async t => {
@@ -68,8 +71,10 @@ test("signed-in settings use the Firebase UID, exclude other data and retry a fa
     assert.equal(storage.readStorage("bls-design"), "scoreboard");
     storage.writeStorage("bls-theme", null);
     storage.writeStorage("bls-home-bowler-frame", "123");
+    const choice = JSON.stringify({leagueId:"beer-league-api", teamId:"beer-team-2", playerId:"api-2-kim-0"});
+    storage.writeStorage("bls-my-player-api", choice);
     await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(calls.at(-1), {"bls-design":"scoreboard", "bls-home-bowler-frame":"123"});
+    assert.deepEqual(calls.at(-1), {"bls-design":"scoreboard", "bls-home-bowler-frame":"123", "bls-my-player-api":choice});
     assert.equal(localStorage.getItem("bb-preview-Guest"), null);
     reject = true;
     storage.writeStorage("bls-motion", "Reduced");
@@ -121,6 +126,91 @@ test("an unresponsive Google popup releases the sign-in button", async t => {
     t.mock.timers.tick(60000);
     assert.match(store.getStatus(), /Try again/);
 });
+
+test("BinBin portrait order saves to the account, survives a reload and resets", async t => {
+    browser(t);
+    const {createTestDom} = require("./dom-fixture.cjs");
+    const {dom, restoreDom} = createTestDom({pretendToBeVisual:true});
+    const React = require("react");
+    const {act} = React;
+    const {createRoot} = require("react-dom/client");
+    const media = {matches:true, addEventListener() {}, removeEventListener() {}};
+    dom.window.matchMedia = query => {
+        assert.equal(query, "(max-width: 767px) and (orientation: portrait)");
+        return media;
+    };
+    let saved = {};
+    mockFirebase(t, {async preferences() {
+        return {saved, async save(values) { saved = values; }};
+    }});
+    const {store} = boot();
+    const Layout = load("src/pages/components/home/home-layout.tsx").default;
+    const root = createRoot(document.getElementById("root"));
+    t.after(async () => { await act(async () => root.unmount()); restoreDom(); });
+    const {PanelSettings} = load("src/pages/components/home/home-layout.tsx");
+    const h = React.createElement;
+    const render = async source => act(async () => root.render(h(React.Fragment, null,
+        h(Layout, {source}, "Home"), h("section", {id:"settings"}, h(PanelSettings, {source})))));
+    const homeSettings = () => document.querySelector("#settings");
+    const grid = () => document.querySelector(".home-portrait");
+    const click = async name => act(async () => {
+        const button = [...document.querySelectorAll("button")].find(el =>
+            el.getAttribute("aria-label") === name || el.textContent.trim() === name);
+        assert.ok(button, name);
+        button.click();
+    });
+    await render("frame");
+    assert.equal(grid(), null);
+    assert.equal(homeSettings().childElementCount, 0);
+    await store.initialize();
+    await render("api");
+    assert.equal(grid(), null);
+    assert.equal(homeSettings().childElementCount, 0);
+    await render("frame");
+    await click("Arrange panels");
+    assert.equal(grid().textContent, "Home");
+    assert.equal(homeSettings().textContent.trim(), "Arrange panels");
+    const rows = [...document.querySelectorAll(".modal li")];
+    rows.forEach((row, i) => {
+        row.getBoundingClientRect = () => new dom.window.DOMRect(0, i * 52, 320, 52);
+    });
+    const handle = rows[1].querySelector("button");
+    const pointer = async (type, y) => act(async () => {
+        const event = new dom.window.MouseEvent(type, {bubbles:true, clientX:290, clientY:y, button:0});
+        Object.defineProperty(event, "isPrimary", {value:true});
+        handle.dispatchEvent(event);
+    });
+    await pointer("pointerdown", 78);
+    await pointer("pointermove", 65);
+    await pointer("pointermove", 26);
+    await pointer("pointerup", 26);
+    // The pointer sensor suppresses the synthetic click immediately following a drop.
+    await act(async () => new Promise(resolve => setTimeout(resolve, 80)));
+    assert.equal(document.querySelector(".modal li").textContent, "Bowler & season stats");
+    await click("Save");
+    assert.match(saved["bls-home-order-frame"], /^bowler,lanes,/);
+    assert.equal(localStorage.getItem("bls-home-order-frame"), null);
+    const otherDevice = boot();
+    await otherDevice.store.initialize();
+    assert.equal(otherDevice.storage.readStorage("bls-home-order-frame"), saved["bls-home-order-frame"]);
+    media.matches = false;
+    await render("frame");
+    assert.equal(grid(), null);
+    assert.equal(homeSettings().childElementCount, 0);
+    media.matches = true;
+    await render("api");
+    assert.equal(grid(), null);
+    assert.equal(homeSettings().childElementCount, 0);
+    await render("frame");
+    assert.equal(grid().style.getPropertyValue("--order-bowler"), "0");
+    await click("Arrange panels");
+    await click("Reset");
+    await click("Save");
+    assert.equal(saved["bls-home-order-frame"], undefined);
+    const reload = boot();
+    await reload.store.initialize();
+    assert.equal(reload.storage.readStorage("bls-home-order-frame"), null);
+});
 test("startup falls back to guest settings and ignores a late authentication result", async t => {
     browser(t);
     let finish;
@@ -138,4 +228,20 @@ test("startup falls back to guest settings and ignores a late authentication res
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(store.getProfile(),"Guest");
     assert.equal(reads,0);
+});
+
+test("a stale tab only submits changed settings, including explicit clears", async t => {
+    browser(t);
+    const changes=[];
+    mockFirebase(t, {async preferences(){
+        return {saved:{"bls-theme":"dark","bls-motion":"Reduced"}, async save(values,keys){
+            changes.push(keys.map(k=>[k,values[k]]));
+        }};
+    }});
+    const {store,storage}=boot();
+    await store.initialize();
+    storage.writeStorage("bls-data-source","api");
+    storage.writeStorage("bls-theme",null);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(changes,[[["bls-data-source","api"]],[["bls-theme",undefined]]]);
 });

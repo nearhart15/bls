@@ -1,3 +1,4 @@
+import {useMyPlayer} from "../my-player";
 import {mergeStats} from "../../../data/player/merge-stats";
 /*
  * Handicap guide - expected stats vs an optional bowler
@@ -207,7 +208,8 @@ const SCOPE_OPTIONS: {id: HdcpScope; label: string; hint: string}[] = [
 ];
 
 const HandicapGuide: FC = () => {
-    const [playerId, setPlayerId] = useState("");
+    const preferred = useMyPlayer("frame");
+    const [manualId, setPlayerId] = useState<string>();
     const [scope, setScope] = useState<HdcpScope>("current-season");
 
     const listFetcher = useCallback(() => buildFullPlayerList(), []);
@@ -218,6 +220,7 @@ const HandicapGuide: FC = () => {
         return rows;
     }, [list]);
 
+    const playerId = manualId ?? players.find(player => player.id === preferred?.playerId)?.id ?? "";
     const detailFetcher = useCallback(async () => {
         if (!playerId) {
             return {player: emptyPlayer, careerStats: null} as unknown as AggregatedPlayerData;
@@ -238,10 +241,13 @@ const HandicapGuide: FC = () => {
 
     const automatic = playerId && scoped && scoped.stats.gameStats.count > 0
         ? handicapForAverage(scoped.stats.gameStats.average) : undefined;
-    const [slider, setSlider] = useState({scoped, pins: automatic ?? 36});
+    const [slider, setSlider] = useState({scoped, pins: automatic ?? 17, average:automatic==null?"191.80":String(scoped?.stats.gameStats.average.toFixed(2))});
     if (slider.scoped !== scoped) {
-        setSlider({scoped, pins: automatic ?? slider.pins});
+        setSlider({scoped, pins: automatic ?? slider.pins,average:automatic==null?slider.average:String(scoped?.stats.gameStats.average.toFixed(2))});
     }
+    const [reverse,setReverse]=useState(false);
+    const valid=Boolean(slider.average.trim())&&Number(slider.average)>=0&&Number(slider.average)<=300;
+    const showResult=valid||(reverse&&!slider.average);
     const hdcp = slider.pins;
     const expected = useMemo(() => predictHandicapStats(hdcp), [hdcp]);
 
@@ -249,7 +255,7 @@ const HandicapGuide: FC = () => {
     const showActual = Boolean(actual);
     const missingScope = Boolean(playerId && !isLoading && !scoped);
     const playerHdcp = actual?.hdcp;
-    const playerAvg = actual?.avg;
+    const playerAvg = scoped?.stats.gameStats.average;
 
     const tile = (key: StatKey, label: string, compareActual = true) => (
         <Tile
@@ -276,16 +282,22 @@ const HandicapGuide: FC = () => {
                         House rule: drop the average decimal, take 90% of the difference from 210, then drop the handicap decimal.
                         A 191.80 average therefore posts a 17 handicap.
                     </p>
-                    <div className="bls-hdcp-hero mb-3 text-center">
+                    <label htmlFor="direct-average">Scratch average</label>
+                    <div className="input-group mb-2"><input id="direct-average" className="form-control" type="number" min="0" max="300" step="any" value={slider.average}
+                        onChange={e=>{const average=e.target.value;setReverse(false);setSlider({scoped,average,pins:average&&e.target.validity.valid?handicapForAverage(Number(average)):slider.pins});}}/>
+                    <button className="btn btn-outline-primary" disabled={automatic==null||playerAvg==null} onClick={()=>{if(automatic!=null&&playerAvg!=null)setSlider({scoped,average:playerAvg.toFixed(2),pins:automatic});}}>Use my average</button></div>
+                    {!playerId && <small>Select a bowler below to use their average.</small>}
+                    {!showResult?<p role="status">Enter an average from 0 to 300.</p>:<div className="bls-hdcp-hero mb-3 text-center">
                         <div className="bls-hdcp-hero-num tabular-nums">{hdcp}</div>
                         <div className="bls-hdcp-hero-lbl">Handicap pins</div>
                         <div className="bls-hdcp-hero-sub">
-                            floor(0.90 x (210 - {expected.avg})) = {hdcp}
+                            {slider.average && <>{slider.average} → {Math.floor(Number(slider.average))} · </>}floor(0.90 × max(0, 210 − {slider.average?Math.floor(Number(slider.average)):expected.avg})) = {hdcp}
                             {selectedName && playerAvg != null ? ` | ${selectedName} ${playerAvg.toFixed(2)} scratch` : ""}
                             {scoped?.leagueHdcp != null ? ` | card ${scoped.leagueHdcp}` : ""}
                             {scoped && scoped.label !== "career" ? ` | ${scoped.label}` : ""}
                         </div>
-                    </div>
+                    </div>}
+                    <details onToggle={e=>{setReverse(e.currentTarget.open);}}><summary>Reverse lookup by handicap</summary>
                     <Form.Label htmlFor="hdcp-slider" className="visually-hidden">Handicap</Form.Label>
                     <Form.Range
                         id="hdcp-slider"
@@ -293,13 +305,13 @@ const HandicapGuide: FC = () => {
                         max={MAX_HANDICAP}
                         step={1}
                         value={hdcp}
-                        onChange={(e) => { setSlider({scoped, pins: normalizeHandicap(Number(e.target.value))}); }}
+                        onChange={(e) => { setReverse(true);setSlider({scoped,average:"", pins: normalizeHandicap(Number(e.target.value))}); }}
                     />
                     <div className="d-flex justify-content-between text-body-secondary fs-sm mb-3">
                         <span>0 hdcp / 210 avg</span>
                         <span>{MAX_HANDICAP} hdcp / 0 avg</span>
                     </div>
-                    <Form.Label htmlFor="hdcp-player">Compare a bowler</Form.Label>
+                    </details><Form.Label htmlFor="hdcp-player">Compare a bowler</Form.Label>
                     <Form.Select
                         id="hdcp-player"
                         className="mb-3"
@@ -350,7 +362,7 @@ const HandicapGuide: FC = () => {
                 </CardBody>
             </Card>
 
-            <Group title="Handicap math">
+            {showResult&&<><Group title="Handicap math">
                 {tile("avg", "Representative book average")}
                 {tile("hdcp", "Whole-pin handicap")}
                 {tile("hdcpGame", "Expected hdcp game")}
@@ -406,7 +418,7 @@ const HandicapGuide: FC = () => {
             </Group>
             <p className="text-body-secondary fs-sm">
                 Scorecard-frame milestones use finalized frame totals, including strike and spare bonuses, and average only games that reached the milestone.
-            </p>
+            </p></>}
         </div>
     );
 };

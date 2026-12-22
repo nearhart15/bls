@@ -1,4 +1,4 @@
-import {PairBars} from "./comparison-ui";
+import {useMyPlayer} from "../my-player";
 import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
 import {ArrowLeftRight, ArrowRight, Check2, Copy, LightningChargeFill} from "react-bootstrap-icons";
@@ -12,7 +12,7 @@ const numberFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
 
 export function useRivalryMatchup(rows: RivalBowler[], source: DataSource, scope?: Scope) {
     const [params, setParams] = useSearchParams();
-    const [savedId] = useState(() => readStorage("bls-home-bowler-" + source));
+    const savedId = useMyPlayer(source)?.playerId ?? readStorage("bls-home-bowler-" + source);
     const requestedA = params.get("a"), requestedB = params.get("b");
     const pair = useMemo(() => resolveRivalry(rows, requestedA, requestedB, savedId), [rows, requestedA, requestedB, savedId]);
     const sharePath = buildRivalryPath(source, pair.a?.id ?? "", pair.b?.id, scope);
@@ -39,6 +39,10 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
 }) {
     const {a, b, suggestions, choose, swap, sharePath} = matchup;
     const fieldId = useId();
+    function picker(side:"a"|"b"){
+        const selected=side==="a"?a:b;
+        return <RivalPicker key={side+":"+sharePath} id={fieldId+"-"+side} label={side==="a"?"Your bowler":"The challenger"} selected={selected} exclude={side==="b"?a?.id:undefined} rows={rows} choose={id=>{choose(side,id);}}/>;
+    }
     const linkInput = useRef<HTMLInputElement>(null);
     const [copyState, setCopyState] = useState<{path: string; result: "copied" | "manual"} | null>(null);
     const currentCopy = copyState && copyState.path === sharePath ? copyState.result : null;
@@ -58,17 +62,9 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             <span className="bls-rivalry-source">{source === "api" ? "A.B.C. Data" : "BinBin Data"}<small>{scopeLabel}</small></span>
         </header>
         <div className="bls-rivalry-pickers">
-            <div><label htmlFor={fieldId + "-a"}>Your bowler</label>
-                <select id={fieldId + "-a"} value={a?.id ?? ""} disabled={!a} onChange={event => { choose("a", event.target.value); }}>
-                    {!a && <option value="">No recorded games in this scope</option>}
-                    {rows.filter(row => row.games > 0).map(row => <option value={row.id} key={row.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
-                </select></div>
+            {picker("a")}
             <button className="bls-rivalry-swap" type="button" aria-label="Swap bowlers" disabled={!a || !b} onClick={swap}><ArrowLeftRight aria-hidden="true"/></button>
-            <div><label htmlFor={fieldId + "-b"}>The challenger</label>
-                <select id={fieldId + "-b"} value={b?.id ?? ""} disabled={!b} onChange={event => { choose("b", event.target.value); }}>
-                    {!b && <option value="">Another bowler needs recorded games</option>}
-                    {rows.filter(row => row.games > 0).map(row => <option value={row.id} key={row.id} disabled={row.id === a?.id}>{row.name}{row.teamName ? " · " + row.teamName : ""}</option>)}
-                </select></div>
+            {picker("b")}
         </div>
         {matchup.selectionAdjusted && <p className="bls-rivalry-method" role="status">Some linked bowlers are unavailable in this scope. Showing an available matchup.</p>}
         {a && suggestions.length > 0 ? <div className="bls-rivalry-suggestions">
@@ -82,11 +78,7 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             </button>)}</div>
             <p className="bls-rivalry-method">Based on recorded averages, not a prediction. Game counts show the sample behind each number.</p>
         </div> : <p className="bls-rivalry-method" role="status">{a ? rows.filter(row => row.games > 0).length < 2 ? "A comparison needs two bowlers with recorded games in this scope." : "Not enough recorded averages to suggest a rival in this scope. You can still choose another bowler." : source === "api" ? "The current league sheet has no bowlers with recorded games yet." : "No recorded games in this scope yet. Choose another season or league below."}</p>}
-        {a && b && <div className="bb-faceoff">
-            <div>A · {a.name} · {a.average == null ? "—" : numberFormat.format(a.average)}</div>
-            <PairBars a={a.average ?? null} b={b.average ?? null}/>
-            <div>B · {b.name} · {b.average == null ? "—" : numberFormat.format(b.average)}</div>
-        </div>}
+        {a && b && <AverageComparison a={a} b={b}/>}
         {a && b && <div className="bls-rivalry-share">
             <p><strong>{a.name} <span>vs.</span> {b.name}</strong><small>Your detailed comparison is ready below.</small></p>
             <button type="button" onClick={() => { void copyLink(); }}>{currentCopy === "copied" ? <Check2 aria-hidden="true"/> : <Copy aria-hidden="true"/>}{currentCopy === "copied" ? "Link copied" : "Copy matchup link"}</button>
@@ -94,4 +86,48 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             <span className="visually-hidden" role="status">{currentCopy === "copied" ? "Link copied" : currentCopy === "manual" ? "Select and copy the matchup link below." : ""}</span>
         </div>}
     </section>;
+}
+
+export function AverageComparison({a,b}: {a:RivalBowler; b:RivalBowler}) {
+    const average = (p:RivalBowler) => p.average != null && Number.isFinite(p.average) && p.average >= 0
+        ? Math.round(p.average * 10) / 10 : null;
+    const left = average(a), right = average(b);
+    const scale = Math.max(1, left ?? 0, right ?? 0);
+    const gap = left == null || right == null ? null : Math.round((left - right) * 10) / 10;
+    const leader = gap == null || gap === 0 ? null : gap > 0 ? a : b;
+    const label = (p:RivalBowler) => a.name === b.name ? p.name + " (" + (p === a ? "A" : "B") + ")" : p.name;
+    return <section className="bls-average-duel" aria-label="Scoring averages">
+        <div className="bls-average-heading">
+            <strong>Average per game</strong>
+            <span role="status">{gap == null ? "Comparison unavailable" : !leader ? "Tied at displayed precision" :
+                label(leader) + " leads by " + numberFormat.format(Math.abs(gap)) + (Math.abs(gap) === 1 ? " pin" : " pins")}</span>
+        </div>
+        {[a,b].map(player => {
+            const score = average(player);
+            return <div key={player.id} className="bls-average-row" data-leading={leader === player}>
+                <span>{label(player)}</span>
+                <strong>{score == null ? "—" : numberFormat.format(score)}</strong>
+                <div aria-hidden="true"><i style={{width: (score ?? 0) / scale * 100 + "%"}}/></div>
+            </div>;
+        })}
+    </section>;
+}
+
+function RivalPicker({id,label,selected,exclude,rows,choose}:{id:string;label:string;selected?:RivalBowler|null;exclude?:string;rows:RivalBowler[];choose:(id:string)=>void}){
+    const [term,filter]=useState("");
+    const available=rows.filter(row=>row.games>0);
+    const name=(row:RivalBowler)=>row.name+(row.teamName?" · "+row.teamName:"");
+    const matches=available.filter(row=>name(row).toLowerCase().includes(term.trim().toLowerCase()));
+    const choices=matches.filter(row=>row.id!==exclude);
+    return <div>
+        <label htmlFor={id}>{label}</label>
+        <input type="search" className="form-control mb-1" aria-label={"Search "+label.toLowerCase()} placeholder="Find by name or team" value={term} onChange={e=>{filter(e.target.value);}} onKeyDown={e=>{if(e.key==="Escape")filter("");if(e.key==="Enter"&&term.trim()&&choices.length===1){choose(choices[0].id);filter("");}}}/>
+        {term.trim()?<>
+            <small role="status">{choices.length} available{matches.length>choices.length?" · Already selected on the other side":""}</small>
+            <div style={{maxHeight:205,overflowY:"auto"}}>{choices.map(row=><button className="btn text-start w-100" key={row.id} onClick={()=>{choose(row.id);filter("");}}>{name(row)}</button>)}</div>
+        </>:<select id={id} value={selected?.id??""} disabled={!selected} onChange={e=>{choose(e.target.value);}}>
+            {!selected&&<option value="">{exclude?"Another bowler needs recorded games":"No recorded games in this scope"}</option>}
+            {available.map(row=><option key={row.id} value={row.id} disabled={row.id===exclude}>{name(row)}</option>)}
+        </select>}
+    </div>;
 }
