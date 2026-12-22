@@ -19,6 +19,7 @@ import {DataSourceStatus} from "./components/data-source-status";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
+const PageScene = lazy(() => import("./components/page-scene"));
 const DataQualityNotice = lazy(() => import("./components/data-quality-notice"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
@@ -115,10 +116,11 @@ const Layout :FC = () => {
                 {isApiOnlyPlayer && <DataSourceStatus source="api"/>}
                 {isFrameOnlyStatsPage && <DataSourceStatus source="frame"/>}
 
-                <main className="bls-main">
+                <main className="bls-main" data-scroll-page={location.pathname !== "/" || undefined}>
                     {isTeamLeagueData && <h1 className="visually-hidden">Team League Data</h1>}
                     {pageTitle && <header className="bls-page-header"><h1>{pageTitle}</h1></header>}
                     <PageErrorBoundary page={location.key + displayedSource}>
+                        {location.pathname !== "/" && <Suspense fallback={null}><PageScene path={location.pathname}/></Suspense>}
                         <Suspense fallback={null}><DataQualityNotice/></Suspense>
                         <Suspense fallback={<Loader/>}><BowlerSelectionContext.Provider value={id=>{selectBowler({id,source,entry:location.key});}}><Outlet context={motion}/></BowlerSelectionContext.Provider></Suspense>
                     </PageErrorBoundary>
