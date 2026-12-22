@@ -176,3 +176,37 @@ test('ambiguous first names and substitutes stay separate', () => {
     assert.equal(teams.flatMap(team => team.players).length, 5);
     assert.ok(teams.every(team => team.players.every(row => !row.pair.frame || !row.pair.api)));
 });
+
+test('home series picker shows the selected scores and returns to the latest night', async t => {
+    const {SeriesRecap} = load('src/pages/components/home/bowler-dashboard.tsx');
+    const series = [
+        {date:'2026-11-19', scores:[150,192,237]},
+        {date:'2026-11-05', scores:[240,170,174]},
+    ];
+    const {container,click} = await fixture(t, () => ({data:[]}), React.createElement(SeriesRecap,{series}));
+    const newer = container.querySelector('[aria-label="Newer series"]');
+    const older = container.querySelector('[aria-label="Older series"]');
+    const scores = () => [...container.querySelectorAll('.bb-home-latest dd')].map(node => Number(node.textContent));
+    assert.equal(newer.disabled,true);
+    await click(older);
+    assert.deepEqual(scores(),[240,170,174,584]);
+    assert.equal(older.disabled,true);
+    await click(container.querySelector('.bb-home-trend button'));
+    assert.deepEqual(scores(),[150,192,237,579]);
+    assert.equal(newer.disabled,true);
+});
+
+test("scroll chapters reverse cleanly and show one highlight at each stop", () => {
+    const {storyFrame} = load("src/pages/components/home/season-story.tsx");
+    const start = storyFrame(0);
+    assert.deepEqual(start.opacity,[1,0,0]);
+    assert.deepEqual(storyFrame(.5).opacity,[0,1,0]);
+    assert.equal(storyFrame(.5).side,1);
+    assert.deepEqual(storyFrame(1).opacity,[0,0,1]);
+    assert.deepEqual(storyFrame(0),start);
+    for (let i = 0; i <= 100; i++) {
+        const {opacity,zoom,turn} = storyFrame(i/100);
+        assert.ok(opacity.every(value => value >= 0 && value <= 1));
+        assert.ok(Number.isFinite(turn) && zoom > 0);
+    }
+});

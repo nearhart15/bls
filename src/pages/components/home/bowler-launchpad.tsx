@@ -79,6 +79,10 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
             <section className="bb-home" aria-labelledby="launchpad-title">
                 <div className="bb-home-tools">
                     <Link to="/settings?open=player">My player</Link>
+                    <button className="home-return" type="button" onClick={() => {
+                        window.scrollTo({top:0,behavior:"instant"});
+                        document.querySelector<HTMLElement>(".bls-nav .navbar-brand")?.focus({preventScroll:true});
+                    }}>↑ Top</button>
                     <span><Calendar3 aria-hidden="true"/>{season || "Season overview"}</span>
                     <details ref={switcher}
                         onToggle={event => {

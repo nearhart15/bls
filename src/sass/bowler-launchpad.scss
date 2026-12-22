@@ -254,14 +254,6 @@
     }
 }
 
-.bb-home-trend {
-    ol { margin: 1rem 0 0; list-style: none; padding: 0; display: grid; gap: 1rem; }
-    li { display: grid; grid-template-columns: 4rem auto 3rem; gap: .65rem; align-items: center; }
-    strong { text-align: right; }
-    li span { display: block; border-radius: 1rem; height: .6rem; background: var(--bb-line); }
-    li span span { background: var(--bb-accent); }
-    li + li span span { opacity: .6; }
-}
 
 .bb-home-record {
     flex: none;
@@ -320,7 +312,7 @@
         display: contents !important;
     }
     > .bls-profile-card { order: var(--order-lanes); margin-bottom: 0 !important; }
-    .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
+    .season-track, .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
     .bb-home-tools { margin-bottom: -1rem; z-index: 2; }
     .bb-home-latest { order: var(--order-latest); }
     .bb-home-division > :first-child { order: var(--order-standings); }
