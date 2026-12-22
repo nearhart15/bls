@@ -51,6 +51,16 @@ export function series(gs: Game[]) {
     .filter((row) => row.length === 3)
     .map((row) => sum(row.map((g) => g.score)));
 }
+/** Keep the most recent games for each competitor without changing playback order. */
+export function lastTenPerBowler(games: Game[]) {
+  const counts = new Map<string, number>();
+  return games.slice().reverse().filter(game => {
+    const count = counts.get(game.id) ?? 0;
+    counts.set(game.id, count + 1);
+    return count < 10;
+  }).reverse();
+}
+
 export function filterGames(
   gs: Game[],
   range: string,

@@ -44,12 +44,25 @@ export function scratchSeries(player) {
     return scores;
 }
 
-export function combinedHistory(root = "public/data") {
+// Match LeagueSecretary's Fall/Winter grouping used by sheetSeasonKey.
+function period(league) {
+    const [month, day, year] = league.date.split("/").map(Number);
+    const date = [year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-");
+    const term = /\b(fall|winter|summer)\b/i.exec([league.name, league.season].join(" "))?.[1];
+    const summer = term ? term.toLowerCase() === "summer" : month >= 5 && month <= 8;
+    const start = !summer && month < 7 ? year - 1 : year;
+    const seasonCode = summer ? "u" : "f";
+    return {date, key:start + "-" + seasonCode, year:start, seasonCode, label:(summer ? "Summer " : "Fall ") + start};
+}
+
+export function combinedHistory(root = "public/data", currentSheet) {
     const archive = "leaguesecretary-beer-history/";
     const read = path => JSON.parse(readFileSync(resolve(root, path), "utf8"));
     const index = read(archive + "index.json");
     const snapshots = index.snapshots.map(entry => read(archive + entry.path));
-    const season = index.seasons.find(s => s.key === "2026-f");
+    const sheet = currentSheet ?? read("beer-league.json");
+    const active = period(sheet.league);
+    const fall = index.seasons.find(s => s.key === "2026-f");
     const identities = new Map();
     for (const p of buildPlayerHistory(snapshots)) {
         for (const name of new Set([p.name, ...p.aliases].map(normalizeName))) {
@@ -58,10 +71,10 @@ export function combinedHistory(root = "public/data") {
     }
     const byDate = new Map(snapshots.map(s => [s.reporting.date, s]));
     const slots = {};
-    function add(date, week, team, name, handicap, scores, positions) {
+    function add(date, week, team, name, handicap, scores, positions, season = fall) {
         const normalizedName = normalizeName(name);
         const known = identities.get(normalizedName);
-        const verifiedId = verifiedRoster.get(team.number + ":" + normalizedName);
+        const verifiedId = season.key === "2026-f" && date <= "2026-12-10" ? verifiedRoster.get(team.number + ":" + normalizedName) : undefined;
         if (known === null || (known && verifiedId && !known.sourcePlayerIds.includes(verifiedId) && known.history.some(h => h.seasonKey === season.key))) return;
         if (!verifiedId && !known?.history.some(h => normalizeName(h.teamName) === normalizeName(team.name))) return;
         const person = known ?? {name, sourceName:name, normalizedName};
@@ -72,7 +85,7 @@ export function combinedHistory(root = "public/data") {
             snapshots.push(snapshot);
             byDate.set(date, snapshot);
         }
-        if (snapshot.reporting.week !== week) throw new Error("Conflicting week for " + date);
+        // The center may restart week numbering in January. Prefer the archive week for an existing date.
         if (snapshot.bowlers.some(row => row.sourcePlayerId === sourcePlayerId ||
             normalizeName(row.name) === normalizeName(person.name))) return;
         const pins = scores.reduce((a,b) => a+b,0);
@@ -86,26 +99,33 @@ export function combinedHistory(root = "public/data") {
     }
     const latest = new Map();
     for (const entry of read("beer-league-history/index.json").snapshots) {
-        if (!/^fall-winter-2026-27\/week-\d+(?:-r\d+)?\.json$/.test(entry.json)) continue;
-        if (!latest.has(entry.week) || latest.get(entry.week).revision < entry.revision) latest.set(entry.week, entry);
+        if (!/^[a-z0-9-]+\/week-\d+(?:-r\d+)?\.json$/.test(entry.json)) continue;
+        const archived = read("beer-league-history/" + entry.json);
+        if (archived.league.week !== entry.week) continue;
+        const season = period(archived.league);
+        if (season.date < "2026-09-03" || season.date > active.date) continue;
+        const group = [season.key, archived.league.name, ""].join(":");
+        const key = group + entry.week;
+        if (!latest.has(key) || latest.get(key).entry.revision < entry.revision)
+            latest.set(key, {entry, sheet:archived, season, group});
     }
-    for (const entry of latest.values()) {
-        const sheet = read("beer-league-history/" + entry.json);
-        const [month, day, year] = sheet.league.date.split("/");
-        const date = [year,month.padStart(2,"0"),day.padStart(2,"0")].join("-");
-        if (sheet.league.name !== "Beer Fall 2026" || sheet.league.week !== entry.week) continue;
+    // The latest standings can arrive before the matching archive snapshot.
+    const groupKey = [active.key, sheet.league.name, ""].join(":");
+    latest.set(groupKey + sheet.league.week, {entry:sheet.league, sheet, season:active, group:groupKey});
+    for (const {entry, sheet, season, group} of latest.values()) {
+        const {date} = season;
         for (const team of sheet.teams) for (const player of team.players) {
             let scores = scratchSeries(player);
             let positions;
             if (!scores) {
                 const raw = player.weekScoresRaw ?? [];
-                const previous = latest.get(entry.week - 1);
+                const previous = latest.get(group + (entry.week - 1));
                 if (!previous || raw.length !== 3 || !raw.every(v => /^[aiv]?\d{1,3}$/i.test(v))) continue;
                 positions = raw.flatMap((v,i) => /^\d+$/.test(v) ? [i + 1] : []);
                 if (!positions.length || positions.length === 3) continue;
                 scores = positions.map(slot => Number(raw[slot - 1]));
                 if (scores.some(v => v > 300)) continue;
-                const prior = read("beer-league-history/" + previous.json).teams
+                const prior = previous.sheet.teams
                     .find(t => t.number === team.number)?.players.filter(p => p.name === player.name);
                 // A partial night must match both official cumulative deltas.
                 if (prior?.length !== 1 || player.games - prior[0].games !== scores.length ||
@@ -115,7 +135,7 @@ export function combinedHistory(root = "public/data") {
             const bonus = (player.weekHandicapTotal - player.weekTotal) / 3;
             const handicap = player.weekHandicapTotal != null && player.weekTotal != null &&
                 Number.isInteger(bonus) && bonus >= 0 ? bonus : null;
-            add(date, entry.week, team, player.name, handicap, scores, positions);
+            add(date, entry.week, team, player.name, handicap, scores, positions, season);
         }
     }
     for (const [week,date,rows] of recaps) for (const [name,handicap,...scores] of rows) {
@@ -133,16 +153,15 @@ export function combinedHistory(root = "public/data") {
         return {...fields, historyFile, teamNames:[...new Set(history.map(h => h.teamName))]};
     });
     // One small current-season projection for both profile summaries and the race.
-    const sheet = read("beer-league.json");
     const roster = [];
-    if (sheet.league?.name === "Beer Fall 2026") for (const team of sheet.teams) {
+    for (const team of sheet.teams) {
         for (const player of team.players) {
             if (player.games <= 0) continue;
             const name = normalizeName(player.name);
             const matches = players.filter(p => [p.name, ...p.aliases].some(n => normalizeName(n) === name));
             const match = matches.length === 1 ? matches[0] : null;
             const points = match ? JSON.parse(files.get("players/" + match.historyFile)).history
-                .filter(h => h.seasonKey === season.key && h.weekScores?.length) : [];
+                .filter(h => h.seasonKey === active.key && h.date <= active.date && h.weekScores?.length) : [];
             const nights = points.map(h => h.weekScores);
             const games = nights.flat();
             const pins = games.reduce((a,b) => a + b, 0);
@@ -152,12 +171,19 @@ export function combinedHistory(root = "public/data") {
                 id:valid ? match?.playerKey : undefined, nights:valid ? nights : []});
         }
     }
-    files.set("season-roster.json", JSON.stringify({season:season.key, date:sheet.league?.date, roster}));
+    files.set("season-roster.json", JSON.stringify({season:active.key, date:sheet.league.date, roster}));
     const weeks = buildLeagueWeekHistory(snapshots);
-    const dates = weeks.filter(w => w.seasonKey === season.key).map(w => w.date);
-    season.lastDate = dates.at(-1);
-    season.weeks = dates.length;
-    const metadata = {generatedAt:read("beer-league.json").generatedAt, qualifyingTeam:index.qualifyingTeam};
+    const seasons = new Map(index.seasons.map(s => [s.key, {...s, weeks:0}]));
+    for (const week of weeks) {
+        const key = week.seasonKey;
+        if (!seasons.has(key)) seasons.set(key, {key, label:week.season, year:Number(key.slice(0,4)), seasonCode:key.slice(-1), weeks:0});
+        const season = seasons.get(key);
+        if (!season.weeks) season.firstDate = week.date;
+        season.weeks++;
+        season.lastDate = week.date;
+    }
+    index.seasons = [...seasons.values()].filter(s => s.weeks).sort((a,b) => a.firstDate.localeCompare(b.firstDate));
+    const metadata = {generatedAt:sheet.generatedAt, qualifyingTeam:index.qualifyingTeam};
     files.set("player-history-index.json", JSON.stringify({...metadata, seasons:index.seasons, importedWeeks:weeks.length, players}));
     files.set("league-week-history.json", JSON.stringify({...metadata, version:2, slots, ...compactLeagueWeekHistory(weeks)}));
     return files;

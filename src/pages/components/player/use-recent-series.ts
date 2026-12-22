@@ -5,6 +5,10 @@ import {apiStats, sheetScores, type SheetScore} from "../../../data/player/api-p
 import type {PlayerListEntry} from "../../../data/player/player-aggregate";
 import {normalizeResultsDate} from "../../../data/utils/source-freshness";
 import {useCachedFetcher} from "../cache/data-loader";
+import {API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY, API_PLAYER_HISTORY_CACHE_CATEGORY,
+    apiPlayerHistoryIndexFetcher, apiHistoricalPlayerFetcher, findHistoricalPlayer,
+    type ApiHistoricalPlayerPoint} from "../../../data/player/api-player-history";
+import {sheetSeasonKey} from "../../../data/player/api-player-timeframe";
 import {useDesign} from "../theme";
 
 interface RecentSeries {date: string; week: number; scores: number[]}
@@ -30,6 +34,17 @@ export function recentSeries(player: PlayerListEntry, history: BeerLeagueData[],
     return [...current, ...past.sort((a, b) => b.week - a.week)].slice(0, all?undefined:3);
 }
 
+export function mergeRecordedNights(rows: RecentSeries[], points: ApiHistoricalPlayerPoint[], league: BeerLeagueData["league"]) {
+    const season = sheetSeasonKey(league);
+    const latest = normalizeResultsDate(league?.date);
+    const nights = new Map(rows.map(row => [row.date, row]));
+    for (const point of points) {
+        if (point.seasonKey !== season || !latest || point.date >= latest || point.weekScores?.length !== 3) continue;
+        nights.set(point.date, {date:point.date, week:point.week, scores:point.weekScores});
+    }
+    return [...nights.values()].sort((a,b) => b.date.localeCompare(a.date));
+}
+
 export function useRecentSeries(player: PlayerListEntry | undefined, all=false) {
     const design = useDesign();
     const sheet = player && design !== undefined ? apiStats(player)?.sheet : undefined;
@@ -42,5 +57,15 @@ export function useRecentSeries(player: PlayerListEntry | undefined, all=false) 
         key ? "beer-sandbagger-history-v1" : "inactive-recent-series",
         key,
     );
-    return useMemo(() => player && sheet ? recentSeries(player, data ?? [],all) : [], [player, sheet, data,all]);
+    const index = useCachedFetcher(apiPlayerHistoryIndexFetcher, API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY,
+        undefined, Boolean(all && sheet));
+    const file = player && index.data ? findHistoricalPlayer(index.data, player.name,
+        player.appearanceSlices[0]?.teamName)?.historyFile : undefined;
+    const archive = useCachedFetcher(async () => ({player: await apiHistoricalPlayerFetcher(file!)}),
+        API_PLAYER_HISTORY_CACHE_CATEGORY, file, Boolean(file));
+    return useMemo(() => {
+        if (!player || !sheet) return [];
+        const rows = recentSeries(player, data ?? [], all);
+        return all ? mergeRecordedNights(rows, archive.data?.player?.history ?? [], sheet.league) : rows;
+    }, [player, sheet, data, all, archive.data]);
 }

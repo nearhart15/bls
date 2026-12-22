@@ -32,7 +32,7 @@ Each account has one Firestore document at `previewPreferences/{uid}`.
 Only the home bowler IDs for each source, selected source, design, theme
 modes and motion are saved. A preferred bowler grants no permissions.
 Practice scores, attendance and other records are excluded. Preferences
-refresh at login or reload. The last successful save wins across devices.
+refresh at login or reload. Saves merge only changed preferences. For the same setting, the last successful save wins across devices.
 Failed writes offer a retry. Failed reads use guest settings until reconnect.
 
 ## Deployment

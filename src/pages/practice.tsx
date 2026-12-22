@@ -2,7 +2,7 @@ import {canonicalPlayerId} from "../data/player/api-identity";
 import {useDataSource} from "./components/data-source";
 import {useMyPlayer} from "./components/my-player";
 import {useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent, type SyntheticEvent} from "react";
-import {Link, useSearchParams} from "react-router";
+import {useSearchParams} from "react-router";
 import {Alert, Button, Card, CardBody, Form} from "react-bootstrap";
 import {usePlayerIndexData} from "./components/player/use-player-index-data";
 import {ACCEPTED_PHOTO_TYPES, MAX_PHOTO_BYTES, savePracticeSession, type PracticeSource} from "../data/practice/practice-store";
@@ -73,7 +73,7 @@ export default function Practice() {
         catch { return null; }
     }, [frameMarks]);
     useEffect(() => {
-        if (!photo || !ACCEPTED_PHOTO_TYPES.has(photo.type) || photo.size > MAX_PHOTO_BYTES) return;
+        if (method !== "photo" || !photo || !ACCEPTED_PHOTO_TYPES.has(photo.type) || photo.size > MAX_PHOTO_BYTES) return;
         let active = true;
         void createImageBitmap(photo).then(bitmap => {
             if (active && previewRef.current) {
@@ -88,7 +88,7 @@ export default function Practice() {
             }
         }).catch(() => { if (active) setMessage("Could not read this photo format. Try a JPEG or PNG, or enter frames manually."); });
         return () => { active = false; bitmapRef.current?.close(); bitmapRef.current = null; };
-    }, [photo]);
+    }, [photo, method]);
     useEffect(() => {
         if (previewRef.current && bitmapRef.current) drawPhoto(previewRef.current, bitmapRef.current, selection);
     }, [selection]);
@@ -164,7 +164,7 @@ export default function Practice() {
             setCommitted([]);
             setFrameMarks(Array<string>(10).fill(""));
             setSelection(null);
-            setMessage("Practice game saved. It now appears on this player page in this browser.");
+            setMessage("Practice game saved in this browser. See your practice history below.");
         } catch { setMessage("Could not save this session. Check your browser storage and try again."); }
         finally { setSaving(false); }
     }
@@ -181,7 +181,7 @@ export default function Practice() {
                     <Form.Group className="col-md-4" controlId="practice-date"><Form.Label>Practice date</Form.Label><Form.Control type="date" required value={date} onChange={event => { setDate(event.target.value); }} /></Form.Group>
                 </div>
                 <fieldset className="mt-4"><legend className="h6">Add this game</legend><div className="d-flex flex-wrap gap-2">
-                    <Button type="button" variant={method === "frames" ? "primary" : "outline-primary"} aria-pressed={method === "frames"} onClick={() => { setMethod("frames"); setMessage(""); }}>Enter frames manually</Button>
+                    <Button type="button" variant={method === "frames" ? "primary" : "outline-primary"} aria-pressed={method === "frames"} onClick={() => { readId.current++; setReading(false); setSelection(null); setMethod("frames"); setMessage(""); }}>Enter frames manually</Button>
                     <Button type="button" variant={method === "photo" ? "primary" : "outline-primary"} aria-pressed={method === "photo"} onClick={() => { setMethod("photo"); setMessage(""); }}>Choose scoreboard photo</Button>
                 </div></fieldset>
                 {method === "photo" && <div className="mt-3"><Form.Group controlId="practice-photo"><Form.Label>Scoreboard photo</Form.Label><Form.Control type="file" accept="image/*" onChange={choosePhoto} /><Form.Text>Choose a photo from your phone’s library. The photo is not saved.</Form.Text></Form.Group>
@@ -210,9 +210,9 @@ export default function Practice() {
                 <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><small>Saved only in this browser.</small>
                 {(!selectedPlayer||playerId.startsWith("api-unresolved-"))&&<span role="status">Choose a uniquely identified player.</span>}
                 {!frameResult&&<button type="button" className="btn btn-link" onClick={()=>{document.getElementById("practice-frame-"+(preview.settled+preview.pending))?.focus();}}>Check frame {preview.settled+preview.pending+1} · {10-preview.settled-preview.pending} remaining</button>}
-                <Button type="submit" disabled={saving || reading || isLoading||!selectedPlayer||!frameResult||playerId.startsWith("api-unresolved-")}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <Link to={`/player/${encodeURIComponent(selectedPlayer.id)}`}>View {selectedPlayer.name}&apos;s player page</Link>}</div>
+                <Button type="submit" disabled={saving || reading || isLoading||!selectedPlayer||!frameResult||playerId.startsWith("api-unresolved-")}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <button type="button" className="btn btn-link" onClick={() => { document.getElementById("practice-history")?.scrollIntoView(); }}>View {selectedPlayer.name}&apos;s practice history</button>}</div>
             </Form>
         </CardBody></Card>
-        {selectedPlayer && <PracticeHistory lastSaved={lastSaved} source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} />}
+        {selectedPlayer && <div id="practice-history"><PracticeHistory lastSaved={lastSaved} source={source} playerId={selectedPlayer.id} playerName={selectedPlayer.name} /></div>}
     </div>;
 }

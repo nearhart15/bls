@@ -1,12 +1,13 @@
 import {useLocation} from "react-router";
-import {getProfile} from "../../account-store";
-import { useMemo, useState } from "react";
+import {getProfile, getStatus, loadFailed, subscribe} from "../../account-store";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "react-bootstrap-icons";
 import { usePlayerIndexData } from "./player/use-player-index-data";
 import { saveMyPlayer, useMyPlayer, type PlayerPair } from "./my-player";
 import { playerTeams } from "./player-teams";
 
 export default function PlayerSettings() {
+  const status = useSyncExternalStore(subscribe, getStatus);
   const location=useLocation();
   const [query, setQuery] = useState("");
   const frame = usePlayerIndexData("frame");
@@ -60,7 +61,7 @@ export default function PlayerSettings() {
         </small>
       </summary>
       <div className="px-2 pb-2 d-grid gap-2">
-        <small>{getProfile()==="Guest"?"Guest choices are saved in this browser.":"Saved to your player profile."}</small>
+        <small>{loadFailed() ? "Account unavailable. Changes apply to guest settings only." : getProfile()==="Guest" ? "Guest choices are saved in this browser." : status || "Your selection syncs to your account."}</small>
         {(frame.error != null || api.error != null) && (
           <small role="status">
             One roster is unavailable. Try again later to match both.

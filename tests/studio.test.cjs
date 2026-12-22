@@ -139,3 +139,18 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
   assert.equal(query.get("to"), "2026-09-01");
   assert.equal(average(), "200.0");
 });
+
+test("race limits every bowler to ten games in playback order", () => {
+  const {lastTenPerBowler} = load("src/pages/studio/model.ts");
+  const games = Array.from({length:18}, (_,i)=>({id:"a",score:i}));
+  games.splice(10,0,{id:"b",score:99});
+  assert.deepEqual(lastTenPerBowler(games).map(g=>g.score),[8,9,99,10,11,12,13,14,15,16,17]);
+});
+
+test("histogram work scales linearly with comparison games", () => {
+  const {Histogram} = load("src/pages/studio/charts.tsx");
+  let reads=0;
+  const b=Array.from({length:1000},()=>({get score(){reads++;return 170;}}));
+  require("react-dom/server").renderToStaticMarkup(require("react").createElement(Histogram,{a:[{score:150,name:"A"}],b,rival:"Pool"}));
+  assert.ok(reads < 200*b.length);
+});

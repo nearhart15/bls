@@ -42,7 +42,11 @@ export class GameScore {
     effectiveScratchScore = 0;
 
     @JsonProperty("hdcp", Number)
-    hdcp = 0;
+    private recordedHandicap: number | undefined = undefined;
+
+    get hdcp(): number { return this.recordedHandicap ?? 0; }
+    set hdcp(value: number) { this.recordedHandicap = value; }
+    get hasRecordedHandicap(): boolean { return this.recordedHandicap !== undefined; }
 
     @JsonProperty("hdcp-score", Number)
     hdcpScore = 0;

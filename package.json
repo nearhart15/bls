@@ -46,7 +46,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-x": "^5.18.3",
     "globals": "^17.9.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "27.4.0",
     "sass-embedded": "^1.100.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.66.0",

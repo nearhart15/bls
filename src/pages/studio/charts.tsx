@@ -294,6 +294,7 @@ export function Timeline({ a, b, rival }: Data) {
 }
 export function Histogram({ a, b, rival }: Data) {
   const [cut, set] = useState(200);
+  const averages = [avg(a), avg(b)];
   const bins = Array.from({ length: 15 }, (_, i) => i * 20);
   const freq = (gs: Game[], low: number) =>
     gs.filter((g) => g.score >= low && (g.score < low + 20 || low === 280))
@@ -361,7 +362,7 @@ export function Histogram({ a, b, rival }: Data) {
               at threshold or higher ·{" "}
               {pct(
                 (100 *
-                  gs.filter((g) => Math.abs(g.score - avg(gs)) <= 10).length) /
+                  gs.filter((g) => Math.abs(g.score - averages[i]) <= 10).length) /
                   gs.length,
               )}{" "}
               within 10 of average · Low {Math.min(...gs.map((g) => g.score))} ·

@@ -229,3 +229,19 @@ test("startup falls back to guest settings and ignores a late authentication res
     assert.equal(store.getProfile(),"Guest");
     assert.equal(reads,0);
 });
+
+test("a stale tab only submits changed settings, including explicit clears", async t => {
+    browser(t);
+    const changes=[];
+    mockFirebase(t, {async preferences(){
+        return {saved:{"bls-theme":"dark","bls-motion":"Reduced"}, async save(values,keys){
+            changes.push(keys.map(k=>[k,values[k]]));
+        }};
+    }});
+    const {store,storage}=boot();
+    await store.initialize();
+    storage.writeStorage("bls-data-source","api");
+    storage.writeStorage("bls-theme",null);
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(changes,[[["bls-data-source","api"]],[["bls-theme",undefined]]]);
+});

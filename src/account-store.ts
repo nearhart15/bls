@@ -63,14 +63,20 @@ function guestProfile() {
 
 function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
     const values = settings(remote.saved);
+    const dirty = new Map<string, number>();
     let revision = 0;
     function save() {
         const current = ++revision;
         retry = undefined;
         report("Saving…");
         const snapshot = {...values};
+        const changes = new Map(dirty);
         pending = pending.then(async () => {
-            await remote.save(snapshot);
+            const changed = [...changes.keys()].filter(key => dirty.get(key) === changes.get(key));
+            if (changed.length) await remote.save(snapshot, changed);
+            for (const [key, version] of changes) {
+                if (dirty.get(key) === version) dirty.delete(key);
+            }
             if (current === revision) report("Saved to account");
         }).catch(() => {
             if (current !== revision) return;
@@ -84,6 +90,7 @@ function cloudProfile(remote: Awaited<ReturnType<Firebase["preferences"]>>) {
         write(key, value) {
             if (value === null) Reflect.deleteProperty(values, key);
             else values[key] = value;
+            dirty.set(key, revision + 1);
             save();
             return true;
         },
@@ -161,7 +168,11 @@ export async function signIn() {
 }
 
 export async function signOut() {
-    await pending;
+    let draining;
+    do {
+        draining = pending;
+        await draining;
+    } while (pending !== draining);
     if (retry && !window.confirm("Sign out and discard unsaved preferences?")) return;
     try {
         await client?.logout();

@@ -44,6 +44,13 @@ export const leagueTeamDetailsFetcher = async(dataLoc: string) => {
 export function quarantineInvalidFrames(leagueDetails: LeagueDetails) {
     for (const team of leagueDetails.teams) {
         for (const matchup of team.matchups) {
+            const opponent = matchup.opponent;
+            const count = opponent?.scores?.games.length;
+            if (count && !opponent?.absent && !opponent?.vacant && count !== leagueDetails.bowlingDays?.gamesPerWeek) {
+                (leagueDetails.warnings ??= []).push([leagueDetails.id, team.name ?? team.id, "week " + matchup.week].join(" · ") +
+                    " has incomplete opponent scores. Match points are unavailable.");
+                if (opponent) opponent.scores = undefined;
+            }
             try {
                 for (const player of matchup.scores?.playerScores ?? []) {
                     for (const game of player.games) {

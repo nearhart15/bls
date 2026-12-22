@@ -4,7 +4,7 @@ const sheet = require("../public/data/beer-league-history/fall-winter-2026-27/we
 const archive = import("../scripts/combined-history.mjs");
 
 test("both charts agree with the final sheet for each Pins Go Boom regular", async () => {
-    const files = (await archive).combinedHistory();
+    const files = (await archive).combinedHistory(undefined, sheet);
     const index = JSON.parse(files.get("player-history-index.json"));
     const league = JSON.parse(files.get("league-week-history.json"));
     assert.equal(new Set(index.players.map(p => p.historyFile)).size, index.players.length);
@@ -36,7 +36,7 @@ test("ignore absence credits, incomplete series, mismatched totals and impossibl
 });
 
 test("Week 14 restores all complete games plus two played games without a blind credit", async () => {
-    const files = (await archive).combinedHistory();
+    const files = (await archive).combinedHistory(undefined, sheet);
     const {roster} = JSON.parse(files.get("season-roster.json"));
     assert.equal(roster.length, 186);
     assert.equal(roster.filter(p => p.pins > 5779).length + 1, 55);
@@ -67,7 +67,7 @@ test("Week 14 restores all complete games plus two played games without a blind 
 
 test("profile and benchmark inputs count the same series as the chart", async t => {
     const load = require("./load-source.cjs");
-    const files = (await archive).combinedHistory();
+    const files = (await archive).combinedHistory(undefined, sheet);
     const current = JSON.parse(files.get("season-roster.json"));
     t.mock.method(load("src/data/league/beer-sheet.ts"),"beerSheetFetcher",async () => sheet);
     t.mock.method(load("src/data/league/sandbagger.ts"),"sandbaggerHistoryFetcher",async () => []);
@@ -77,12 +77,15 @@ test("profile and benchmark inputs count the same series as the chart", async t 
     const stats = players.find(p => p.name === "Nick Earhart").apiStats;
     assert.deepEqual([stats.verifiedGames,stats.seriesCount,stats.averageSeries,stats.known200Games], [30,10,577.9,10]);
     const reema = players.find(p => p.name === "Reema Gandhi").apiStats;
+    assert.equal(reema.latestSeries, null);
+    assert.equal(reema.latestTotal, 199);
+    assert.equal(reema.latestAverage, 99.5);
     assert.equal(reema.verifiedGames, 17);
     assert.equal(reema.seriesCount, 5);
 });
 
 test("partial nights keep their played slots and credited handicap without manufacturing a series",async()=>{
-    const files=(await archive).combinedHistory();
+    const files=(await archive).combinedHistory(undefined, sheet);
     const data=JSON.parse(files.get("league-week-history.json"));
     const {expandHistoricalLeagueHistory}=require("./load-source.cjs")("src/data/player/api-player-history.ts");
     const weeks=expandHistoricalLeagueHistory(data).weeks;
@@ -105,5 +108,20 @@ test("partial nights keep their played slots and credited handicap without manuf
     for(const id of ["raynrath","majorrath","isaiahwarner","tinanguyen","danvonfeldt"]){
         const player=JSON.parse(files.get("players/"+id+".json"));
         assert.ok(player.history.some(h=>h.seasonKey==="2026-f"&&h.weekGames>0));
+    }
+});
+
+test("winter and summer sheets retain the roster after rollover", async () => {
+    const {combinedHistory} = await archive;
+    for (const [name,date,key] of [["Beer Winter 2027","01/07/2027","2026-f"],["Beer Summer 2027","05/06/2027","2027-u"]]) {
+        const next = {...sheet,league:{...sheet.league,name,date,week:1}};
+        const files = combinedHistory(undefined,next);
+        const current = JSON.parse(files.get("season-roster.json"));
+        assert.equal(current.season,key);
+        assert.equal(current.roster.length,186);
+        const nick = JSON.parse(files.get("players/nickearhart.json")).history.at(-1);
+        assert.equal(nick.seasonKey,key);
+        assert.equal(nick.date, name.includes("Winter") ? "2027-01-07" : "2027-05-06");
+        if (key==="2027-u") assert.ok(current.roster.every(row=>row.nights.length <= 1));
     }
 });

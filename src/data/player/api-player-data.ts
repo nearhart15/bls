@@ -12,6 +12,7 @@ export interface ApiDerivedStats {
     latestGames: number[];
     latestSlots?: SheetScore[];
     sheet?: {teamNumber: number | null; league: ApiLeagueData["league"]; generatedAt: string | null};
+    latestTotal: number | null;
     latestSeries: number | null;
     latestHandicapSeries: number | null;
     latestAverage: number | null;
@@ -79,7 +80,7 @@ export function observedResults(player: ApiPlayer, team: number | null, history:
 function derived(player: ApiPlayer, team: number | null, history: ApiLeagueData[], nights?: number[][]): ApiDerivedStats {
     const latestSlots = sheetScores(player);
     const latestGames = latestSlots.filter((score): score is number => typeof score === "number");
-    const latestSeries = latestGames.length ? latestGames.reduce((sum, score) => sum + score, 0) : null;
+    const latestTotal = latestGames.length ? latestGames.reduce((sum, score) => sum + score, 0) : null;
     const {scores, series} = nights?.length ? {
         scores: nights.flat(),
         series: nights.filter(g => g.length === 3).map(g => g.reduce((a,b) => a+b, 0)),
@@ -90,9 +91,10 @@ function derived(player: ApiPlayer, team: number | null, history: ApiLeagueData[
         highHandicapSeries: player.highHandicapSeries ?? 0,
         latestGames,
         latestSlots,
-        latestSeries,
-        latestHandicapSeries: latestGames.length > 0 && latestSlots.length === latestGames.length ? player.weekHandicapTotal ?? null : null,
-        latestAverage: latestSeries != null ? latestSeries / latestGames.length : null,
+        latestTotal,
+        latestSeries: latestGames.length === 3 ? latestTotal : null,
+        latestHandicapSeries: latestGames.length === 3 && latestSlots.length === latestGames.length ? player.weekHandicapTotal ?? null : null,
+        latestAverage: latestTotal != null ? latestTotal / latestGames.length : null,
         latestHighGame: latestGames.length > 0 ? Math.max(...latestGames) : null,
         latestLowGame: latestGames.length > 0 ? Math.min(...latestGames) : null,
         verifiedGames: scores.length,

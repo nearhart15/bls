@@ -26,7 +26,7 @@ export async function currentUser() {
 }
 
 export async function preferences(uid: string) {
-    const {doc, getDoc, getFirestore, setDoc} = await import("firebase/firestore/lite");
+    const {doc, getDoc, getFirestore, runTransaction} = await import("firebase/firestore/lite");
     const ref = doc(getFirestore(app), "previewPreferences", uid);
     const snapshot = await getDoc(ref);
     const encoded: unknown = snapshot.get("settings");
@@ -34,9 +34,20 @@ export async function preferences(uid: string) {
     const saved: unknown = typeof encoded === "string" ? JSON.parse(encoded) : {};
     return {
         saved,
-        async save(values: Record<string, string>) {
+        async save(values: Record<string, string>, changed: string[]) {
             if (auth.currentUser?.uid !== uid) throw Error("Session changed");
-            await setDoc(ref, {settings: JSON.stringify(values)});
+            await runTransaction(getFirestore(app), async transaction => {
+                const current = await transaction.get(ref);
+                const raw: unknown = current.get("settings");
+                if (current.exists() && typeof raw !== "string") throw Error("Invalid preferences");
+                const latest: unknown = typeof raw === "string" ? JSON.parse(raw) : {};
+                if (!latest || typeof latest !== "object" || Array.isArray(latest)) throw Error("Invalid preferences");
+                for (const key of changed) {
+                    if (Object.prototype.hasOwnProperty.call(values, key)) Reflect.set(latest, key, values[key]);
+                    else Reflect.deleteProperty(latest, key);
+                }
+                transaction.set(ref, {settings: JSON.stringify(latest)});
+            });
         },
     };
 }

@@ -35,3 +35,11 @@ test('the dashboard shows the most recent complete scratch series for the same t
     assert.deepEqual(recentSeries(player, history).map(item => item.week), [8, 4, 3]);
     assert.deepEqual(recentSeries(player, []), [{week: 8, date: '2026-10-22', scores: [212, 190, 200]}]);
 });
+
+test("shared nights include verified recaps and exclude other seasons",()=>{
+    const {mergeRecordedNights}=load("src/pages/components/player/use-recent-series.ts");
+    const point={week:1, date:"2026-09-03",seasonKey:"2026-f",weekScores:[120,130,140]};
+    const rows=mergeRecordedNights([], [point,point,{...point,seasonKey:"2026-u",date:"2026-08-20"}],
+        {name:"Beer Fall 2026",date:"12/10/2026"});
+    assert.deepEqual(rows,[{week:1,date:point.date,scores:point.weekScores}]);
+});

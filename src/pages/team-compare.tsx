@@ -206,16 +206,11 @@ const BinBinTeamCompare: FC = () => {
 
 const TeamCompare: FC = () => {
     const [params] = useSearchParams();
-    const {source, setSource} = useDataSource();
+    const {source} = useDataSource();
     const requestedSource = params.get("source");
     const linkedSource = requestedSource === "api" || requestedSource === "frame" ? requestedSource : null;
 
-    useEffect(() => {
-        if (linkedSource && linkedSource !== source) setSource(linkedSource);
-    }, [linkedSource, source, setSource]);
-
-    if (linkedSource && linkedSource !== source) return <Loader/>;
-    return source === "api" ? <ApiTeamCompare/> : <BinBinTeamCompare/>;
+    return (linkedSource ?? source) === "api" ? <ApiTeamCompare/> : <BinBinTeamCompare/>;
 };
 
 export default TeamCompare;

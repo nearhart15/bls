@@ -11,7 +11,7 @@ import {
   pct,
   fmt,
   frameStats,
-  filterGames,
+  filterGames, lastTenPerBowler,
 } from "./model";
 import { Timeline, Heat, Histogram, Radar, Duel, Slots } from "./charts";
 import {seasonRosterFetcher, type SeasonRoster} from "../../data/player/api-player-history";
@@ -567,9 +567,10 @@ function Dashboard({
                     <>
                       <p className="wide">
                         {range === "Season" ? "Individual results for " + a[0].season :
+                          range === "Last 10 games" ? "Up to ten most recent games per bowler in the selected leagues and date window." :
                           "Playback includes other bowlers’ recorded games within the selected leagues and date window."}
                       </p>
-                      <Race key={context} games={competitors} id={id}
+                      <Race key={context} games={range === "Last 10 games" ? lastTenPerBowler(competitors) : competitors} id={id}
                         roster={archive && range === "Season" && roster?.season === season ? roster : undefined} />
                     </>
                   )}

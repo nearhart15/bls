@@ -402,7 +402,7 @@ export function assignScoresAndPoints(matchup: LeagueMatchup, scoringRules: Leag
         // Preserve a recorded per-game handicap (for example when an opponent lineup changes mid-series).
         // Fall back to the matchup-level team handicap for older data that does not provide one per game.
         matchup.opponent.scores.games.forEach((game) => {
-            if (!game.hdcp || game.hdcp === 0) {
+            if (!game.hasRecordedHandicap) {
                 game.hdcp = matchup.opponent?.teamHdcp ?? 0;
             }
             game.effectiveScratchScore = game.scratchScore;

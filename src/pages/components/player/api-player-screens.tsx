@@ -137,7 +137,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
 
     return <div className="container-md">
         {Boolean(indexError||historyError)&&<Alert variant="danger" className="py-2"><strong>Historical data error:</strong> Some archived player history could not be loaded. Current-season stats are still available.</Alert>}
-        {historicalEntry && historical && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)+(timeframe==="career"||!gameCount?"?period=Career":timeframe==="this-season"?"":"?period=Custom&from="+(historicalPoints[0]?.date??"")+"&to="+(historicalPoints[historicalPoints.length-1]?.date??""))}>{timeframe!=="this-season"?"Explore archive · "+timeframeLabel:gameCount ? "Explore "+gameCount+" archived games · through "+new Date(String(through)+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "No chart history this season · Explore career archive"} ↗</Link>}
+        {historicalEntry && historical && <Link className="btn btn-primary mb-2" to={"/studio/archive/" + encodeURIComponent(historicalEntry.playerKey || historicalEntry.normalizedName)+(timeframe==="career"||(timeframe==="this-season"&&!gameCount)?"?period=Career":timeframe==="this-season"?"":"?period=Custom&from="+(historicalPoints[0]?.date??"")+"&to="+(historicalPoints[historicalPoints.length-1]?.date??""))}>{timeframe!=="this-season"?"Explore archive · "+timeframeLabel:gameCount ? "Explore "+gameCount+" archived games · through "+new Date(String(through)+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "No chart history this season · Explore career archive"} ↗</Link>}
         {historical && <p>Season archive · {gameCount} of {p.games} games available. {through && <>Through {profileDate(through)}.</>}</p>}
         <PlayerScorecard
             name={p.name}
@@ -166,7 +166,7 @@ export const ApiPlayerDetail:FC<{playerId:string}>=({playerId})=>{
                     score: typeof score === "number" ? score : null,
                     status: typeof score === "string" ? score : undefined,
                 })),
-                total: d.latestSeries,
+                total: d.latestTotal,
                 average: d.latestAverage,
                 handicapTotal: d.latestHandicapSeries,
             } : null}
@@ -224,6 +224,7 @@ const apiLeaderboardMetrics: {id: ApiSort; label: string}[] = [
 ];
 
 function apiLeaderboardValue(player: PlayerListEntry, stat: ApiSort): number | null {
+    if (stat === "latestAverage" && apiStats(player)?.latestSeries == null) return null;
     if ((stat.startsWith("known") || stat === "seriesCount" || stat === "averageSeries") &&
         apiStats(player)?.verifiedGames !== player.games) return null;
     switch (stat) {
