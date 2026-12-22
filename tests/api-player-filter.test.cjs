@@ -12,7 +12,7 @@ const playerIndex = load('src/pages/components/player/use-player-index-data.ts')
 test('API directory team selection filters players and All teams restores them', async t => {
     const {dom, restoreDom} = createTestDom({url: 'https://example.test', pretendToBeVisual: true});
     // Bootstrap captures DOM availability when its modules are first loaded.
-    const {ApiPlayerList} = load('src/pages/components/player/api-player-screens.tsx');
+    const {ApiPlayerList} = load('src/pages/components/player/api-player-list.tsx');
     const data = [['Amy', 'Team A'], ['Ben', 'Team B'], ['Cal', 'Team A']].map(([name, team], index) => ({
         id: name, name, average: 200 - index, games: 3, pinfall: 600, highGame: 220, highSeries: 600,
         appearanceSlices: [{teamName: team}],

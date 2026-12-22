@@ -1,5 +1,5 @@
 import type {BeerLeagueData} from "../league/beer-sheet";
-import {normalizeResultsDate} from "../utils/source-freshness";
+import {sheetPeriod} from "../league/sheet-period";
 import type {ApiHistoricalLeagueWeek, ApiHistoricalPlayerPoint} from "./api-player-history";
 
 export type ApiPlayerTimeframe = "career" | "this-season" | "last-year" | "last-2-years";
@@ -76,13 +76,7 @@ function subtractYears(timestamp: number, years: number): number {
 
 /** LeagueSecretary groups winter with the preceding fall and uses "u" for summer. */
 export function sheetSeasonKey(league: BeerLeagueData["league"]): string | null {
-    const date = normalizeResultsDate(league?.date);
-    const label = [league?.name, league?.season].join(" ");
-    const term = /\b(fall|winter|summer)\b/i.exec(label)?.[1].toLowerCase();
-    if (!date || !term) return null;
-    const year = Number(date.slice(0, 4));
-    if (term === "summer") return year + "-u";
-    return (Number(date.slice(5, 7)) < 7 ? year - 1 : year) + "-f";
+    return sheetPeriod(league)?.key ?? null;
 }
 
 /**

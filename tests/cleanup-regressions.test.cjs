@@ -129,16 +129,16 @@ test('frame details immediately reflect missing frame data and blind games', () 
     const props = {leagueDetails: null, teamDetails: team, matchup: team.matchups[0], currentBreakpoint: BS_BP_XS};
     const render = () => renderToStaticMarkup(React.createElement(MemoryRouter, null,
         React.createElement(MatchupDetailsDisplay, props)));
-    assert.doesNotMatch(render(), /bls-player-frame-row/);
+    assert.doesNotMatch(render(), /bb-frame-strip/);
     team.matchups[0].scores.playerScores[0].games[0].blind = true;
-    assert.doesNotMatch(render(), /bls-player-frame-row/);
+    assert.doesNotMatch(render(), /bb-frame-strip/);
     const player = team.matchups[0].scores.playerScores[0];
     const recorded = {...player.games[0], blind: false, frames: [{number: 1, ballScores: [[10, 'X']], cumulativeScore: 30, attributes: []}]};
     player.games[0].blind = false;
     team.matchups[0].scores.playerScores.push({...player, player: 'recorded', games: [recorded]});
     const html = render();
     assert.match(html, /Frame scores not recorded/);
-    assert.match(html, /bls-frame-cum[^>]*>30</);
+    assert.match(html, /bb-frame-total[^>]*>30</);
 });
 
 test('matchup details reset when switching teams with the same week number', async t => {

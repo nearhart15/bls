@@ -44,15 +44,12 @@ export function scratchSeries(player) {
     return scores;
 }
 
-// Match LeagueSecretary's Fall/Winter grouping used by sheetSeasonKey.
+import {latestSnapshots, sheetPeriod} from "../src/data/league/sheet-period.ts";
+
 function period(league) {
-    const [month, day, year] = league.date.split("/").map(Number);
-    const date = [year, String(month).padStart(2,"0"), String(day).padStart(2,"0")].join("-");
-    const term = /\b(fall|winter|summer)\b/i.exec([league.name, league.season].join(" "))?.[1];
-    const summer = term ? term.toLowerCase() === "summer" : month >= 5 && month <= 8;
-    const start = !summer && month < 7 ? year - 1 : year;
-    const seasonCode = summer ? "u" : "f";
-    return {date, key:start + "-" + seasonCode, year:start, seasonCode, label:(summer ? "Summer " : "Fall ") + start};
+    const result = sheetPeriod(league);
+    if (!result) throw Error("Invalid league sheet date");
+    return result;
 }
 
 export function combinedHistory(root = "public/data", currentSheet) {
@@ -98,29 +95,31 @@ export function combinedHistory(root = "public/data", currentSheet) {
         });
     }
     const latest = new Map();
-    for (const entry of read("beer-league-history/index.json").snapshots) {
-        if (!/^[a-z0-9-]+\/week-\d+(?:-r\d+)?\.json$/.test(entry.json)) continue;
+    for (const entry of latestSnapshots(read("beer-league-history/index.json").snapshots)) {
         const archived = read("beer-league-history/" + entry.json);
         if (archived.league.week !== entry.week) continue;
         const season = period(archived.league);
         if (season.date < "2026-09-03" || season.date > active.date) continue;
         const group = [season.key, archived.league.name, ""].join(":");
-        const key = group + entry.week;
-        if (!latest.has(key) || latest.get(key).entry.revision < entry.revision)
-            latest.set(key, {entry, sheet:archived, season, group});
+        latest.set(group + season.date, {entry, sheet:archived, season, group});
     }
     // The latest standings can arrive before the matching archive snapshot.
     const groupKey = [active.key, sheet.league.name, ""].join(":");
-    latest.set(groupKey + sheet.league.week, {entry:sheet.league, sheet, season:active, group:groupKey});
-    for (const {entry, sheet, season, group} of latest.values()) {
+    latest.set(groupKey + active.date, {entry:sheet.league, sheet, season:active, group:groupKey});
+    // Week numbers can restart. Only the immediately preceding sheet for this league
+    // can establish the cumulative change for a partial night.
+    const priorSheets = new Map();
+    for (const outing of [...latest.values()].sort((a,b) => a.season.date.localeCompare(b.season.date))) {
+        const {entry, sheet, season, group} = outing;
+        const previous = priorSheets.get(group);
+        priorSheets.set(group, outing);
         const {date} = season;
         for (const team of sheet.teams) for (const player of team.players) {
             let scores = scratchSeries(player);
             let positions;
             if (!scores) {
                 const raw = player.weekScoresRaw ?? [];
-                const previous = latest.get(group + (entry.week - 1));
-                if (!previous || raw.length !== 3 || !raw.every(v => /^[aiv]?\d{1,3}$/i.test(v))) continue;
+                if (previous?.entry.week !== entry.week - 1 || raw.length !== 3 || !raw.every(v => /^[aiv]?\d{1,3}$/i.test(v))) continue;
                 positions = raw.flatMap((v,i) => /^\d+$/.test(v) ? [i + 1] : []);
                 if (!positions.length || positions.length === 3) continue;
                 scores = positions.map(slot => Number(raw[slot - 1]));

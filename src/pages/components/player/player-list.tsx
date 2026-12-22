@@ -1,4 +1,4 @@
-import {playerTeams} from "../player-teams";
+import {playerTeams} from "../../../data/player/player-teams";
 import {apiPlayerListFetcher} from "../../../data/player/api-player-data";
 import {useDirectory,useDirectoryField} from "./directory-state";
 import {aggregateSlices as mergeSlices} from "../../../data/player/slice-stats";

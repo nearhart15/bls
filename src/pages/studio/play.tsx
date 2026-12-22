@@ -1,3 +1,4 @@
+import {competitionRanks, descendingScore} from "../../data/player/ranking";
 import { useState, useEffect } from "react";
 import { type Game, type Deck, pct, unique, avg, sum } from "./model";
 import type {SeasonRoster} from "../../data/player/api-player-history";
@@ -231,7 +232,8 @@ export function Race({ games, id, roster }: { games: Game[]; id: string; roster?
     };
   }))
     .filter((p) => p.count)
-    .sort((x, y) => y.value - x.value || x.name.localeCompare(y.name));
+    .sort(descendingScore);
+  const ranks = competitionRanks(rows, p => p.value);
   const high = rows[0]?.value || 1;
   return (
     <article className="wide">
@@ -269,7 +271,7 @@ export function Race({ games, id, roster }: { games: Game[]; id: string; roster?
       <div className="race" style={{ height: Math.min(rows.length, 11) * 46 }}>
         {rows.map((p, i) => {
           if (i >= 10 && p.id !== id) return null;
-          const rank = rows.findIndex((r) => r.value === p.value) + 1;
+          const rank = ranks[i];
           return (
             <div
               key={p.id}

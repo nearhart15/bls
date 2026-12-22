@@ -1,7 +1,12 @@
-import {normalizePlayerName} from "../../data/league/beer-sheet";
-import type {PlayerListEntry} from "../../data/player/player-aggregate";
-import type {DataSource} from "./data-source";
-import type {MyPlayer, PlayerPair} from "./my-player";
+import {normalizePlayerName} from "../league/beer-sheet";
+import type {PlayerListEntry} from "./player-aggregate";
+import {normalizedTeamName} from "../league/league-comparison";
+type DataSource = "frame" | "api";
+export interface MyPlayer {leagueId: string; teamId: string; playerId: string}
+export type PlayerPair = Partial<Record<DataSource, MyPlayer>>;
+export type RosterEntry = Pick<PlayerListEntry,"id"|"name"> & {
+    appearanceSlices: Pick<PlayerListEntry["appearanceSlices"][number],"leagueId"|"teamId"|"season"|"teamName">[]
+};
 
 interface Entry extends MyPlayer {
     season: string;
@@ -51,14 +56,14 @@ function roster(team: Team) {
     return players.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function playerTeams(frame: PlayerListEntry[] | null, api: PlayerListEntry[] | null) {
+export function playerTeams(frame: readonly RosterEntry[] | null, api: readonly RosterEntry[] | null) {
     const teams = new Map<string, Team>();
-    function add(source: DataSource, players: PlayerListEntry[] | null) {
+    function add(source: DataSource, players: readonly RosterEntry[] | null) {
         for (const player of players ?? []) {
             for (const slice of player.appearanceSlices) {
                 const {leagueId, teamId, season} = slice;
                 const name = slice.teamName.trim();
-                const key = normalizePlayerName(name.replace(/&/g, "and"));
+                const key = normalizedTeamName(name);
                 if (!key || !leagueId || !teamId) continue;
                 const team = teams.get(key) ?? {name, frame: new Map<string, Entry>(), api: new Map<string, Entry>()};
                 teams.set(key, team);
@@ -73,4 +78,24 @@ export function playerTeams(frame: PlayerListEntry[] | null, api: PlayerListEntr
     add("api", api);
     return [...teams].map(([id, team]) => ({id, name: team.name, players: roster(team), shared: team.frame.size > 0 && team.api.size > 0}))
         .sort((a, b) => Number(b.shared) - Number(a.shared) || a.name.localeCompare(b.name));
+}
+
+/** Accept only one-to-one matches, including across multiple team appearances. */
+export function linkedPlayers(frame: readonly RosterEntry[], api: readonly RosterEntry[]) {
+    const forward = new Map<string, Set<string>>();
+    const reverse = new Map<string, Set<string>>();
+    for (const team of playerTeams(frame, api)) for (const {pair} of team.players) {
+        const a = pair.frame?.playerId, b = pair.api?.playerId;
+        if (!a || !b || b.startsWith("api-unresolved-")) continue;
+        forward.set(a,(forward.get(a) ?? new Set<string>()).add(b));
+        reverse.set(b,(reverse.get(b) ?? new Set<string>()).add(a));
+    }
+    const byFrame = new Map<string,string>(), byApi = new Map<string,string>();
+    for (const [a, candidates] of forward) {
+        const b = [...candidates][0];
+        if (candidates.size !== 1 || reverse.get(b)?.size !== 1) continue;
+        byFrame.set(a,b);
+        byApi.set(b,a);
+    }
+    return {byFrame,byApi};
 }

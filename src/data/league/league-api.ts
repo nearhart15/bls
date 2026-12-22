@@ -32,8 +32,8 @@ const APP_URL_BASE = import.meta.env.VITE_DATA_URL_BASE;
 const LEAGUE_INDEX_RESOURCE = import.meta.env.VITE_DATA_LEAGUES_INDEX_RESOURCE;
 
 export const leagueInfoListFetcher = async() =>
-    fetchJson(LEAGUE_INDEX_RESOURCE)
-        .then((json :object) => createJsonConverter().deserialize<AvailableLeagues>(json, AvailableLeagues));
+    sharedLoad("league-catalogue", LEAGUE_INDEX_RESOURCE, () => fetchJson(LEAGUE_INDEX_RESOURCE)
+        .then((json :object) => createJsonConverter().deserialize<AvailableLeagues>(json, AvailableLeagues)));
 
 export const leagueTeamDetailsFetcher = async(dataLoc: string) => {
     const json = await fetchJson(dataUrl(APP_URL_BASE, dataLoc), {validateFrameScores: false});

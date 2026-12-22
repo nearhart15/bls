@@ -2,7 +2,8 @@ import {apiStats} from "../../../data/player/api-player-data";
 import {ArrowRight, ArrowUpRight, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
-import {beerSheetFetcher, normalizePlayerName, type BeerStanding} from "../../../data/league/beer-sheet";
+import {normalizedTeamName as teamKey} from "../../../data/league/league-comparison";
+import {beerSheetFetcher, type BeerStanding} from "../../../data/league/beer-sheet";
 import {aggregatePlayerData, PLAYER_DETAIL_CACHE_CATEGORY, type PlayerListEntry} from "../../../data/player/player-aggregate";
 import {useCachedFetcher} from "../cache/data-loader";
 import type {DataSource} from "../data-source";
@@ -87,9 +88,6 @@ function TeamRecord({team, rows}: {team: BeerStanding; rows: BeerStanding[]}) {
     </section>;
 }
 
-function teamKey(name: string) {
-    return normalizePlayerName(name.replace(/&/g, "and"));
-}
 
 function DivisionPreview({teams}: {teams: string[]}) {
     const {data} = useCachedFetcher(beerSheetFetcher, "beer-league-import-v1");

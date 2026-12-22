@@ -120,9 +120,8 @@ export const API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY = "api-player-history-index
 export const API_PLAYER_HISTORY_CACHE_CATEGORY = "api-player-history-v6";
 export const API_LEAGUE_HISTORY_CACHE_CATEGORY = "api-league-history-v5";
 
-export function normalizeHistoricalPlayerName(name: string): string {
-    return name.toLocaleLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
-}
+import {normalizePlayerName as normalizeHistoricalPlayerName} from "../league/beer-sheet";
+export {normalizeHistoricalPlayerName};
 
 export function findHistoricalPlayer(data: ApiPlayerHistoryIndexFile, playerName: string, teamName?: string): ApiHistoricalPlayerIndexEntry | null {
     const normalized = normalizeHistoricalPlayerName(playerName);

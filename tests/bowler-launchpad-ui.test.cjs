@@ -151,7 +151,7 @@ test('My player filters teammates, updates Home and survives browsing, source ch
 });
 
 test('team matching keeps the newest appearance and resolves a surname initial only on the same team', () => {
-    const {playerTeams} = load('src/pages/components/player-teams.ts');
+    const {playerTeams} = load('src/data/player/player-teams.ts');
     const greg = bowler('gz', 'Greg Z', 'Hookers and Bowl');
     greg.appearanceSlices.unshift({...greg.appearanceSlices[0], season:'2024 - 25', teamId:'old'});
     const teams = playerTeams([greg], [
@@ -167,7 +167,7 @@ test('team matching keeps the newest appearance and resolves a surname initial o
 });
 
 test('ambiguous first names and substitutes stay separate', () => {
-    const {playerTeams} = load('src/pages/components/player-teams.ts');
+    const {playerTeams} = load('src/data/player/player-teams.ts');
     const teams = playerTeams([bowler('sam', 'Sam', 'Red'), bowler('joe', 'Joe', 'Red')], [
         bowler('api-a', 'Sam Adams', 'Red'),
         bowler('api-b', 'Sam Baker', 'Red'),

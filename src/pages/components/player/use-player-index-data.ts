@@ -12,6 +12,6 @@ export function usePlayerIndexData(sourceOverride?: DataSource) {
         () => source === "api" ? apiPlayerListFetcher() : buildFullPlayerList(),
         [source],
     );
-    const result = useCachedFetcher<PlayerListEntry[]>(fetcher, `${PLAYER_INDEX_CACHE_CATEGORY}-${source}`);
+    const result = useCachedFetcher<PlayerListEntry[]>(fetcher, `${PLAYER_INDEX_CACHE_CATEGORY}${source === "api" ? "-api" : ""}`);
     return {...result, source};
 }

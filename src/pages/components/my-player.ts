@@ -3,11 +3,8 @@ import {useSyncExternalStore} from "react";
 import type {DataSource} from "./data-source";
 import {readStorage, writeStorage} from "./safe-storage";
 
-export interface MyPlayer {
-    leagueId: string;
-    teamId: string;
-    playerId: string;
-}
+import type {MyPlayer, PlayerPair} from "../../data/player/player-teams";
+export type {MyPlayer, PlayerPair} from "../../data/player/player-teams";
 
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -16,7 +13,6 @@ function subscribe(listener: () => void) {
 }
 
 const pairKey = "bls-my-player-pair";
-export type PlayerPair = Partial<Record<DataSource, MyPlayer>>;
 
 export function saveMyPlayer(pair: PlayerPair) {
     // An empty pair also clears legacy defaults without letting them reappear.

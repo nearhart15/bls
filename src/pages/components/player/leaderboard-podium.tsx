@@ -1,3 +1,4 @@
+import {competitionRanks} from "../../../data/player/ranking";
 import {type CSSProperties, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
 import "../../../sass/leaderboard-podium.scss";
@@ -21,13 +22,8 @@ interface Props {
 }
 
 function rankEntries(entries: LeaderboardEntry[]) {
-    const ranked: (LeaderboardEntry & {rank: number})[] = [];
-    for (const entry of entries) {
-        const previous = ranked[ranked.length - 1];
-        const rank = previous?.value === entry.value ? previous.rank : ranked.length + 1;
-        ranked.push({...entry, rank});
-    }
-    return ranked;
+    const ranks = competitionRanks(entries, entry => entry.value);
+    return entries.map((entry,i) => ({...entry,rank:ranks[i]}));
 }
 
 function PodiumValue({value}: {value: string}) {

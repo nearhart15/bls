@@ -1,7 +1,8 @@
 import {normalizePlayerName, type BeerLeagueData, type BeerPlayer} from "./beer-sheet";
 import {fetchJson} from "../utils/fetch-json";
 
-interface Snapshot { season: string; week: number; revision: number; json: string }
+import {latestSnapshots, type Snapshot} from "./sheet-period";
+import {sharedLoad} from "../utils/shared-load";
 export interface SandbaggerPlayer extends BeerPlayer { teamName: string; apiPlayerId: string; framePlayer?: {id: string} }
 export interface SandbaggerRow<T extends SandbaggerPlayer> {
     player: T;
@@ -12,37 +13,37 @@ export interface SandbaggerRow<T extends SandbaggerPlayer> {
 }
 
 export function latestSandbaggerSnapshots(snapshots: Snapshot[], season: string, beforeWeek: number): Snapshot[] {
-    const latest = new Map<number, Snapshot>();
-    for (const snapshot of snapshots) {
-        if (snapshot.season !== season || !Number.isInteger(snapshot.week) || snapshot.week < 1
-            || snapshot.week >= beforeWeek || !Number.isInteger(snapshot.revision)
-            || !/^[a-z0-9-]+\/week-\d+(?:-r\d+)?\.json$/.test(snapshot.json)) continue;
-        const previous = latest.get(snapshot.week);
-        if (!previous || snapshot.revision > previous.revision) latest.set(snapshot.week, snapshot);
-    }
-    return [...latest.values()].sort((a,b) => a.week - b.week);
+    return latestSnapshots(snapshots).filter(s => s.season === season && s.week < beforeWeek)
+        .sort((a,b) => a.week - b.week);
 }
 
 export async function sandbaggerHistoryFetcher(current: BeerLeagueData): Promise<BeerLeagueData[]> {
     const season = current.league?.season;
     const week = current.league?.week;
     if (!season || week == null) return [];
+    return sharedLoad("sheet-history", JSON.stringify([season, current.league?.name, week, current.generatedAt]),
+        () => loadHistory(season, week, current.league?.name));
+}
+
+async function loadHistory(season: string, week: number, name?: string): Promise<BeerLeagueData[]> {
+    const sameLeague = (sheet: BeerLeagueData) => !name || !sheet.league?.name || sheet.league.name === name;
     const dataBase = (import.meta.env.BASE_URL || "/") + "data/";
     if (!import.meta.env.DEV) {
         const compact = await fetchJson(dataBase + "beer-sandbagger-history.json") as unknown as {sheets: BeerLeagueData[]};
         if (!Array.isArray(compact.sheets)) throw new Error("Invalid sandbagger history.");
-        return compact.sheets.filter(sheet => sheet.status === "ready" && sheet.league?.season === season
+        return compact.sheets.filter(sheet => sameLeague(sheet) && sheet.status === "ready" && sheet.league?.season === season
             && sheet.league?.week != null && sheet.league.week < week && Array.isArray(sheet.teams));
     }
     const base = dataBase + "beer-league-history/";
     const index = await fetchJson(base + "index.json") as unknown as {snapshots: Snapshot[]};
     if (!Array.isArray(index.snapshots)) throw new Error("Invalid league history index.");
-    return Promise.all(latestSandbaggerSnapshots(index.snapshots, season, week).map(async snapshot => {
+    const sheets = await Promise.all(latestSandbaggerSnapshots(index.snapshots, season, week).map(async snapshot => {
         const sheet = await fetchJson(base + snapshot.json) as unknown as BeerLeagueData;
         if (sheet.status !== "ready" || sheet.league?.season !== season || sheet.league?.week !== snapshot.week
             || !Array.isArray(sheet.teams)) throw new Error("Invalid archived league sheet.");
         return sheet;
     }));
+    return sheets.filter(sameLeague);
 }
 
 function validTotals(p: BeerPlayer): boolean {

@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "react-bootstrap-icons";
 import { usePlayerIndexData } from "./player/use-player-index-data";
 import { saveMyPlayer, useMyPlayer, type PlayerPair } from "./my-player";
-import { playerTeams } from "./player-teams";
+import { playerTeams } from "../../data/player/player-teams";
 
 export default function PlayerSettings() {
   const status = useSyncExternalStore(subscribe, getStatus);

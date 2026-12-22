@@ -1,62 +1,37 @@
-import {playedGame} from "../../../data/league/played-game";
+import { playedGame } from "../../../data/league/played-game";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  * Dark mode / modern frame sheet © 2026
  */
 
-import {type CSSProperties, type FC, createContext, use, useId, useMemo, useState} from "react";
-import {createPortal} from "react-dom";
-import {Row, Col, Badge, Table, Card, CardBody, CardFooter, Stack, ListGroup, ListGroupItem} from "react-bootstrap";
+import { type CSSProperties,type FC,createContext,use,useId,useMemo,useState } from "react";
+import { createPortal } from "react-dom";
+import { Row,Col,Badge,Table,Card,CardBody,CardFooter,ListGroup,ListGroupItem } from "react-bootstrap";
 import {
-    Dash,
-    DashCircleDotted,
-    ExclamationTriangle,
-    Icon0CircleFill,
-    Icon1Circle,
-    Icon1CircleFill,
-    Icon2Circle,
-    Icon2CircleFill,
-    Icon3Circle,
-    Icon3CircleFill,
-    Icon4Circle,
-    Icon4CircleFill,
-    Icon5Circle,
-    Icon5CircleFill,
-    Icon6Circle,
-    Icon7Circle,
-    Icon8Circle,
-    Icon8CircleFill,
-    Icon9Circle,
-    Icon9CircleFill,
-    type IconProps as BootstrapIconProps,
+Icon0CircleFill,
+Icon1CircleFill,
+Icon2CircleFill,
+Icon3CircleFill,
+Icon4CircleFill,
+Icon5CircleFill,
+Icon8CircleFill,
+Icon9CircleFill,
+type IconProps as BootstrapIconProps,
 } from "react-bootstrap-icons";
-import {Frame, type FrameAttributes, type LeagueMatchup, type ScoreLabel, TeamPlayerGameScore} from "../../../data/league/league-matchup";
-import {TrackedLeagueTeam} from "../../../data/league/league-team-details";
-import {type Breakpoint, BS_BP_SM, BS_BP_XS, isBreakpointSmallerThan} from "../ui-utils";
-import {CollapsibleContainer} from "../collapsible-container";
-import {useDesign} from "../theme";
-import {FrameLegend, FrameStrip} from "./frame-data";
+import { Frame,type FrameAttributes,type LeagueMatchup,TeamPlayerGameScore } from "../../../data/league/league-matchup";
+import { TrackedLeagueTeam } from "../../../data/league/league-team-details";
+import { type Breakpoint,BS_BP_SM,BS_BP_XS,isBreakpointSmallerThan } from "../ui-utils";
+import { CollapsibleContainer } from "../collapsible-container";
+import { FrameLegend,FrameStrip } from "./frame-data";
 
 const iconMap = {
-    Dash,
-    DashCircleDotted,
-    ExclamationTriangle,
     Icon0CircleFill,
-    Icon1Circle,
     Icon1CircleFill,
-    Icon2Circle,
     Icon2CircleFill,
-    Icon3Circle,
     Icon3CircleFill,
-    Icon4Circle,
     Icon4CircleFill,
-    Icon5Circle,
     Icon5CircleFill,
-    Icon6Circle,
-    Icon7Circle,
-    Icon8Circle,
     Icon8CircleFill,
-    Icon9Circle,
     Icon9CircleFill,
 } as const;
 type IconName = keyof typeof iconMap;
@@ -78,17 +53,6 @@ const FrameAttributeIcons = new Map<FrameAttributes, FrameAttributeIconInfo>([
     ["Perfect-Game", {attribute: "Perfect-Game", description: "Perfect Game!!!", iconColor: "#fb923c", iconName: "Icon9CircleFill"}],
 ]);
 const FrameAttributeOrder = new Map(Array.from(FrameAttributeIcons.keys()).map((attribute, index) => [attribute, index]));
-
-interface FrameScoreLabelInfo { altText: string; iconName?: IconName; }
-const FrameScoreLabels = new Map<string, FrameScoreLabelInfo>([
-    ["X", {altText: "Strike"}], ["/", {altText: "Spare"}],
-    ["1S", {altText: "1 Split", iconName: "Icon1Circle"}], ["2S", {altText: "2 Split", iconName: "Icon2Circle"}],
-    ["3S", {altText: "3 Split", iconName: "Icon3Circle"}], ["4S", {altText: "4 Split", iconName: "Icon4Circle"}],
-    ["5S", {altText: "5 Split", iconName: "Icon5Circle"}], ["6S", {altText: "6 Split", iconName: "Icon6Circle"}],
-    ["7S", {altText: "7 Split", iconName: "Icon7Circle"}], ["8S", {altText: "8 Split", iconName: "Icon8Circle"}],
-    ["9S", {altText: "9 Split", iconName: "Icon9Circle"}], ["-", {altText: "Gutter", iconName: "Dash"}],
-    ["F", {altText: "Fault", iconName: "ExclamationTriangle"}], ["A", {altText: "Absent", iconName: "DashCircleDotted"}]
-]);
 
 const findPlayer = (teamDetails: TrackedLeagueTeam, playerId: string | undefined) => teamDetails.roster.find(player => player.id === playerId)?.name ?? playerId ?? "UNKNOWN";
 const FrameAttrHintContext = createContext<{active: FrameAttributeIconInfo[]; selected?: Frame; setActive: (info: FrameAttributeIconInfo[], frame?: Frame) => void;}>({active: [], setActive: () => undefined});
@@ -117,22 +81,13 @@ const FrameAttributeIconLegend: FC = () => {
     </div>;
 };
 
-const EmptyFrames: Frame[] = Array.from({length: 10}, (_, i) => ({number: i + 1, ballScores: [[0, "A"]], cumulativeScore: 0, attributes: []}));
 interface MatchupDetailsDisplayProps { matchup: LeagueMatchup; teamDetails: TrackedLeagueTeam; currentBreakpoint?: Breakpoint; }
 interface TeamIndSeriesGameFramesProps { matchup: LeagueMatchup; teamDetails: TrackedLeagueTeam; gameIdx: number; }
 
 const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, teamDetails, gameIdx}) => {
-    const design = useDesign();
     const {selected, setActive} = use(FrameAttrHintContext);
     const playerNames = useMemo(() => matchup.scores?.playerScores.map(ps => findPlayer(teamDetails, ps.player)), [matchup, teamDetails]);
     const games = useMemo(() => matchup.scores?.playerScores.map(ps => ps.games[gameIdx]), [matchup, gameIdx]);
-    const writeScoreOrLabel = (b: [number, ScoreLabel?]) => {
-        const key = b[1] === "S" ? b[0].toString() + "S" : b[1];
-        const label = key ? FrameScoreLabels.get(key) : undefined;
-        if (key === "X" || key === "/") return <span className="bls-frame-mark" title={label?.altText}>{key}</span>;
-        return label?.iconName ? <Icon iconName={label.iconName} title={label.altText}/> : <>{b[0]}</>;
-    };
-    const writeScoreLabelRow = (f: Frame) => <>{f.ballScores.slice(0, f.number === 10 ? 3 : 2).map((ball, i) => <div key={`${f.number}-${i}`}>{writeScoreOrLabel(ball)}</div>)}</>;
     const attributeInfo = (frame: Frame) => frame.attributes.map(attribute => FrameAttributeIcons.get(attribute)).filter((info): info is FrameAttributeIconInfo => info !== undefined).sort((a, b) => (FrameAttributeOrder.get(a.attribute) ?? Number.MAX_SAFE_INTEGER) - (FrameAttributeOrder.get(b.attribute) ?? Number.MAX_SAFE_INTEGER));
     const outlineStyle = (attributes: FrameAttributeIconInfo[]): CSSProperties => {
         if (attributes.length === 0) return {};
@@ -141,7 +96,7 @@ const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, t
         return {"--bls-frame-outline": outline} as CSSProperties;
     };
     const keyPrefix = `fd-wk-${matchup.week}-${gameIdx}-`;
-    if (design !== undefined) return <>
+    return <>
         {games?.map((game, i) => {
             const status = game?.blind ? "Absent" : game?.vacant ? "Vacant" : null;
             return <div key={keyPrefix + i} className="bb-matchup-frames">
@@ -163,19 +118,6 @@ const TeamIndSeriesGameFramesV2: FC<TeamIndSeriesGameFramesProps> = ({matchup, t
         })}
         <FrameLegend />
     </>;
-    return <>{playerNames && games && playerNames.map((pn, pi) => <div key={keyPrefix + pi} className="bls-player-frame-row mb-2">
-        <div className="bls-player-name bls-frame-player-heading">{pn}</div>
-        {games[pi]?.frames.length || games[pi]?.blind || games[pi]?.vacant ? <Row className="g-1 align-items-center">
-            <Col xs={12}><Stack direction="horizontal" gap={1}>{(games[pi].frames.length > 0 ? games[pi].frames : EmptyFrames).map(frame => {
-                const attributes = attributeInfo(frame);
-                const contents = <><div className="bls-frame-balls">{writeScoreLabelRow(frame)}</div><div className="bls-frame-cum">{frame.cumulativeScore}</div></>;
-                const className = `bls-frame${attributes.length > 0 ? " has-attributes" : ""}`;
-                const style = outlineStyle(attributes);
-                const key = `${keyPrefix}${pi}-f-${frame.number}`;
-                return attributes.length > 0 ? <button type="button" className={className} style={style} aria-label={`Frame ${frame.number}: ${attributes.map(info => info.description).join(", ")}`} onClick={() => { setActive(attributes); }} key={key}>{contents}</button> : <div className={className} style={style} key={key}>{contents}</div>;
-            })}</Stack></Col>
-        </Row> : <p className="small text-body-secondary mb-0">Frame scores not recorded.</p>}
-    </div>)}</>;
 };
 
 const TeamIndSeriesGameScoresSummary: FC<MatchupDetailsDisplayProps> = ({matchup, teamDetails, currentBreakpoint}) => {

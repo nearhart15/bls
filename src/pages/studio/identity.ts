@@ -6,7 +6,7 @@ import {
 } from "../../data/player/api-player-history";
 import { useCachedFetcher } from "../components/cache/data-loader";
 import { usePlayerIndexData } from "../components/player/use-player-index-data";
-import { playerTeams } from "../components/player-teams";
+import { linkedPlayers } from "../../data/player/player-teams";
 import { readStorage, writeStorage } from "../components/safe-storage";
 
 function key(archive: boolean, id: string) {
@@ -41,15 +41,14 @@ export function useStudioIdentity(archive: boolean, requested: string) {
     const id = active ? (archiveKey(active) ?? "choose") : requested;
     const saved = readStorage(key(archive, id));
     const matches = new Set<string>();
-    for (const team of playerTeams(frame.data, api.data)) {
-      for (const { pair } of team.players) {
-        if (!pair.frame || !pair.api) continue;
-        const player = entries.find((p) => p.id === pair.api?.playerId);
-        const history = player && archiveKey(player);
-        if (!history) continue;
-        if (archive && history === id) matches.add(pair.frame.playerId);
-        if (!archive && pair.frame.playerId === id) matches.add(history);
-      }
+    const {byApi} = linkedPlayers(frame.data ?? [], entries);
+    for (const player of entries) {
+      const frameId = byApi.get(player.id);
+      if (!frameId || (!archive && frameId !== id)) continue;
+      const history = archiveKey(player);
+      if (!history) continue;
+      if (archive && history === id) matches.add(frameId);
+      if (!archive) matches.add(history);
     }
     const other =
       saved && readStorage(key(!archive, saved)) === id

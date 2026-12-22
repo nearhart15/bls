@@ -1,20 +1,12 @@
+import { useStudioRange } from "./use-studio-range";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useTheme } from "../components/theme";
 import { chartPalette } from "../components/charts/chart-theme";
 import { rememberPair, useStudioIdentity } from "./identity";
-import { Link, useParams, useSearchParams, useNavigate } from "react-router";
-import {
-  loadGames,
-  type Game,
-  avg,
-  sd,
-  pct,
-  fmt,
-  frameStats,
-  filterGames, lastTenPerBowler,
-} from "./model";
+import { Link, useParams, useNavigate } from "react-router";
+import { loadGames, type Game, avg, sd, pct, fmt, frameStats, lastTenPerBowler } from "./model";
 import { Timeline, Heat, Histogram, Radar, Duel, Slots } from "./charts";
-import {seasonRosterFetcher, type SeasonRoster} from "../../data/player/api-player-history";
+import { seasonRosterFetcher, type SeasonRoster } from "../../data/player/api-player-history";
 import { Leaves, Race } from "./play";
 import "./studio.css";
 
@@ -93,127 +85,56 @@ function Dashboard({
     "--lab-third": series[2],
     "--lab-rival": series[3],
   } as CSSProperties;
-  const people = [...new Map(games.map((g) => [g.id, g.name]))].sort((a, b) =>
-    a[1].localeCompare(b[1]),
-  );
-  const all = games.filter((g) => g.id === id);
-  const seasons = Array.from(
-    new Map(all.map((g) => [g.league, g.season])),
-  ).reverse();
+  const people = [...new Map(games.map((g) => [g.id, g.name]))].sort((a, b) => a[1].localeCompare(b[1]));
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
   const [roster, setRoster] = useState<SeasonRoster>();
   useEffect(() => {
-    if (archive) void seasonRosterFetcher().then(setRoster).catch(() => undefined);
+    if (archive)
+      void seasonRosterFetcher()
+        .then(setRoster)
+        .catch(() => undefined);
   }, [archive]);
   const [search, setSearch] = useState("");
-  const period = params.get("period");
-  const seasonHint = params.get("season");
-  const range = ["Career", "Custom", "Last 10 games", "Last 5 weeks"].find(r => r === period) ?? "Season";
-  const season = seasons.find(([k]) => k === seasonHint)?.[0] ??
-    seasons.find(([, name]) => period && name.endsWith(period))?.[0] ?? seasons[0]?.[0] ?? "";
-  const from = params.get("from") ?? "";
-  const to = params.get("to") ?? "";
-  const reversed = Boolean(range === "Custom" && from && to && from > to);
-  function changeRange(next: string, selected = season, first?: string, last?: string) {
-    const query = new URLSearchParams(params);
-    query.set("period", next);
-    query.set("season", selected);
-    if (next === "Custom") {
-      const dates = all.filter(g => g.league === selected);
-      query.set("from", first ?? dates[0]?.date ?? "");
-      query.set("to", last ?? dates[dates.length - 1]?.date ?? "");
-    } else {
-      query.delete("from");
-      query.delete("to");
-    }
-    setParams(query, {replace:true, preventScrollReset:true});
-  }
-  const [rivalQuery,filterRival]=useState("");
-  const rivalMatches=people.filter(([k,n])=>k!==id&&n.toLowerCase().includes(rivalQuery.trim().toLowerCase()));
+  const [rivalQuery, filterRival] = useState("");
+  const rivalMatches = people.filter(
+    ([k, n]) => k !== id && n.toLowerCase().includes(rivalQuery.trim().toLowerCase()),
+  );
   const [against, compare] = useState(""),
     [tab, view] = useState(tabs[0]);
-  const a = filterGames(all, range, season, from, to);
-  const otherSeason = against.startsWith("season:"),
-    pool = against === "pool";
-  const b = !against
-    ? []
-    : otherSeason
-      ? all.filter((g) => g.league === against.slice(7))
-      : pool
-        ? games.filter(
-            (g) =>
-              g.id !== id &&
-              g.date >= a[0]?.date &&
-              g.date <= a[a.length - 1]?.date &&
-              a.some((p) => p.league === g.league),
-          )
-        : filterGames(
-            games.filter((g) => g.id === against),
-            range,
-            season,
-            from,
-            to,
-          );
-  const rival = pool
-    ? "Other bowlers"
-    : otherSeason
-      ? b[0]?.season
-      : b[0]?.name;
-  const data = { a, b, rival };
-  const context = [id, range, season, from, to, against].join("/");
+  const {
+    params,
+    all,
+    seasons,
+    range,
+    season,
+    from,
+    to,
+    reversed,
+    changeRange,
+    a,
+    b,
+    pool,
+    rival,
+    data,
+    context,
+    periodQuery,
+    otherUrl,
+    competitors,
+  } = useStudioRange(games, id, against, tab, archive, other);
   const frames = a.flatMap((g) => g.frames),
     stats = frameStats(frames);
   const go = (t: string) => {
     view(t);
-    document
-      .getElementById("studio-panels")
-      ?.scrollIntoView({ block: "start" });
+    document.getElementById("studio-panels")?.scrollIntoView({ block: "start" });
   };
   const first = avg(a.filter((g) => g.slot === 1)),
     last = avg(a.filter((g) => g.slot === 3));
   const delta = avg(a.slice(-10)) - avg(a.slice(-20, -10));
-  const periodQuery = new URLSearchParams({
-    period: range,
-    ...(range === "Season" ? { season } : {}),
-    ...(range === "Custom" ? { from, to } : {}),
-  });
-  const cross = new URLSearchParams(periodQuery);
-  if (range === "Season" && season !== seasons[0]?.[0] && a.length) {
-    cross.set("period", "Custom");
-    cross.set("from", a[0].date);
-    cross.set("to", a[a.length - 1].date);
-  }
-  if (other === "choose" && all.length) {
-    cross.set("match", id);
-    cross.set("name", all[0].name);
-  }
-  const otherUrl =
-    "/studio/" +
-    (archive ? "binbin/" : "archive/") +
-    encodeURIComponent(other) +
-    "?" +
-    cross.toString();
-  const leagues = new Set(a.map((g) => g.league));
-  const competitors =
-    !a.length || tab !== "Season race"
-      ? []
-      : games.filter(
-          (g) =>
-            leagues.has(g.league) &&
-            (range === "Career" ||
-              range === "Season" ||
-              (range === "Custom"
-                ? (!from || g.date >= from) && (!to || g.date <= to)
-                : g.date >= a[0].date && g.date <= a[a.length - 1].date)) &&
-            (g.id !== id || a.includes(g)),
-        );
   const frameNotice = (
     <p>
-      {frames.length / 10} of {a.length} games have frame detail. Rates use the
-      first rack in each frame, excluding fill balls.{" "}
-      {archive &&
-        "The archive supplies individual scores only. Open BinBin for frame analysis."}
+      {frames.length / 10} of {a.length} games have frame detail. Rates use the first rack in each frame,
+      excluding fill balls.{" "}
+      {archive && "The archive supplies individual scores only. Open BinBin for frame analysis."}
     </p>
   );
   return (
@@ -226,19 +147,13 @@ function Dashboard({
           </div>
           <div className="tools">
             <Link
-              to={
-                archive ? otherUrl : "/studio/binbin/" + encodeURIComponent(id)
-              }
+              to={archive ? otherUrl : "/studio/binbin/" + encodeURIComponent(id)}
               aria-current={!archive ? "page" : undefined}
             >
               BinBin
             </Link>
             <Link
-              to={
-                !archive
-                  ? otherUrl
-                  : "/studio/archive/" + encodeURIComponent(id)
-              }
+              to={!archive ? otherUrl : "/studio/archive/" + encodeURIComponent(id)}
               aria-current={archive ? "page" : undefined}
             >
               A.B.C. archive
@@ -261,8 +176,7 @@ function Dashboard({
             value={id}
             onChange={(e) => {
               const match = params.get("match");
-              if (match && id === "choose")
-                rememberPair(archive, e.target.value, match);
+              if (match && id === "choose") rememberPair(archive, e.target.value, match);
               void navigate(
                 "/studio/" +
                   (archive ? "archive/" : "binbin/") +
@@ -274,26 +188,19 @@ function Dashboard({
           >
             {!all.length && <option value={id}>Choose a bowler</option>}
             {people
-              .filter(
-                ([k, n]) =>
-                  k === id ||
-                  n.toLowerCase().includes(search.trim().toLowerCase()),
-              )
+              .filter(([k, n]) => k === id || n.toLowerCase().includes(search.trim().toLowerCase()))
               .map(([k, n]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
           </select>
-          {search.trim()&&!people.some(([,n])=>n.toLowerCase().includes(search.trim().toLowerCase()))&&<small role="status">No matches{all.length?" · Still viewing "+all[0].name:""}</small>}
+          {search.trim() && !people.some(([, n]) => n.toLowerCase().includes(search.trim().toLowerCase())) && (
+            <small role="status">No matches{all.length ? " · Still viewing " + all[0].name : ""}</small>
+          )}
           <small>
-            {archive
-              ? "A.B.C. sheets and LeagueSecretary recaps"
-              : "BinBin · Recorded leagues"}{" "}
-            ·{" "}
-            {all.length
-              ? "Last game here · " + all[all.length - 1].date
-              : "Select a bowler"}
+            {archive ? "A.B.C. sheets and LeagueSecretary recaps" : "BinBin · Recorded leagues"} ·{" "}
+            {all.length ? "Last game here · " + all[all.length - 1].date : "Select a bowler"}
           </small>
         </div>
       </header>
@@ -303,20 +210,13 @@ function Dashboard({
             ? "Choose the matching bowler for " +
               (params.get("name") ?? "this player") +
               ". Your selection links the two profiles in this browser."
-            : (requestedName ?? "This bowler") +
-              " has no linked games here. Search for a bowler to begin."}
+            : (requestedName ?? "This bowler") + " has no linked games here. Search for a bowler to begin."}
         </article>
       ) : (
         <>
           <div className="filters">
             <div className="tools">
-              {[
-                "Season",
-                "Last 10 games",
-                "Last 5 weeks",
-                "Custom",
-                "Career",
-              ].map((r) => (
+              {["Season", "Last 10 games", "Last 5 weeks", "Custom", "Career"].map((r) => (
                 <button
                   key={r}
                   aria-pressed={range === r}
@@ -371,13 +271,7 @@ function Dashboard({
             {against && (
               <p>
                 {b.length
-                  ? rival +
-                    " · " +
-                    b.length +
-                    " games · " +
-                    b[0].date +
-                    " – " +
-                    b[b.length - 1].date
+                  ? rival + " · " + b.length + " games · " + b[0].date + " – " + b[b.length - 1].date
                   : "No comparison games for this range."}{" "}
                 {pool && "Pooled within selected leagues and dates."}
               </p>
@@ -385,8 +279,11 @@ function Dashboard({
           </div>
           {!a.length ? (
             <article>
-              {reversed ? <span role="alert">The end date must be on or after the start date.</span> :
-                "No games in this range. Choose a different bowler or date range."}
+              {reversed ? (
+                <span role="alert">The end date must be on or after the start date.</span>
+              ) : (
+                "No games in this range. Choose a different bowler or date range."
+              )}
             </article>
           ) : (
             <>
@@ -406,31 +303,30 @@ function Dashboard({
                 ))}
               </div>
               <p>
-                {a[0].date} – {a[a.length - 1].date} · {frames.length / 10}{" "}
-                games with frames · {a.filter((g) => g.decks).length} with pin
-                positions {pinError && " · Pin file unavailable"}
+                {a[0].date} – {a[a.length - 1].date} · {frames.length / 10} games with frames ·{" "}
+                {a.filter((g) => g.decks).length} with pin positions {pinError && " · Pin file unavailable"}
               </p>
               <div id="studio-panels">
                 <nav className="tools" aria-label="Stat Lab views">
-                  {tabs.filter(t=>t!=="Frames"||!archive).map((t) => (
-                    <button
-                      key={t}
-                      aria-pressed={tab === t}
-                      onClick={() => {
-                        view(t);
-                      }}
-                    >
-                      {t}
-                    </button>
-                  ))}
+                  {tabs
+                    .filter((t) => t !== "Frames" || !archive)
+                    .map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={tab === t}
+                        onClick={() => {
+                          view(t);
+                        }}
+                      >
+                        {t}
+                      </button>
+                    ))}
                 </nav>
                 {archive && (
                   <p>
                     Frame details are unavailable in the score archive.{" "}
                     <Link to={otherUrl}>
-                      {other === "choose"
-                        ? "Find this bowler in BinBin"
-                        : "View BinBin games"}
+                      {other === "choose" ? "Find this bowler in BinBin" : "View BinBin games"}
                     </Link>
                   </p>
                 )}
@@ -444,34 +340,29 @@ function Dashboard({
                             go("Compare");
                           }}
                         >
-                          <small>
-                            {a.length >= 20
-                              ? "Last 10 vs prior 10"
-                              : "Scoring range"}{" "}
-                            ↗
-                          </small>
+                          <small>{a.length >= 20 ? "Last 10 vs prior 10" : "Scoring range"} ↗</small>
                           <strong>
                             {a.length >= 20
                               ? (delta >= 0 ? "+" : "") + fmt(delta) + " pins"
-                              : Math.min(...a.map((g) => g.score)) +
-                                " – " +
-                                Math.max(...a.map((g) => g.score))}
+                              : Math.min(...a.map((g) => g.score)) + " – " + Math.max(...a.map((g) => g.score))}
                           </strong>
                         </button>
-                        {!archive&&<button
-                          onClick={() => {
-                            go("Frames");
-                          }}
-                        >
-                          <small>Spare opportunities ↗</small>
-                          <strong>
-                            {stats.tries
-                              ? pct(stats.spare) + " of " + stats.tries
-                              : frames.length
-                                ? "No attempts recorded"
-                                : "Frames unavailable"}
-                          </strong>
-                        </button>}
+                        {!archive && (
+                          <button
+                            onClick={() => {
+                              go("Frames");
+                            }}
+                          >
+                            <small>Spare opportunities ↗</small>
+                            <strong>
+                              {stats.tries
+                                ? pct(stats.spare) + " of " + stats.tries
+                                : frames.length
+                                  ? "No attempts recorded"
+                                  : "Frames unavailable"}
+                            </strong>
+                          </button>
+                        )}
                         <button
                           onClick={() => {
                             document.getElementById("slots")?.scrollIntoView();
@@ -480,9 +371,7 @@ function Dashboard({
                           <small>Game 3 vs game 1 ↘</small>
                           <strong>
                             {Number.isFinite(last - first)
-                              ? (last >= first ? "+" : "") +
-                                fmt(last - first) +
-                                " pins"
+                              ? (last >= first ? "+" : "") + fmt(last - first) + " pins"
                               : "Needs both games"}
                           </strong>
                         </button>
@@ -497,28 +386,41 @@ function Dashboard({
                     <>
                       <div className="wide">{frameNotice}</div>
                       {frames.length > 0 && <Heat gs={a} title={a[0].name} />}
-                      {b.some((g) => g.frames.length) && (
-                        <Heat gs={b} title={rival} />
-                      )}
+                      {b.some((g) => g.frames.length) && <Heat gs={b} title={rival} />}
                       <Leaves {...data} />
                     </>
                   )}
                   {tab === "Compare" && (
                     <>
                       <article className="wide">
-                        <input type="search" className="form-control mb-2" aria-label="Search comparison bowlers" placeholder="Search comparison bowlers" value={rivalQuery} onChange={e=>{filterRival(e.target.value);}}/>
-                        {rivalQuery.trim()&&<small role="status">{rivalMatches.length? rivalMatches.length+" matching bowlers":"No matching bowlers"}{against&&rival?" · Still comparing with "+rival:""}</small>}
+                        <input
+                          type="search"
+                          className="form-control mb-2"
+                          aria-label="Search comparison bowlers"
+                          placeholder="Search comparison bowlers"
+                          value={rivalQuery}
+                          onChange={(e) => {
+                            filterRival(e.target.value);
+                          }}
+                        />
+                        {rivalQuery.trim() && (
+                          <small role="status">
+                            {rivalMatches.length
+                              ? rivalMatches.length + " matching bowlers"
+                              : "No matching bowlers"}
+                            {against && rival ? " · Still comparing with " + rival : ""}
+                          </small>
+                        )}
                         <select
                           aria-label="Compare with"
                           value={against}
                           onChange={(e) => {
-                            compare(e.target.value);filterRival("");
+                            compare(e.target.value);
+                            filterRival("");
                           }}
                         >
                           <option value="">Compare with…</option>
-                          <option value="pool">
-                            Other bowlers · same leagues
-                          </option>
+                          <option value="pool">Other bowlers · same leagues</option>
                           <optgroup label="Full seasons">
                             {seasons.map(([k, n]) => (
                               <option key={k} value={"season:" + k}>
@@ -528,7 +430,7 @@ function Dashboard({
                           </optgroup>
                           <optgroup label="Bowlers">
                             {people
-                              .filter(person=>person[0]===against||rivalMatches.includes(person))
+                              .filter((person) => person[0] === against || rivalMatches.includes(person))
                               .map(([k, n]) => (
                                 <option key={k} value={k}>
                                   {n}
@@ -536,16 +438,11 @@ function Dashboard({
                               ))}
                           </optgroup>
                         </select>
-                        <h2>
-                          {rival
-                            ? a[0].name + " vs " + rival
-                            : "Choose a comparison"}
-                        </h2>
+                        <h2>{rival ? a[0].name + " vs " + rival : "Choose a comparison"}</h2>
                         {frameNotice}
                         {a.length >= 20 && (
                           <p>
-                            Most recent 10 games · {fmt(avg(a.slice(-10)))}{" "}
-                            average · Previous 10 ·{" "}
+                            Most recent 10 games · {fmt(avg(a.slice(-10)))} average · Previous 10 ·{" "}
                             {fmt(avg(a.slice(-20, -10)))}
                           </p>
                         )}
@@ -554,24 +451,26 @@ function Dashboard({
                       {b.length > 0 && <Duel {...data} />}
                       <Histogram {...data} />
                       <Timeline {...data} />
-                      {b.length > 0 && !pool && (
-                        <Timeline a={b} b={[]} rival="" />
-                      )}
+                      {b.length > 0 && !pool && <Timeline a={b} b={[]} rival="" />}
                       {frames.length > 0 && <Heat gs={a} title={a[0].name} />}
-                      {b.some((g) => g.frames.length) && (
-                        <Heat gs={b} title={rival} />
-                      )}
+                      {b.some((g) => g.frames.length) && <Heat gs={b} title={rival} />}
                     </>
                   )}
                   {tab === "Season race" && (
                     <>
                       <p className="wide">
-                        {range === "Season" ? "Individual results for " + a[0].season :
-                          range === "Last 10 games" ? "Up to ten most recent games per bowler in the selected leagues and date window." :
-                          "Playback includes other bowlers’ recorded games within the selected leagues and date window."}
+                        {range === "Season"
+                          ? "Individual results for " + a[0].season
+                          : range === "Last 10 games"
+                            ? "Up to ten most recent games per bowler in the selected leagues and date window."
+                            : "Playback includes other bowlers’ recorded games within the selected leagues and date window."}
                       </p>
-                      <Race key={context} games={range === "Last 10 games" ? lastTenPerBowler(competitors) : competitors} id={id}
-                        roster={archive && range === "Season" && roster?.season === season ? roster : undefined} />
+                      <Race
+                        key={context}
+                        games={range === "Last 10 games" ? lastTenPerBowler(competitors) : competitors}
+                        id={id}
+                        roster={archive && range === "Season" && roster?.season === season ? roster : undefined}
+                      />
                     </>
                   )}
                 </div>

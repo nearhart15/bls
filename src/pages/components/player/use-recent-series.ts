@@ -58,14 +58,14 @@ export function useRecentSeries(player: PlayerListEntry | undefined, all=false) 
         key,
     );
     const index = useCachedFetcher(apiPlayerHistoryIndexFetcher, API_PLAYER_HISTORY_INDEX_CACHE_CATEGORY,
-        undefined, Boolean(all && sheet));
+        undefined, Boolean(sheet));
     const file = player && index.data ? findHistoricalPlayer(index.data, player.name,
         player.appearanceSlices[0]?.teamName)?.historyFile : undefined;
     const archive = useCachedFetcher(async () => ({player: await apiHistoricalPlayerFetcher(file!)}),
         API_PLAYER_HISTORY_CACHE_CATEGORY, file, Boolean(file));
     return useMemo(() => {
         if (!player || !sheet) return [];
-        const rows = recentSeries(player, data ?? [], all);
-        return all ? mergeRecordedNights(rows, archive.data?.player?.history ?? [], sheet.league) : rows;
+        const rows = recentSeries(player, data ?? [], true);
+        return mergeRecordedNights(rows, archive.data?.player?.history ?? [], sheet.league).slice(0, all ? undefined : 3);
     }, [player, sheet, data, all, archive.data]);
 }
