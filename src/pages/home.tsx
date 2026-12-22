@@ -12,6 +12,7 @@ import TodaysLanes from "./components/home/todays-lanes";
 import BowlerLaunchpad from "./components/home/bowler-launchpad";
 import HomeLayout from "./components/home/home-layout";
 import "../sass/bowler-launchpad.scss";
+import "../sass/club-home.scss";
 
 const Home: FC = () => {
   const { source } = useDataSource();

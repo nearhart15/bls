@@ -1,0 +1,223 @@
+@font-face {
+    font-family: "Club Condensed";
+    font-display: swap;
+    src: url("../assets/themes/barlow-condensed.woff2") format("woff2");
+}
+
+.bb-home {
+    --corner: .65rem;
+    --ink: #101e32;
+    --paper: #fff1cb;
+    --gold: #ffbc39;
+    --club: "Club Condensed", Impact, sans-serif;
+    --stripe: #f55431;
+}
+
+.club-cover {
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+    border-radius: var(--corner);
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid #8aa3bd55;
+    padding: clamp(1.3rem, 3vw, 2.35rem) 0 0;
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 61%;
+        background: url("../assets/club-strike.svg") right center / 100% auto no-repeat;
+        z-index: -1;
+    }
+    > p { margin: 2rem; }
+}
+.club-name {
+    width: 47%;
+    margin-left: 3.6%;
+    p {
+        margin: 0;
+        display: flex;
+        gap: .6rem;
+        align-items: center;
+        font-size: .82rem;
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: .16em;
+        color: var(--gold);
+        overflow-wrap: anywhere;
+        svg { font-size: 1.3rem; flex-shrink: 0; }
+    }
+    #launchpad-title {
+        font: 900 clamp(4.6rem, 9.2vw, 7.2rem)/.96 var(--club);
+        text-transform: uppercase;
+        letter-spacing: -.025em;
+        margin: .3rem 0 1.45rem;
+        color: var(--paper);
+        transform: skew(-9deg);
+        text-shadow: 3px 3px var(--ink), 6px 6px #e7462f;
+        overflow-wrap: anywhere;
+        &.long-name { font-size: clamp(3rem, 5.3vw, 4.25rem); }
+    }
+}
+.club-actions {
+    display:flex;
+    gap: .7rem;
+    margin: 0 3.6% 2.1rem;
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .65rem;
+        text-decoration: none;
+        padding: .65rem 1.15rem;
+        min-height: 44px;
+        border-radius: .4rem;
+        font-weight: 800;
+        font-size: .92rem;
+        &:hover, &:focus-visible { background: white; color: var(--ink); }
+    }
+    .club-profile { color: var(--ink); background: var(--gold); }
+    .club-lab { color: var(--paper); border: 1px solid #fff1cb77; background: var(--ink); }
+}
+.club-numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    position: relative;
+    padding: 1.1rem 0;
+    border-top: 4px solid var(--ink);
+    > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .85rem;
+        + div { border-left: 1px dashed #907b59; }
+    }
+    dt { text-transform: uppercase; font: 700 1.05rem/1 var(--club); letter-spacing: .07em; }
+    dd { font: 800 2.7rem/1 var(--club); margin: 0; order: -1; }
+    div:first-child dd { color: #b5331d; }
+}
+
+html[data-design] .bb-home .bb-home-card {
+    h2 {
+        font: 750 clamp(1.5rem, 2.3vw, 1.9rem)/1.05 var(--club);
+        text-transform: uppercase;
+        letter-spacing: .01em;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        &::before {
+            content: "";
+            width: .32rem;
+            height: .84em;
+            transform: skew(-12deg);
+            background: var(--stripe);
+            box-shadow: .36rem 0 var(--gold);
+            margin: 0 .45rem 0 .13rem;
+        }
+    }
+    .night-picker {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        time { min-width: 3.5rem; text-align: center; font-weight: bold; color: var(--bb-text); }
+        button {
+            border: 1px solid var(--bb-line);
+            background: transparent;
+            color: var(--bb-text);
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: .4rem;
+            &:disabled { opacity: .35; }
+            &:hover:enabled { background: var(--bb-tint); }
+        }
+    }
+    .bb-home-values dd { font: 800 clamp(2.1rem,3.6vw,3.1rem)/1 var(--club); letter-spacing: 0; }
+    .bb-home-values .bb-home-total { background: var(--gold); border-radius: .45rem; }
+    .bb-home-total :is(dt,dd) { color: var(--ink); }
+    .game-meter {
+        display: block;
+        height: 5px;
+        margin: .8rem auto 0;
+        width: 68%;
+        background: var(--bb-line);
+        span { display: block; height: 100%; background: #51b9aa; }
+    }
+}
+.bb-home-trend {
+    ol { list-style: none; padding: 0; margin: .7rem 0 0; }
+    li button {
+        display: grid;
+        grid-template-columns: 4.2rem 1fr 3rem;
+        align-items: center;
+        text-align: left;
+        width: 100%;
+        padding: .3rem .5rem;
+        min-height: 42px;
+        gap: .5rem;
+        color: inherit;
+        border: 0;
+        border-radius: .35rem;
+        background: none;
+        &:hover, &[aria-pressed=true] { background: var(--bb-tint); }
+        &[aria-pressed=true] span span { background: var(--gold); }
+    }
+    strong { text-align: right; }
+    li span { display: block; height: .62rem; background: var(--bb-line); transform: skew(-12deg); }
+    li span span { background: #51b9aa; transform: none; }
+}
+@media (max-width: 900px) {
+    .club-numbers {
+        > div { flex-direction: column; gap: .35rem; }
+        dt { font-size: .92rem; }
+        dd { font-size: 2.2rem; }
+    }
+    .club-cover::before { width: 60%; background-position: right top; background-size: auto 15rem; mask-image: linear-gradient(90deg,transparent,black 32%); }
+}
+@media (max-width: 640px) {
+    .club-cover::before { width: 55%; background-position: right top; background-size: auto 10rem; mask-image: linear-gradient(90deg,transparent,black 30%); }
+    .club-name {
+        width: 48%;
+        min-height: 7.8rem;
+        p { font-size: .65rem; letter-spacing: .08em; gap: .3rem; }
+        #launchpad-title {
+            font-size: clamp(3rem, 12vw, 4.6rem);
+            margin-bottom: 1rem;
+            &.long-name { font-size: 2.45rem; }
+        }
+    }
+    .club-actions { margin-bottom: 1rem; a { flex: 1; padding-inline: .3rem; font-size: .85rem; } }
+    .club-numbers { padding: .8rem 0; dt { font-size: .82rem; letter-spacing: .035em; } dd { font-size: 1.95rem; } }
+    html[data-design] .bb-home .bb-home-card h2 { font-size: 1.25rem; }
+    .bb-home-latest header { gap: .25rem; }
+}
+
+html[data-design="classic"]:has(.bb-home) {
+    --bb-bg: #f5efdf;
+    --bb-panel: #fffcf3;
+    --bb-surface: #fffdf8;
+    --bb-text: #101e32;
+    --bb-muted: #546174;
+    --bb-line: #d4cbb9;
+    --bb-accent: #ad3619;
+    --bb-tint: #ffe4c7;
+    &[data-bs-theme="dark"] {
+        --bb-bg: #09131f;
+        --bb-panel: #112134;
+        --bb-surface: #0e1b2c;
+        --bb-text: #fff5de;
+        --bb-muted: #bbc5d0;
+        --bb-line: #304053;
+        --bb-accent: #ffbc39;
+        --bb-tint: #303445;
+    }
+    .bls-nav .navbar-brand { font: 800 1.72rem/1 "Club Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0; }
+}
+@media (max-width: 380px) {
+    .bb-home-tools { flex-wrap: wrap; }
+    .bb-home-tools > span { order: -1; width: 100%; min-height: 1.2rem; justify-content: center; }
+    .club-numbers dt { font-size: .72rem; }
+}

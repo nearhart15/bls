@@ -1,5 +1,6 @@
+import {useRef, useState} from "react";
 import {apiStats} from "../../../data/player/api-player-data";
-import {ArrowRight, ArrowUpRight, Trophy} from "react-bootstrap-icons";
+import {ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, GraphUpArrow, Stars, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
 import {normalizedTeamName as teamKey} from "../../../data/league/league-comparison";
@@ -23,29 +24,41 @@ function total(series: PlayedSeries) {
     return series.scores.reduce((sum, score) => sum + score, 0);
 }
 
-function SeriesRecap({series, absent}: {absent?:string; series: PlayedSeries[]}) {
-    const latest = series[0];
+export function SeriesRecap({series, absent}: {absent?:string; series: PlayedSeries[]}) {
+    const recap = useRef<HTMLElement>(null);
+    const [selected, pick] = useState(0);
+    const position = Math.min(selected, Math.max(0, series.length - 1));
+    const latest = series[position];
     if (!latest) return null;
-    const comparable = series.filter(item => item.scores.length === latest.scores.length).slice(0, 3);
+    const comparable = series.filter(item => item.scores.length === series[0].scores.length).slice(0, 5);
     return <div className="bb-home-history">
-        <section className="bb-home-card bb-home-latest">
+        <section ref={recap} className="bb-home-card bb-home-latest">
             <header>
-                <h2>Last series bowled</h2>
-                <time dateTime={latest.date}>{shortDate.format(new Date(latest.date))}</time>
+                <h2>{position ? "Past series" : "Last series bowled"}</h2>
+                <div className="night-picker">
+                    {series.length > 1 && <button type="button" aria-label="Older series" disabled={position === series.length - 1}
+                        onClick={() => { pick(position + 1); }}><ChevronLeft/></button>}
+                    <time dateTime={latest.date}>{shortDate.format(new Date(latest.date))}</time>
+                    {series.length > 1 && <button type="button" aria-label="Newer series" disabled={!position}
+                        onClick={() => { pick(position - 1); }}><ChevronRight/></button>}
+                </div>
             </header>
-            <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores{absent && <> · Absent {shortDate.format(new Date(absent))}</>}</p>
-            <dl className="bb-home-values">
-                {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd></div>)}
+            <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores{!position && absent && <> · Absent {shortDate.format(new Date(absent))}</>}</p>
+            <dl className="bb-home-values" aria-live="polite" aria-atomic="true">
+                {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd><span className="game-meter" aria-hidden="true"><span style={{width: (score / 3) + "%"}}/></span></div>)}
                 <div className="bb-home-total"><dt>Series</dt><dd>{total(latest)}</dd></div>
             </dl>
         </section>
         {comparable.length > 1 && <section className="bb-home-card bb-home-trend">
-            <header><h2>Recent series</h2><span>{latest.scores.length} games each</span></header>
+            <header><h2>Recent series</h2><span>{comparable[0].scores.length} games each</span></header>
             <ol>
-                {comparable.map((item, i) => <li key={i}>
+                {comparable.map((item, i) => <li key={i}><button type="button" aria-pressed={item === latest} onClick={() => {
+                    pick(series.indexOf(item));
+                    recap.current?.scrollIntoView?.({block:"nearest"});
+                }}>
                     <time dateTime={item.date}>{shortDate.format(new Date(item.date))}</time>
                     <span aria-hidden="true"><span style={{width: `${100 * total(item) / (300 * item.scores.length)}%`}}/></span>
-                    <strong>{total(item)}</strong>
+                    <strong>{total(item)}</strong></button>
                 </li>)}
             </ol>
         </section>}
@@ -53,7 +66,7 @@ function SeriesRecap({series, absent}: {absent?:string; series: PlayedSeries[]})
 }
 
 function SheetSeries({player}: {player: PlayerListEntry}) {
-    const series = useRecentSeries(player);
+    const series = useRecentSeries(player, true);
     const stats = apiStats(player);
     const slots = stats?.latestSlots;
     return <SeriesRecap series={series} absent={slots?.length && slots.every(slot=>slot==="Absent") ? stats?.sheet?.league?.date ?? undefined : undefined}/>;
@@ -66,7 +79,6 @@ function FrameSeries({playerId, season}: {playerId: string; season?: string}) {
         .filter(item => item.season === season && item.stats.seriesStats.count > 0
             && item.stats.gameAverageN.length > 0 && item.stats.gameAverageN.every(count => count > 0))
         .sort((a, b) => b.date.localeCompare(a.date))
-        .slice(0, 3)
         .map(item => ({date: item.date, scores: item.stats.gameAverages}));
     return <SeriesRecap series={series}/>;
 }
@@ -129,15 +141,20 @@ export default function BowlerDashboard({player, season, source}: DashboardProps
     const stats = bowlerSeasonPreview(player, season);
     const teams = bowlerTeamNames(player, season);
     return <>
-        <div className="bb-home-hero" aria-live="polite" aria-atomic="true">
-            <div className="bb-home-identity">
-                <p>{teams.join(" · ") || "Season snapshot"}</p>
-                <h1 id="launchpad-title">{player.name}</h1>
+        <div className="club-cover" aria-live="polite" aria-atomic="true">
+            <div className="club-name">
+                <p><Stars aria-hidden="true"/>{teams.join(" · ") || "Season snapshot"}</p>
+                <h1 id="launchpad-title" className={player.name.length > 9 ? "long-name" : undefined}>{player.name}</h1>
             </div>
-            <Link to={`/player/${encodeURIComponent(player.id)}`} className="bb-home-action">
-                Player stats <ArrowRight aria-hidden="true"/>
-            </Link>
-            {stats.games > 0 ? <dl className="bb-home-values">
+            <div className="club-actions">
+                <Link to={`/player/${encodeURIComponent(player.id)}`} className="club-profile">
+                    Player stats <ArrowRight aria-hidden="true"/>
+                </Link>
+                <Link className="club-lab" to={"/studio/" + (source === "api" ? "archive/" : "binbin/") + encodeURIComponent(player.id)}>
+                    <GraphUpArrow aria-hidden="true"/>Stat Lab
+                </Link>
+            </div>
+            {stats.games > 0 ? <dl className="club-numbers">
                 <div><dt>Season avg</dt><dd>{stats.average != null && Number.isFinite(stats.average) ? average.format(stats.average) : "—"}</dd></div>
                 <div><dt>High game</dt><dd>{stats.highGame || "—"}</dd></div>
                 <div><dt>High series</dt><dd>{stats.highSeries || "—"}</dd></div>
