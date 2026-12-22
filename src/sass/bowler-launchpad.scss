@@ -312,7 +312,7 @@
         display: contents !important;
     }
     > .bls-profile-card { order: var(--order-lanes); margin-bottom: 0 !important; }
-    .bb-home-tools, .bb-home-hero, .club-cover { order: var(--order-bowler); }
+    .season-track, .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
     .bb-home-tools { margin-bottom: -1rem; z-index: 2; }
     .bb-home-latest { order: var(--order-latest); }
     .bb-home-division > :first-child { order: var(--order-standings); }

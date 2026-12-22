@@ -2,8 +2,9 @@
  * Home — shout-outs, tighter leagues, current-season bowlers © 2026
  */
 
-import { type FC } from "react";
+import { type FC, useRef } from "react";
 
+import {useHomeScroll} from "./components/home/use-home-scroll";
 import NewsHighlights from "./components/news/news";
 import { Link, useNavigate } from "react-router";
 import { usePlayerIndexData } from "./components/player/use-player-index-data";
@@ -12,13 +13,15 @@ import TodaysLanes from "./components/home/todays-lanes";
 import BowlerLaunchpad from "./components/home/bowler-launchpad";
 import HomeLayout from "./components/home/home-layout";
 import "../sass/bowler-launchpad.scss";
-import "../sass/club-home.scss";
 
 const Home: FC = () => {
   const { source } = useDataSource();
   const navigate = useNavigate();
+  const page = useRef<HTMLDivElement>(null);
+  useHomeScroll(page);
   const { data } = usePlayerIndexData(source);
   return (
+    <div className="story-home" ref={page}>
     <HomeLayout source={source}>
       <TodaysLanes />
       <BowlerLaunchpad compact />
@@ -36,7 +39,8 @@ const Home: FC = () => {
           );
         }}
       >
-        <input
+        <label className="directory-title" htmlFor="home-directory">Find a bowler</label>
+        <input id="home-directory"
           name="q"
           type="search"
           className="form-control flex-grow-1"
@@ -53,6 +57,7 @@ const Home: FC = () => {
         <NewsHighlights shoutOuts />
       </div>
     </HomeLayout>
+    </div>
   );
 };
 

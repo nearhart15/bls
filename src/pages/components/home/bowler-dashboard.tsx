@@ -1,6 +1,7 @@
-import {useRef, useState} from "react";
+import SeasonStory from "./season-story";
+import {useId, useRef, useState} from "react";
 import {apiStats} from "../../../data/player/api-player-data";
-import {ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, GraphUpArrow, Stars, Trophy} from "react-bootstrap-icons";
+import {ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Trophy} from "react-bootstrap-icons";
 import {Link} from "react-router";
 
 import {normalizedTeamName as teamKey} from "../../../data/league/league-comparison";
@@ -45,7 +46,7 @@ export function SeriesRecap({series, absent}: {absent?:string; series: PlayedSer
             </header>
             <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores{!position && absent && <> · Absent {shortDate.format(new Date(absent))}</>}</p>
             <dl className="bb-home-values" aria-live="polite" aria-atomic="true">
-                {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd><span className="game-meter" aria-hidden="true"><span style={{width: (score / 3) + "%"}}/></span></div>)}
+                {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd><svg className="score-ring" aria-hidden="true" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50"/><circle cx="55" cy="55" r="50" pathLength="300" strokeDasharray={score+" 300"} style={{strokeDashoffset:"calc("+score+" * (1 - var(--in, 1)))"}}/></svg></div>)}
                 <div className="bb-home-total"><dt>Series</dt><dd>{total(latest)}</dd></div>
             </dl>
         </section>
@@ -101,6 +102,30 @@ function TeamRecord({team, rows}: {team: BeerStanding; rows: BeerStanding[]}) {
 }
 
 
+function PinRack() {
+    const fill = useId();
+    return <svg className="pin-rack" aria-hidden="true" viewBox="0 0 360 235">
+        <defs>
+            <linearGradient id={fill}>
+                <stop stopColor="#516c96"/><stop offset=".18" stopColor="#d5e8ff"/>
+                <stop offset=".38" stopColor="white"/><stop offset=".72" stopColor="#92aace"/>
+                <stop offset=".95" stopColor="#263b62"/><stop offset="1" stopColor="#75b6ff"/>
+            </linearGradient>
+        </defs>
+        {[-3, -1, 1, 3, -2, 0, 2, -1, 1, 0].map((lane,i) => {
+            const row = i<4 ? 0 : i<7 ? 1 : i<9 ? 2 : 3;
+            return <g key={i} transform={"translate("+(180+lane*39)+" "+(10+row*10)+") scale("+(.78+.07*row)+")"}>
+                <g style={{transform:"translate(calc("+lane*26+"px * (1 - var(--in, 1))), calc("+(4-row)*-36+"px * (1 - var(--in, 1))))"}}>
+                    <ellipse cy="181" rx="39" ry="7" fill="#010613" opacity=".66"/>
+                    <path d="M-18 179Q-42 144-20 96Q-4 62-16 31C-31 -11 31 -11 16 31Q4 62 20 96Q42 144 18 179Q0 184-18 179" fill={"url(#"+fill+")"} stroke="#1a3153" strokeWidth="1.5"/>
+                    <path d="M-13 43Q0 47 13 43L12 52Q0 56-12 52ZM-12 57Q0 61 12 57L13 66Q0 70-13 66Z" fill="#df1b3a"/>
+                    <path d="M-20 138Q-20 121-13 108" stroke="white" strokeWidth="4" strokeLinecap="round" opacity=".64" fill="none"/>
+                </g>
+            </g>;
+        })}
+    </svg>;
+}
+
 function DivisionPreview({teams}: {teams: string[]}) {
     const {data} = useCachedFetcher(beerSheetFetcher, "beer-league-import-v1");
     if (!data?.standings.length) return null;
@@ -118,6 +143,7 @@ function DivisionPreview({teams}: {teams: string[]}) {
                 <Link to="/beer-league">View all <ArrowUpRight aria-hidden="true"/></Link>
             </header>
             <p>{[division, "A.B.C.", week && `Week ${week}`].filter(Boolean).join(" · ")}</p>
+            {selected && <div className="division-focus"><strong>#{selected.place}</strong><div>{selected.name}<small>{selected.won} won · {selected.lost} lost</small></div><PinRack/></div>}
             <table>
                 <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Won</th><th scope="col">Lost</th></tr></thead>
                 <tbody>{preview.map(row => <tr key={row.number} className={row === selected ? "is-selected" : undefined}>
@@ -141,20 +167,18 @@ export default function BowlerDashboard({player, season, source}: DashboardProps
     const stats = bowlerSeasonPreview(player, season);
     const teams = bowlerTeamNames(player, season);
     return <>
-        <div className="club-cover" aria-live="polite" aria-atomic="true">
-            <div className="club-name">
-                <p><Stars aria-hidden="true"/>{teams.join(" · ") || "Season snapshot"}</p>
-                <h1 id="launchpad-title" className={player.name.length > 9 ? "long-name" : undefined}>{player.name}</h1>
+        {stats.games > 0 && stats.highGame > 0 && stats.highSeries > 0 && stats.average != null && Number.isFinite(stats.average) &&
+            <SeasonStory name={player.name} team={teams[0]} games={stats.games} average={average.format(stats.average)}
+                highGame={stats.highGame} highSeries={stats.highSeries}/>}
+        <div className="bb-home-hero" tabIndex={-1} aria-live="polite" aria-atomic="true">
+            <div className="bb-home-identity">
+                <p>{teams.join(" · ") || "Season snapshot"}</p>
+                <h1 id="launchpad-title">{player.name}</h1>
             </div>
-            <div className="club-actions">
-                <Link to={`/player/${encodeURIComponent(player.id)}`} className="club-profile">
-                    Player stats <ArrowRight aria-hidden="true"/>
-                </Link>
-                <Link className="club-lab" to={"/studio/" + (source === "api" ? "archive/" : "binbin/") + encodeURIComponent(player.id)}>
-                    <GraphUpArrow aria-hidden="true"/>Stat Lab
-                </Link>
-            </div>
-            {stats.games > 0 ? <dl className="club-numbers">
+            <Link to={`/player/${encodeURIComponent(player.id)}`} className="bb-home-action">
+                Player stats <ArrowRight aria-hidden="true"/>
+            </Link>
+            {stats.games > 0 ? <dl className="bb-home-values">
                 <div><dt>Season avg</dt><dd>{stats.average != null && Number.isFinite(stats.average) ? average.format(stats.average) : "—"}</dd></div>
                 <div><dt>High game</dt><dd>{stats.highGame || "—"}</dd></div>
                 <div><dt>High series</dt><dd>{stats.highSeries || "—"}</dd></div>

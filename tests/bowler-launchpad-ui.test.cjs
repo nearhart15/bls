@@ -195,3 +195,18 @@ test('home series picker shows the selected scores and returns to the latest nig
     assert.deepEqual(scores(),[150,192,237,579]);
     assert.equal(newer.disabled,true);
 });
+
+test("scroll chapters reverse cleanly and show one highlight at each stop", () => {
+    const {storyFrame} = load("src/pages/components/home/season-story.tsx");
+    const start = storyFrame(0);
+    assert.deepEqual(start.opacity,[1,0,0]);
+    assert.deepEqual(storyFrame(.5).opacity,[0,1,0]);
+    assert.equal(storyFrame(.5).side,1);
+    assert.deepEqual(storyFrame(1).opacity,[0,0,1]);
+    assert.deepEqual(storyFrame(0),start);
+    for (let i = 0; i <= 100; i++) {
+        const {opacity,zoom,turn} = storyFrame(i/100);
+        assert.ok(opacity.every(value => value >= 0 && value <= 1));
+        assert.ok(Number.isFinite(turn) && zoom > 0);
+    }
+});
