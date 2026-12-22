@@ -1,0 +1,13 @@
+// Keep the artwork luminous in either appearance. Body content inherits the
+// chosen theme's native typography and contrast settings.
+html[data-design] {
+    --scene-light: #72bcff;
+    --scene-deep: #0c203e;
+    --scene-hue: 0deg;
+}
+html[data-design="blue-lane"] { --scene-light:#7ce8ff; --scene-deep:#003547; --scene-hue:-21deg; }
+html[data-design="league-sheet"] { --scene-light:#ffaf8e; --scene-deep:#45201b; --scene-hue:146deg; }
+html[data-design="clubhouse"] { --scene-light:#65ebbf; --scene-deep:#07392e; --scene-hue:-68deg; }
+html[data-design="scoreboard"] { --scene-light:#ddfb44; --scene-deep:#293a0a; --scene-hue:-137deg; }
+html[data-design="cardinal"] { --scene-light:#ff839c; --scene-deep:#490d20; --scene-hue:126deg; }
+html[data-design="burnt-orange"] { --scene-light:#ffae63; --scene-deep:#462004; --scene-hue:162deg; }

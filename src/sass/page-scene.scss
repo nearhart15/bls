@@ -1,0 +1,186 @@
+@use "scene-themes";
+.page-scene { display:none; }
+
+@keyframes scene-arrive {
+    from { opacity: .35; translate: 0 18px; }
+    to { opacity: 1; translate: 0; }
+}
+@keyframes scene-rise {
+    from { opacity: .45; translate: 0 26px; }
+    to { opacity: 1; translate: 0; }
+}
+@keyframes scene-ink { from { opacity:.55; } to { opacity:1; } }
+@keyframes scene-expand { from { scale: .82; } to { scale: 1; } }
+@keyframes scene-pan { from { scale: 1.12; } to { scale: 1; } }
+@keyframes scene-progress { from { scale: 0 1; } to { scale: 1 1; } }
+
+@media (prefers-reduced-motion:no-preference) {
+    html[data-motion="System"] .bls-app:has(.page-scene) { overflow-x:clip; }
+    // Keep existing heading IDs and accessible names without repeating the title.
+    html[data-motion="System"] .bls-main:has(.page-scene) :is(.bls-settings-page, .bls-practice-page, .bls-pinfall-page, .bls-page-header) > h1 {
+        position:absolute;
+        width:1px;
+        height:1px;
+        overflow:hidden;
+        clip-path:inset(50%);
+        white-space:nowrap;
+    }
+    html[data-motion="System"] .page-scene {
+        --travel: 0;
+        --size: clamp(16rem,37svh,23rem);
+        position: relative;
+        display:block;
+        isolation:isolate;
+        overflow:hidden;
+        margin: 0 auto clamp(1.25rem,3vw,2.6rem);
+        border-radius:var(--bb-radius,1.4rem);
+        background:radial-gradient(ellipse at 78% 78%,var(--scene-deep),transparent 64%),#03060a;
+        color:#fff;
+        &[data-short=true] { --size:clamp(11rem,23svh,14rem); margin-bottom:1.2rem; }
+        .scene-intro {
+            display:flex;
+            align-items:center;
+            position:relative;
+            min-height:var(--size);
+            padding:1.35rem 5%;
+            animation:scene-arrive .5s ease-out both;
+        }
+        .scene-caption {
+            width:57%;
+            position:relative;
+            z-index:1;
+            span { color:var(--scene-light); font-size:clamp(.88rem,1.4vw,1.1rem); font-weight:650; }
+            strong {
+                display:block;
+                font:var(--bb-weight,800) clamp(2.4rem,5.5vw,4.6rem)/1.04 var(--bb-display);
+                letter-spacing:-.05em;
+                color:transparent;
+                background:linear-gradient(125deg,#fff 15%,var(--scene-light)) text;
+                padding:.08em 0 .18em;
+                transform-origin:left;
+                transform:scale(calc(1 - .13 * var(--travel)));
+            }
+        }
+        &[data-short=true] strong { font-size:clamp(2rem,4vw,3.5rem); }
+        .scene-action {
+            display:inline-flex;
+            align-items:center;
+            min-height:44px;
+            gap:.6rem;
+            color:white;
+            text-decoration:none;
+            font-weight:600;
+            &:hover, &:focus-visible { color:var(--scene-light); text-decoration:underline; }
+        }
+        .scene-art {
+            position:absolute;
+            inset:0 2% 0 auto;
+            width:42%;
+            display:grid;
+            place-items:center;
+            transform:translateY(calc(20% * var(--travel))) scale(calc(1 + .34 * var(--travel)));
+            pointer-events:none;
+        }
+        .pin-rack, .story-chart, .story-cup {
+            display:block;
+            position:absolute;
+            width:84%;
+            height:82%;
+            color:var(--scene-light);
+            filter:drop-shadow(0 8px 19px color-mix(in srgb,var(--scene-light) 34%,transparent));
+        }
+        .pin-rack { --in:calc(1 - var(--travel)); overflow:visible; }
+        .story-chart path[pathLength] { stroke-dasharray:1; stroke-dashoffset:calc(.95 * var(--travel)); }
+        .story-cup { width:65%; height:78%; transform:rotate(calc(24deg * var(--travel) - 9deg)); }
+        .story-orb, .story-rival {
+            position:absolute;
+            width:min(78%,calc(var(--size) * .79));
+            aspect-ratio:1;
+            border-radius:50%;
+            overflow:hidden;
+            background:radial-gradient(circle at 39% 30%,#010519 5%,transparent 6%),
+                radial-gradient(circle at 55% 28%,#010519 5%,transparent 6%),
+                radial-gradient(circle at 50% 50%,#010519 7%,transparent 8%),
+                radial-gradient(circle at 34% 24%,#559dff,#052275 46%,#02061a 77%,#278cfe);
+            box-shadow:0 0 42px #247bff75;
+            filter:hue-rotate(var(--scene-hue));
+            transform:translateX(calc(-26% * var(--travel)));
+            canvas { width:100%; height:100%; display:block; }
+        }
+        &[data-art=duel] {
+            .story-orb,.story-rival { width:min(46%,calc(var(--size) * .63)); }
+            .story-orb { transform:translate(calc(-42% - 26% * var(--travel)),12%); }
+            .story-rival { filter:grayscale(1) brightness(1.65); transform:translate(calc(42% + 26% * var(--travel)),-12%) rotate(45deg); }
+        }
+        .story-palette {
+            display:flex;
+            width:86%;
+            height:57%;
+            align-items:center;
+            justify-content:center;
+            transform:rotate(calc(20deg * var(--travel) - 12deg));
+            span {
+                width:17%; height:100%; margin:0 calc(-3% + 3% * var(--travel));
+                border-radius:100px; box-shadow:-6px 0 14px #0005,inset 2px 4px 8px #ffffff59;
+            }
+        }
+        @media(max-height:459px) { --size: 10rem; }
+        @media(max-width:620px) {
+            --size:13.5rem;
+            .scene-caption strong, &[data-short=true] strong { font-size:clamp(1.65rem,6.6vw,2.4rem); overflow-wrap:anywhere; }
+            .scene-action { font-size:.85rem; }
+            &[data-short=true] { --size:10rem; }
+            .scene-art { width:39%; }
+            .story-palette { height:42%; }
+        }
+    }
+
+    // The page opening also works without CSS view timelines. Only decorative
+    // details and read-only values move as they enter the viewport.
+    @supports (animation-timeline: view()) {
+        html[data-motion="System"] .bls-main[data-scroll-page] {
+            &::after {
+                content:"";
+                position:fixed;
+                top:0; left:0; right:0;
+                z-index:15;
+                pointer-events:none;
+                height:3px;
+                background:var(--bb-accent);
+                transform-origin:left;
+                animation:scene-progress linear both;
+                animation-timeline:scroll(root block);
+            }
+            :is(h1,h2,h3,h4,.card-title,.bls-section-title,.bls-news-date,.bls-hero-kicker,
+                .bb-team-stats dd,.bls-player-scorecard-games dd,.bb-frame-total,
+                .bls-podium-value,.bls-settings-page legend,.bb-margin strong,.studio .kpis strong,
+                .bls-settings-page .bls-swatch,.card-header > span,.bls-score-advanced small,
+                .bls-league-list-compact .badge,.bls-fifa-col-title,.bls-profile-card-head,
+                .bls-chase-explanation,.bls-hdcp-hero-sub,.bb-review-stage,.bls-practice-page .h6):not(:has(a,button,input,select)) {
+                animation:scene-rise linear both;
+                animation-timeline:view();
+                animation-range:entry 0% cover 24%;
+            }
+            :is(.bls-beer-league,.bls-player-directory,.bls-podium-results,.bls-compare,.bls-match-night,.bls-player-profile,.studio,.container-md) tbody tr,
+            .bls-player-card, .bls-league-list-compact .list-group-item {
+                animation:scene-ink linear both;
+                animation-timeline:view();
+                animation-range:entry 0% cover 17%;
+                &:focus-within, &:hover { animation:none; }
+            }
+            :is(.bb-sheet-art,.bb-match-art) {
+                animation:scene-pan linear both;
+                animation-timeline:view();
+                animation-range:entry 0% cover 65%;
+            }
+            :is(.bls-player-scorecard-total,.bls-podium-place,.bls-stat-value,.bb-frame-marks,.bb-compare-bar,
+                .studio article > svg,.studio .panels figure,.bls-fifa-panel .display-6,
+                .bls-kpi-big,.bls-kpi-mini-val,.bls-hdcp-hero-num,.bls-allstats-val,
+                .bls-chase-number,.bls-chase-finish strong,.bls-player-card-meta,.bls-design-choice .bls-swatch,.bb-team-stats strong) {
+                animation:scene-expand linear both;
+                animation-timeline:view();
+                animation-range:entry 0% cover 30%;
+            }
+        }
+    }
+}

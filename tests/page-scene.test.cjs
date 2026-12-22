@@ -1,0 +1,24 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const load = require('./load-source.cjs');
+const {chapterFor} = load('src/pages/components/page-scene.tsx');
+
+test('every non-home screen has its own scene and an internal navigation action', () => {
+    for (const path of ['/settings','/league','/league/fall','/league/fall/team','/beer-league',
+        '/studio/archive/bowler','/player','/player/compare','/player/handicap','/player/leaderboard',
+        '/player/ne1','/team/compare','/score-utils','/practice','/pinfall-input']) {
+        const [,title,art,,href] = chapterFor(path);
+        assert.notEqual(title,'Out of bounds',path);
+        assert.ok(art);
+        assert.match(href,/^\/(?:[^/]|$)/);
+        assert.deepEqual(chapterFor(path+'/'),chapterFor(path));
+    }
+    assert.equal(chapterFor('/constructor')[1],'Out of bounds');
+});
+
+test('chapter shortcuts preserve the bowler or league being viewed', () => {
+    assert.equal(chapterFor('/player/ne1')[4],'/studio/binbin/ne1');
+    assert.equal(chapterFor('/player/api-18-nick-earhart-0')[4],'/studio/archive/api-18-nick-earhart-0');
+    assert.equal(chapterFor('/beer-league')[4],'/team/compare?source=api');
+    assert.equal(chapterFor('/league')[4],'/team/compare?source=frame');
+});
