@@ -186,12 +186,16 @@ test('home series picker shows the selected scores and returns to the latest nig
     const {container,click} = await fixture(t, () => ({data:[]}), React.createElement(SeriesRecap,{series}));
     const newer = container.querySelector('[aria-label="Newer series"]');
     const older = container.querySelector('[aria-label="Older series"]');
+    const heading = () => container.querySelector('.bb-home-latest h2 [aria-hidden="false"]').textContent;
+    assert.equal(heading(), 'Last series bowled');
     const scores = () => [...container.querySelectorAll('.bb-home-latest dd')].map(node => Number(node.textContent));
     assert.equal(newer.disabled,true);
     await click(older);
+    assert.equal(heading(), 'Past series');
     assert.deepEqual(scores(),[240,170,174,584]);
     assert.equal(older.disabled,true);
     await click(container.querySelector('.bb-home-trend button'));
+    assert.equal(heading(), 'Last series bowled');
     assert.deepEqual(scores(),[150,192,237,579]);
     assert.equal(newer.disabled,true);
 });

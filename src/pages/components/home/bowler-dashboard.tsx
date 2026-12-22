@@ -36,7 +36,10 @@ export function SeriesRecap({series, absent}: {absent?:string; series: PlayedSer
     return <div className="bb-home-history">
         <section ref={recap} className="bb-home-card bb-home-latest">
             <header>
-                <h2>{position ? "Past series" : "Last series bowled"}</h2>
+                <h2>
+                    <span aria-hidden={position !== 0}>Last series bowled</span>
+                    <span aria-hidden={position === 0}>Past series</span>
+                </h2>
                 <div className="night-picker">
                     {series.length > 1 && <button type="button" aria-label="Older series" disabled={position === series.length - 1}
                         onClick={() => { pick(position + 1); }}><ChevronLeft/></button>}

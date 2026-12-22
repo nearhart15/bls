@@ -2,11 +2,17 @@
 .home-return, .pin-rack, .season-track, .division-focus, .score-ring, .directory-title { display: none; }
 .bls-app:has(.story-home) { overflow-x: clip; }
 .story-home {
+    // Size the heading for both labels so changing weeks never reflows the picker.
+    .bb-home-latest h2 {
+        display: grid;
+        > span { grid-area: 1 / 1; }
+        > [aria-hidden="true"] { visibility: hidden; }
+    }
     .night-picker {
         display: flex;
         align-items: center;
         gap: .4rem;
-        time { min-width: 3.4rem; text-align: center; }
+        time { width: 4rem; text-align: center; white-space: nowrap; }
         button {
             background: var(--bb-surface);
             border: 1px solid var(--bb-line);
