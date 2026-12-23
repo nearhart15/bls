@@ -1,3 +1,4 @@
+import {TeamLogo} from "./components/team-logo";
 import {TeamSwitch,useTeamTab} from "./components/league/team-switch";
 import {beerSheetFetcher} from "../data/league/beer-sheet";
 import {apiComparisonIssue} from "../data/league/league-comparison";
@@ -104,7 +105,7 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; opponent?: T
 const TeamCard: FC<{side: "a" | "b"; team: TrackedLeagueTeam; teams: TrackedLeagueTeam[]; otherId: string; onChange: (id: string) => void}> = ({side, team, teams, otherId, onChange}) => {
     const color = side === "a" ? COLOR_A : COLOR_B;
     const [query,setQuery]=useState("");
-    return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<>{team.name}</>} metadata={<><span>{team.currentRank || "Team"}</span><span>{display(team.teamStats?.average ?? null)} avg</span></>}>
+    return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<><TeamLogo name={team.name}/>{team.name}</>} metadata={<><span>{team.currentRank || "Team"}</span><span>{display(team.teamStats?.average ?? null)} avg</span></>}>
         <input className="form-control form-control-sm" aria-label={"Find team "+side} placeholder="Team # or name" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/>
         <Form.Select aria-label={"Team "+side} size="sm" className="bls-fifa-change" value={team.id} onChange={event => { onChange(event.target.value);setQuery(""); }} style={{borderColor: color}}>
                 {teams.filter(c=>c.id===team.id||("#"+c.number+" "+c.name).toLowerCase().includes(query.trim().toLowerCase())).map(candidate => <option key={candidate.id} value={candidate.id} disabled={candidate.id === otherId}>#{candidate.number} {candidate.name} · BinBin</option>)}

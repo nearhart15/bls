@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 /* Modern league list © 2026 */
 import {useMyPlayer} from "../my-player";
 import {type FC, useCallback} from "react";
@@ -16,7 +17,7 @@ const League: FC<{league: LeagueInfo;season:string}> = ({league,season}) => {
             <span className="d-flex flex-wrap align-items-center gap-2">
                 {league.teams.map((team, index) => <span key={team.id} className="d-inline-flex align-items-center gap-2">
                     {index > 0 && <span className="text-body-secondary" aria-hidden="true">·</span>}
-                    {league.hasData() ? <Link className="bls-link fw-semibold" aria-label={[team.name,league.name,season].join(" · ")} to={`/league/${String(league.id)}/${String(team.id)}`}>{team.name}</Link> : <span className="text-body-secondary">{team.name}</span>}
+                    {league.hasData() ? <Link className="bls-link fw-semibold" aria-label={[team.name,league.name,season].join(" · ")} to={`/league/${String(league.id)}/${String(team.id)}`}><TeamLogo name={team.name}/>{team.name}</Link> : <span className="text-body-secondary"><TeamLogo name={team.name}/>{team.name}</span>}
                 </span>)}
             </span>
             {!league.hasData() && <Badge bg="secondary">No published scores</Badge>}

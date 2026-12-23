@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {useMyPlayer} from "../my-player";
 import {useId, useState, type ReactNode} from "react";
 import {Card, Table} from "react-bootstrap";
@@ -44,7 +45,7 @@ function DivisionTable({rows, selected, choose}: TableProps) {
             </tr></thead>
             <tbody>{visible.map(row => <tr key={row.number} className={row === selected ? "bb-selected" : undefined}>
                 <td>{row.place}</td>
-                <th scope="row"><button type="button" aria-pressed={row === selected} onClick={() => { choose(row.number); }}>{row.name}</button></th>
+                <th scope="row"><button type="button" aria-pressed={row === selected} onClick={() => { choose(row.number); }}><TeamLogo name={row.name}/>{row.name}</button></th>
                 <td>{points.format(row.won)}</td><td>{points.format(row.lost)}</td><td>{points.format(row.average)}</td>
                 <td>{points.format(row.handicap)}</td>
                 <td>{points.format(row.highScratchGame)}</td>
@@ -65,7 +66,7 @@ function DivisionComparison({selected, opponent, comparison}: {selected: BeerSta
     return <aside className="bb-division-compare" aria-label="Head to head">
         <p>Head to head</p>
         <h2>{selected.place <= 2 && opponent.place <= 2 ? "The top two" : "Team comparison"}</h2>
-        {pair.map(row => <div className="bb-compare-key" key={row.number}><strong>{row.name}</strong> <span>#{row.place}</span></div>)}
+        {pair.map(row => <div className="bb-compare-key" key={row.number}><strong><TeamLogo name={row.name}/>{row.name}</strong> <span>#{row.place}</span></div>)}
         {metrics.map(([label, field]) => {
             const max = Math.max(1, selected[field], opponent[field]);
             return <div key={field} className="bb-compare-metric">
@@ -203,7 +204,7 @@ export default function LeagueStandings({selectedTeam,selectedDivision,onTeam,st
                         }}>
                             <span className="bls-standing-row-rank">#{row.place}</span>
                             <span className="bls-standing-row-team">
-                                <span>{row.name}</span>
+                                <span><TeamLogo name={row.name}/>{row.name}</span>
                                 <span className="bls-standing-track" aria-hidden="true">
                                     <span style={{width: Math.max(0, row.won / maxPoints * 100) + "%"}}/>
                                 </span>
@@ -231,7 +232,7 @@ export default function LeagueStandings({selectedTeam,selectedDivision,onTeam,st
                                 <th scope="col" className="text-end">High series</th>
                             </tr></thead>
                             <tbody>{rows.map(row => <tr key={row.number}>
-                                <td>{row.place}</td><th scope="row">#{row.number} {row.name}</th>
+                                <td>{row.place}</td><th scope="row"><TeamLogo name={row.name}/>#{row.number} {row.name}</th>
                                 <td className="text-end">{row.won}</td><td className="text-end">{row.lost}</td>
                                 <td className="text-end">{row.average}</td><td className="text-end">{row.handicap}</td>
                                 <td className="text-end">{row.scratchPins.toLocaleString()}</td>

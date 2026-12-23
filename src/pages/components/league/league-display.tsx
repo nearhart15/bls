@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  *
@@ -73,7 +74,7 @@ const LeagueDisplay : FC<LeagueDisplayProps> = ({leagueInfo, teamId}: LeagueDisp
                         <Nav.Link eventKey={team.id} active={currentDisplay == "TEAM" && displayedTeam === team.id}
                                   onClick={() => {
                                       void navigate(`/league/${String(leagueInfo.id)}/${String(team.id)}`);
-                                  }}>{team.name}</Nav.Link>
+                                  }}><TeamLogo name={team.name}/>{team.name}</Nav.Link>
                     </Nav.Item>
                     ))}
                 {leagueDetails.otherTeams.length > 0 && <Nav.Item>

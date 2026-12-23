@@ -1,4 +1,5 @@
 import { useDirectory, useDirectoryField } from "./directory-state";
+import { TeamLogo } from "../team-logo";
 import { TeamFilter } from "../filters/team-filter";
 import { SortHeader } from "../sort-header";
 import { type FC, useMemo } from "react";
@@ -224,7 +225,7 @@ export const ApiPlayerList: FC<{ title?: string }> = ({ title = "A.B.C. Player S
                       {expanded === p.id ? "Less" : "More"}
                     </button>
                   </td>
-                  <td>{teamName(p)}</td>
+                  <td><TeamLogo name={teamName(p)}/>{teamName(p)}</td>
                   <td className="text-end fw-semibold">
                     {p.average != null ? numberFormat.format(p.average) : "—"}
                   </td>

@@ -1,0 +1,33 @@
+.team-logo {
+    display: inline-grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    flex: none;
+    vertical-align: middle;
+    margin-inline-end: .4rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px #151829, 0 0 0 1px #fff6dc;
+    svg { width: 100%; height: 100%; }
+    &[data-letters]::before {
+        content: attr(data-letters);
+        font: italic 900 .83rem/1 system-ui, sans-serif;
+        letter-spacing: -.07em;
+        color: #151829;
+    }
+    &[data-letters="100"]::before { font-size: .73rem; }
+}
+
+.bb-division-table tbody button:has(.team-logo) {
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+    .bb-division-table .team-logo {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-inline-end: .25rem;
+    }
+}

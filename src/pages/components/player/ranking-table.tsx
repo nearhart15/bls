@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {competitionRanks} from "../../../data/player/ranking";
 import {motionEnabled} from "../motion";
 import {useLayoutEffect, useRef, useState, type ReactNode} from "react";
@@ -37,6 +38,6 @@ export function RankingTable<Row>({rows,score,rowKey,renderName,teamName,games,v
         {sortable ? <button type="button" className="bls-table-sort" onClick={changeDirection}>{valueLabel}<span className="bb-sort" aria-hidden>↑</span></button> : valueLabel}
     </th></tr></thead><tbody ref={body}>
         {rows.length===0&&<tr><td colSpan={games ? 5 : 4} className="text-center py-4">{emptyMessage}</td></tr>}
-        {ordered.map((row,index)=><tr key={rowKey(row)}><td>{ranks?.[ordered === rows ? index : rows.length - index - 1] ?? (ordered === rows ? index + 1 : rows.length - index)}</td><td>{renderName(row)}</td><td>{teamName(row)}</td>{games && <td>{games(row)}</td>}<td className="text-end fw-semibold">{value(row)}</td></tr>)}
+        {ordered.map((row,index)=><tr key={rowKey(row)}><td>{ranks?.[ordered === rows ? index : rows.length - index - 1] ?? (ordered === rows ? index + 1 : rows.length - index)}</td><td>{renderName(row)}</td><td><TeamLogo name={teamName(row)}/>{teamName(row)}</td>{games && <td>{games(row)}</td>}<td className="text-end fw-semibold">{value(row)}</td></tr>)}
     </tbody></Table></div>;
 }

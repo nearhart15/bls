@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {TeamSwitch,useTeamTab} from "./team-switch";
 import {useMyPlayer} from "../my-player";
 import {ComparisonBar,ComparisonCard,ComparisonTabs,COLOR_A,COLOR_B} from "../comparison/comparison-ui";
@@ -97,7 +98,7 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: ApiStanding; players: ApiRoster
 const TeamCard: FC<{side: "a" | "b"; team: ApiStanding; teams: ApiStanding[]; tracked:Set<number>; otherNumber: number; onChange: (number: number) => void}> = ({side, team, teams, tracked, otherNumber, onChange}) => {
     const [query,setQuery]=useState("");
     const color = side === "a" ? COLOR_A : COLOR_B;
-    return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<>{team.name}</>} metadata={<><span>{team.division} · #{team.place}</span><span>{integerFormat.format(team.average)} avg</span></>}>
+    return <ComparisonCard side={side} badge={<>#{team.number}</>} name={<><TeamLogo name={team.name}/>{team.name}</>} metadata={<><span>{team.division} · #{team.place}</span><span>{integerFormat.format(team.average)} avg</span></>}>
         <input className="form-control form-control-sm" aria-label={"Find team "+side} placeholder="Team # or name" type="search" value={query} onChange={e=>{setQuery(e.target.value);}}/>
         <Form.Select aria-label={"Team "+side} size="sm" className="bls-fifa-change" value={team.number} onChange={event => { onChange(Number(event.target.value));setQuery(""); }} style={{borderColor: color}}>
                 {teams.filter(c=>c.number===team.number||("#"+c.number+" "+c.name).toLowerCase().includes(query.trim().toLowerCase())).map(candidate => <option key={candidate.number} value={candidate.number} disabled={candidate.number === otherNumber}>#{candidate.number} {candidate.name}{tracked.has(candidate.number)?" · BinBin":""}</option>)}

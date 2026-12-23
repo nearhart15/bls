@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  *
@@ -55,7 +56,7 @@ const OtherTeams: FC<OtherTeamsProps> = ({leagueDetails, leagueDetailsLoading, c
                                     <tr key={"ot-" + otherTeam.number.toString()}>
                                         <td>{otherTeam.division}</td>
                                         <td>{otherTeam.number}</td>
-                                        <td>{otherTeam.name}</td>
+                                        <td><TeamLogo name={otherTeam.name}/>{otherTeam.name}</td>
                                         <td>
                                             <Container fluid>
                                                 <Row>

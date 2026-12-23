@@ -1,3 +1,4 @@
+import {TeamLogo} from "./components/team-logo";
 import { regularLeaders } from "../data/player/ranking";
 import { linkedPlayers } from "../data/player/player-teams";
 import { useMyPlayer } from "./components/my-player";
@@ -25,7 +26,7 @@ const renderPlayerName = (p: LeaguePlayerRow) =>
 // Resort by moving the existing rows. Re-render cells only when their data changes.
 const PlayerRow = memo(function PlayerRow({player}: {player: LeaguePlayerRow}) {
     return <tr>
-        <td>{renderPlayerName(player)}</td><td>{player.teamName}</td>
+        <td>{renderPlayerName(player)}</td><td><TeamLogo name={player.teamName}/>{player.teamName}</td>
         <td className="text-end">{player.average || "—"}</td>
         <td className="text-end">{player.handicap ?? "—"}</td>
         <td className="text-end">{player.games}</td>
@@ -132,7 +133,7 @@ const BeerLeague:FC=()=>{
    <Tab.Pane eventKey="teams">
     <Accordion activeKey={String(data.teams.findIndex(team=>params.has("roster")?String(team.number)===params.get("roster"):preferred?.teamId==="beer-team-"+team.number))} onSelect={key=>{change({roster:key==null?"closed":String(data.teams[Number(key)].number)});}}>{data.teams.map((team,index) => <Accordion.Item eventKey={String(index)} key={team.number}>
      <Accordion.Header>
-      <span className="fw-semibold me-2">#{team.number} {team.name}</span>
+      <span className="fw-semibold me-2"><TeamLogo name={team.name}/>#{team.number} {team.name}</span>
       {team.place != null && <span className="text-body-secondary small">
        <span className="d-none d-md-inline">· </span>{team.division && team.division + " · "}#{team.place} · {team.won}-{team.lost}
       </span>}

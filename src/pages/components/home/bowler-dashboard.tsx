@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import SeasonStory from "./season-story";
 import PinRack from "../pin-rack";
 import {useRef, useState} from "react";
@@ -128,7 +129,7 @@ function DivisionPreview({teams}: {teams: string[]}) {
                 <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Won</th><th scope="col">Lost</th></tr></thead>
                 <tbody>{preview.map(row => <tr key={row.number} className={row === selected ? "is-selected" : undefined}>
                     <td>{row.place}</td>
-                    <th scope="row">{row.name}{row === selected && <span className="visually-hidden"> (selected team)</span>}</th>
+                    <th scope="row"><TeamLogo name={row.name}/>{row.name}{row === selected && <span className="visually-hidden"> (selected team)</span>}</th>
                     <td>{row.won}</td><td>{row.lost}</td>
                 </tr>)}</tbody>
             </table>

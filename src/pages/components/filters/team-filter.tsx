@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {Dropdown, Form} from "react-bootstrap";
 
 interface TeamFilterProps {
@@ -18,7 +19,7 @@ export function TeamFilter({teams, selected, onChange, idPrefix, size, fullWidth
             <Dropdown.Item as="button" onClick={() => { onChange([]); }} active={selected.length === 0}>All teams</Dropdown.Item>
             <Dropdown.Divider/>
             {teams.map(team => <div className="px-3 py-1" key={team}>
-                <Form.Check type="checkbox" id={`${idPrefix}-${team.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`} label={team}
+                <Form.Check type="checkbox" id={`${idPrefix}-${team.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`} label={<><TeamLogo name={team}/>{team}</>}
                     checked={selected.includes(team)} onChange={() => { onChange(selected.includes(team) ? selected.filter(value => value !== team) : [...selected, team]); }}/>
             </div>)}
         </Dropdown.Menu>
