@@ -22,8 +22,6 @@
     line-height: 1.1;
     color: inherit;
     white-space: normal;
-
-    svg { flex: none; width: clamp(1rem, 2vw, 1.75rem); }
   }
 
   .navbar-toggler {
@@ -50,6 +48,51 @@
     outline: 2px solid #89d0ff;
     outline-offset: -3px;
   }
+}
+
+.bls-mascot {
+  flex: none;
+  width: clamp(3.25rem, 14vw, 4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white url("../assets/boom-mascot.jpg") center / 97% no-repeat;
+  box-shadow: 0 0 0 2px var(--masthead-accent), 0 4px 0 1px #ff610f;
+}
+
+.bls-wordmark {
+  text-transform: uppercase;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.045em;
+  word-spacing: .08em;
+  line-height: 1;
+  white-space: nowrap;
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    margin-bottom: .2em;
+    font-size: .5em;
+    letter-spacing: .25em;
+    &::before, &::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: var(--masthead-accent);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="System"] .bls-mascot {
+    animation: mascot-arrival 520ms ease-out;
+  }
+}
+
+@keyframes mascot-arrival {
+  from { transform: rotate(-18deg) scale(.74); }
+  65% { transform: rotate(5deg) scale(1.05); }
 }
 
 .bls-masthead {

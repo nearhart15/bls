@@ -282,8 +282,10 @@ html[data-design] {
     border-width: 0 0 1px;
     border-radius: 0;
     padding-inline: .9rem;
-    .navbar-brand { gap: .55rem; font-size: clamp(1.05rem, 2vw, 1.5rem); }
-    .navbar-brand svg { height: 1.8rem; color: var(--bb-accent); width: 1.25rem; }
+    .navbar-brand { gap: .75rem; font-size: clamp(1.05rem, 2vw, 1.5rem); }
+    @media (max-width: 991.98px) {
+      .navbar-brand { font-size: clamp(.95rem, 4.9vw, 1.6rem); }
+    }
     .nav-link { color: var(--bb-muted); min-height: 44px; border-radius: 0; }
     .nav-link:is(.active,.show,:focus-visible) { color: var(--bb-accent); background: transparent; }
     :is(a,button):focus-visible { outline-color: var(--bb-accent); }
@@ -291,7 +293,7 @@ html[data-design] {
     .navbar-toggler-icon { background-image: none; width: 1.25rem; height: .95rem; border-block: 2px solid; display: grid; align-items: center; }
     .navbar-toggler-icon::before { content: ""; height: 2px; background: currentColor; }
   }
-  .bls-masthead { grid-area: 1 / 1; min-height: 4.1rem; padding: 0; border: none; background: none; }
+  .bls-masthead { grid-area: 1 / 1; min-height: 4.1rem; padding: .5rem 0 .65rem .2rem; border: none; background: none; }
   .bls-nav-actions { padding: 0; gap: 0; }
   .bls-header-sources {
     align-items: center;
@@ -414,7 +416,7 @@ html:is([data-design="cardinal"], [data-design="burnt-orange"]) {
     --masthead-accent: white;
     background: var(--lane-color);
     border-bottom-color: var(--lane-deep);
-    .navbar-brand, .navbar-brand svg, .bls-header-refresh, .navbar-toggler,
+    .navbar-brand, .bls-header-refresh, .navbar-toggler,
     .nav-link, .nav-link:is(.active,.show,:focus-visible) { color: white; }
     .nav-link:is(.active,.show) { background: var(--lane-deep); }
     .bls-header-sources { background: var(--bb-surface); --masthead-accent: var(--bb-accent); }
@@ -437,7 +439,8 @@ html[data-design="clubhouse"] {
     background: #08392e;
     border-bottom-color: #386758;
     .navbar-brand, .bls-header-refresh, .navbar-toggler { color: #fff0cc; }
-    .navbar-brand svg, .nav-link:is(.show,.active) { color: #ff974f; }
+    .navbar-brand { --masthead-accent: #ff974f; }
+    .nav-link:is(.show,.active) { color: #ff974f; }
     .nav-link { color: #d9ebdf; }
     .bls-header-sources { background: var(--bb-surface); }
   }
