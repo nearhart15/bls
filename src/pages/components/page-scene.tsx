@@ -71,8 +71,23 @@ function ArtPanel({art}:{art:Art}) {
         <path d="M10 166L84 86L145 117L210 58L279 88L387 16" pathLength="1" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
         <path d="M10 122L84 138L145 82L210 112L279 61L387 90" pathLength="1" stroke="white" opacity=".7" strokeWidth="4" strokeLinecap="round"/>
     </svg>;
-    return <>{art==="duel" && <div className="story-rival"/>}<div className="story-orb"><canvas width="480" height="480"/></div></>;
+    return <>{art==="duel" && <div className="story-rival"/>}<div className="story-orb"/></>;
 }
+
+// Only one route header is visible. Reattach its canvas instead of compiling
+// shaders on each visit. A lost context is replaced on the next mount.
+function createOrb() {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 480;
+    const renderer = seasonBall(canvas);
+    if (!renderer) return;
+    canvas.addEventListener("webglcontextlost", () => {
+        if (cachedOrb?.canvas === canvas) cachedOrb = undefined;
+        canvas.remove();
+    }, {once:true});
+    return {canvas, renderer};
+}
+let cachedOrb: ReturnType<typeof createOrb>;
 
 // Keep the score editor and filters stationary. The canvas is decorative and
 // only draws while its chapter is on screen, including on reverse scroll.
@@ -81,7 +96,7 @@ function useSceneMotion(path:string) {
     useEffect(()=>{
         const scene = ref.current;
         if (!scene || typeof ResizeObserver === "undefined") return;
-        const canvas = scene.querySelector("canvas");
+        const host = scene.querySelector(".story-orb");
         let ball:ReturnType<typeof seasonBall>;
         let attempted = false;
         const stop = followScroll(scene, () => {
@@ -91,15 +106,19 @@ function useSceneMotion(path:string) {
             return Math.max(0, Math.min(1, (start - top) / (height + start)));
         }, p => {
             scene.style.setProperty("--travel",String(p));
-            if (canvas && !attempted) {
+            if (host && !attempted) {
                 attempted = true;
-                ball = seasonBall(canvas);
+                cachedOrb ??= createOrb();
+                if (cachedOrb) {
+                    host.appendChild(cachedOrb.canvas);
+                    ball = cachedOrb.renderer;
+                }
             }
             if (scene.dataset.art === "rack") {
                 const {x,y,scale,turn} = rackMotion(p);
                 scene.style.setProperty("--shot", `translate(${x}px,${y}px) scale(${scale})`);
                 scene.style.setProperty("--rack-roll", turn + "rad");
-            } else if (canvas) {
+            } else if (host) {
                 const {x,turn} = strikeMotion(p);
                 scene.style.setProperty("--drift", (x-207) + "%");
                 scene.style.setProperty("--roll", turn + "rad");
@@ -108,7 +127,7 @@ function useSceneMotion(path:string) {
         });
         return () => {
             stop();
-            ball?.dispose();
+            if (host && cachedOrb?.canvas.parentNode === host) cachedOrb.canvas.remove();
         };
     },[path]);
     return ref;
@@ -118,8 +137,8 @@ export default function PageScene({path}:{path:string}) {
     const [label,title,art,action,href] = chapterFor(path);
     const ref = useSceneMotion(path);
     const compact = ["/practice","/score-utils","/settings","/pinfall-input"].includes(path);
-    return <div className="page-scene" ref={ref} data-short={compact} data-art={art}>
-        <div key={path} className="scene-intro">
+    return <div key={path} className="page-scene" ref={ref} data-short={compact} data-art={art}>
+        <div className="scene-intro">
             <div className="scene-caption">
                 <span>{label}</span>
                 <strong>{title}</strong>

@@ -38,13 +38,15 @@
             circle { animation: dial-sweep 1.3s ease-out; }
         }
         .scene-art .motion-rings {
+            animation: none;
+            circle { animation: none; }
             width: min(115%, var(--size) * 1.18);
             color: color-mix(in srgb, var(--scene-light) 70%, transparent);
             z-index: -1;
         }
         .season-orbit .motion-rings { inset: -21%; width: 142%; }
-        .season-resin, .story-orb { animation: ball-roll .95s var(--bls-ease) both; }
-        .season-stage, .scene-intro {
+        .season-resin { animation: ball-roll .95s var(--bls-ease) both; }
+        .season-stage {
             &::before {
                 content: "";
                 position: absolute;
@@ -68,10 +70,10 @@
             opacity: .22;
             transform: perspective(26rem) rotateX(66deg) translateY(calc(30% * var(--progress)));
         }
-        .scene-caption > strong, .season-chapter:first-child strong {
+        .season-chapter:first-child strong {
             animation: title-lift .74s var(--bls-ease) both;
         }
-        .scene-caption > span, .season-chapter:first-child > span {
+        .season-chapter:first-child > span {
             display: inline-block;
             animation: title-lift .55s var(--bls-ease) both;
         }
