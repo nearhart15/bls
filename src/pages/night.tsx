@@ -22,7 +22,7 @@ export function Trend({scores,select,active}:{scores:number[];select?:(i:number)
  {xy.map(([x,y],i)=>select?<button key={i} style={{left:x+'%',top:y+'%'}} aria-label={'Game '+(i+1)+' · '+scores[i]} aria-pressed={active===i} onClick={()=>{ select(i); }}>{scores.length<=5?scores[i]:''}</button>:null)}</div>
 }
 interface Highlight {label:string;value:string;caption:string;go:()=>void}
-const intervalMs = 5500;
+const intervalMs = 3000;
 
 export function Gallery({cards}: {cards: Highlight[]}) {
     const [index, setIndex] = useState(0);
