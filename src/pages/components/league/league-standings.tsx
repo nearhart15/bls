@@ -32,22 +32,23 @@ function DivisionTable({rows, selected, choose}: TableProps) {
     const outside = !preview.includes(selected);
     const visible = expanded ? rows : outside ? [...preview, selected] : preview;
     return <div>
-        <div className="table-responsive"><table id={tableId} className="bb-division-table" aria-label={divisionName(selected.division) + " standings"}>
+        <div className="table-responsive" tabIndex={0} role="region" aria-label={divisionName(selected.division) + " standings table"}>
+            <table id={tableId} className="bb-division-table" aria-label={divisionName(selected.division) + " standings"}>
             <thead><tr>
                 <th scope="col" aria-label="Place">#</th><th scope="col">Team</th>
                 <th scope="col" aria-label="Points won">W</th><th scope="col" aria-label="Points lost">L</th>
                 <th scope="col" aria-label="Team average">Avg</th>
-                <th scope="col" className="bb-sheet-extra" aria-label="Handicap">Hdcp</th>
-                <th scope="col" className="bb-sheet-extra" aria-label="High scratch game">High gm</th>
-                <th scope="col" className="bb-sheet-extra" aria-label="High scratch series">High ser</th>
+                <th scope="col" aria-label="Handicap">Hdcp</th>
+                <th scope="col" aria-label="High scratch game">High gm</th>
+                <th scope="col" aria-label="High scratch series">High ser</th>
             </tr></thead>
             <tbody>{visible.map(row => <tr key={row.number} className={row === selected ? "bb-selected" : undefined}>
                 <td>{row.place}</td>
                 <th scope="row"><button type="button" aria-pressed={row === selected} onClick={() => { choose(row.number); }}>{row.name}</button></th>
                 <td>{points.format(row.won)}</td><td>{points.format(row.lost)}</td><td>{points.format(row.average)}</td>
-                <td className="bb-sheet-extra">{points.format(row.handicap)}</td>
-                <td className="bb-sheet-extra">{points.format(row.highScratchGame)}</td>
-                <td className="bb-sheet-extra">{points.format(row.highScratchSeries)}</td>
+                <td>{points.format(row.handicap)}</td>
+                <td>{points.format(row.highScratchGame)}</td>
+                <td>{points.format(row.highScratchSeries)}</td>
             </tr>)}</tbody>
         </table></div>
         <div className="bb-division-foot">

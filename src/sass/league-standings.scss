@@ -391,6 +391,10 @@ html[data-design] .bls-beer-league {
         label { color: var(--bb-muted); }
         select { font-weight: 650; font-size: .95rem; }
     }
+    .full-standings .bb-division-table {
+        min-width: 36rem;
+        tbody th { width: min(35vw, 12rem); }
+    }
     .bb-division-layout {
         display: grid;
         grid-template-columns: minmax(0, 2.18fr) minmax(15.5rem, 1fr);
@@ -501,7 +505,6 @@ html[data-design] .bls-beer-league {
         .nav-tabs .nav-link { flex: 1 1 auto; padding-inline: .25rem; font-size: .8rem; }
         .bb-division-controls select { padding-left: .5rem; font-size: .85rem; }
         .bb-division-table {
-            .bb-sheet-extra { display: none; }
             tbody th { width: 48%; }
             th, td { padding-inline: .3rem; }
             td:first-child { padding-left: .55rem; }

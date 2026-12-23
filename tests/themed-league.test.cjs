@@ -54,6 +54,8 @@ test('league sheet keeps the selected team visible and updates comparisons and r
     const query = selector => container.querySelector(selector);
     const click = selector => React.act(async () => query(selector).click());
     assert.equal(rows().length, 8);
+    assert.equal(query('.bb-division-table').closest('[role="region"]').tabIndex, 0);
+    assert.equal(query('.bb-division-table thead tr').cells.length, 8);
     assert.equal(rows()[0].querySelector('button').textContent, 'Bourbon');
     assert.equal(query('.bb-selected button[aria-pressed="true"]').textContent, 'Pins Go Boom!');
     assert.match(query('.bb-division-controls h2').textContent, /Level on points with Bourbon/);

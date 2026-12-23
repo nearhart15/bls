@@ -123,7 +123,7 @@ const BeerLeague:FC=()=>{
    </div>
    <Tab.Content>
    <Tab.Pane eventKey="overview" unmountOnExit={false}>
-    {density}<div className={compact?"compact-standings":""}><LeagueStandings selectedTeam={Number(params.get("team"))} selectedDivision={params.get("division")} onTeam={(number,division)=>{change({team:String(number),roster:String(number),division:division??""});}} standings={data.standings} teams={data.teams} sheetDate={data.league?.date}
+    {density}<div className={compact?"compact-standings":"full-standings"}><LeagueStandings selectedTeam={Number(params.get("team"))} selectedDivision={params.get("division")} onTeam={(number,division)=>{change({team:String(number),roster:String(number),division:division??""});}} standings={data.standings} teams={data.teams} sheetDate={data.league?.date}
         renderPlayerName={(teamNumber, player) => {
             const row = playerByTeamAndName.get(String(teamNumber) + ":" + normalizeName(player.name));
             return row ? renderPlayerName(row) : player.name;
