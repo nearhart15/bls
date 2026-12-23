@@ -34,7 +34,7 @@ export default function PinRack({strike = false}: {strike?: boolean}) {
         {strike && <circle className="strike-wave" cx="190" cy="175" r="90" fill="none" stroke="var(--scene-light)" strokeWidth="6"/>}
         {strike && <g className="strike-ball">
             <circle r="48" fill={"url(#"+ball+")"} stroke="var(--scene-light)" strokeWidth="1.5"/>
-            <g fill="#020510"><circle cx="-6" cy="-21" r="5"/><circle cx="10" cy="-16" r="5"/><circle cy="2" r="7"/></g>
+            <g className="grip" fill="#020510"><circle cx="-6" cy="-21" r="5"/><circle cx="10" cy="-16" r="5"/><circle cy="2" r="7"/></g>
         </g>}
     </svg>;
 }

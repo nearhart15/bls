@@ -1,3 +1,4 @@
+import {rackMotion, strikeMotion} from "./strike-motion";
 import {useEffect, useId, useRef} from "react";
 import {Link} from "react-router";
 import {ArrowRight} from "react-bootstrap-icons";
@@ -94,7 +95,16 @@ function useSceneMotion(path:string) {
                 attempted = true;
                 ball = seasonBall(canvas);
             }
-            ball?.paint(-p*3.2);
+            if (scene.dataset.art === "rack") {
+                const {x,y,scale,turn} = rackMotion(p);
+                scene.style.setProperty("--shot", `translate(${x}px,${y}px) scale(${scale})`);
+                scene.style.setProperty("--rack-roll", turn + "rad");
+            } else if (canvas) {
+                const {x,turn} = strikeMotion(p);
+                scene.style.setProperty("--drift", (x-207) + "%");
+                scene.style.setProperty("--roll", turn + "rad");
+                ball?.paint(turn);
+            }
         });
         return () => {
             stop();

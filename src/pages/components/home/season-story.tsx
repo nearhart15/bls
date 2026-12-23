@@ -1,3 +1,4 @@
+import {strikeMotion} from "../strike-motion";
 import {followScroll} from "../follow-scroll";
 import {TeamLogo} from "../team-logo";
 import MotionRings from "../motion-rings";
@@ -18,7 +19,7 @@ export function storyFrame(progress: number) {
     return {
         side,
         zoom: 1 + .38 * Math.sin(Math.PI*side) - .14*first + .2*second,
-        turn: -3.7*first + 4.8*second - .55*progress,
+        turn: strikeMotion(2*progress).turn,
         opacity: [1-ease((progress-.06)/.23),
             ease((progress-.20)/.23)*(1-ease((progress-.55)/.23)), ease((progress-.69)/.23)]
     };

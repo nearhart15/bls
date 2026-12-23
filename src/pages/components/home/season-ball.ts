@@ -32,9 +32,11 @@ void main() {
     if(r>1.) discard;
     vec3 n=vec3(uv,sqrt(1.-r));
     vec3 p=n;
-    p.xy=rotate(turn)*p.xy;
-    p.xz=rotate(turn*.63)*p.xz;
-    p.yz=rotate(turn*.28)*p.yz;
+    // Sample the surface about a tilted axle while the lights stay fixed.
+    float tilt=mix(.65,.12,smoothstep(.5,2.2,turn));
+    p.xz=rotate(-tilt)*p.xz;
+    p.yz=rotate(turn)*p.yz;
+    p.xz=rotate(tilt)*p.xz;
     float vein=marble(p);
     float silk=.5+.5*sin(vein*39.+p.y*4.);
     vec3 base=mix(vec3(.009,.018,.09),vec3(.028,.22,.76),smoothstep(.23,.7,vein)*(.4+.6*silk));

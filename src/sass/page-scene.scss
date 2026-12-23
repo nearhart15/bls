@@ -104,13 +104,13 @@
                 radial-gradient(circle at 34% 24%,#559dff,#052275 46%,#02061a 77%,#278cfe);
             box-shadow:0 0 42px #247bff75;
             filter:hue-rotate(var(--scene-hue));
-            transform:translateX(calc(-26% * var(--travel)));
+            transform:translate(var(--drift,0%),calc(-12% * var(--travel)));
             canvas { width:100%; height:100%; display:block; }
         }
         &[data-art=duel] {
             .story-orb,.story-rival { width:min(46%,calc(var(--size) * .63)); }
-            .story-orb { transform:translate(calc(-42% - 26% * var(--travel)),12%); }
-            .story-rival { filter:grayscale(1) brightness(1.65); transform:translate(calc(42% + 26% * var(--travel)),-12%) rotate(45deg); }
+            .story-orb { transform:translate(calc(-42% + var(--drift,0%)),12%); }
+            .story-rival { filter:grayscale(1) brightness(1.65); transform:translate(calc(42% - var(--drift,0%)),-12%) rotate(calc(45deg + var(--roll,0rad))); }
         }
         .story-palette {
             display:flex;
@@ -227,12 +227,11 @@
                 opacity: calc(clamp(0, (var(--travel) - .31) * 32, 1) * (1 - var(--wave)));
             }
             .strike-ball {
-                --approach: clamp(0, var(--travel) / .31, 1);
-                --follow: clamp(0, (var(--travel) - .31) * 2.5, 1);
-                transform: translate(calc(274px - 78px * var(--approach) - 36px * var(--follow)),
-                    calc(306px - 120px * var(--approach) - 140px * var(--follow)))
-                    scale(calc(1.55 - .55 * var(--approach) - .6 * var(--follow)))
-                    rotate(calc(-520deg * var(--travel)));
+                transform: var(--shot, translate(207px,306px) scale(1.55));
+                .grip {
+                    transform: rotate(-22deg) translateY(calc(-42px * sin(var(--rack-roll,0rad))))
+                        scaleY(max(0, cos(var(--rack-roll,0rad))));
+                }
             }
             .story-cup { animation: cup-win .95s var(--bls-ease) both; }
             .story-rival { animation: rival-roll .9s var(--bls-ease) both; }

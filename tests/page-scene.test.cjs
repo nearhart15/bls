@@ -35,3 +35,17 @@ test('only the animated strike scene adds a ball and a staggered collision to th
     assert.match(scene, /var\(--travel, 0\) - 0.31/);
     assert.doesNotMatch(rack(false), /strike-ball|strike-wave|--travel/);
 });
+
+test('right-handed shot hooks into the pocket and rolls with distance', () => {
+    const {rackMotion, strikeMotion} = load('src/pages/components/strike-motion.ts');
+    assert.ok(strikeMotion(.45).x > strikeMotion(0).x);
+    assert.equal(rackMotion(.31).x,196);
+    assert.deepEqual(rackMotion(.71),rackMotion(1));
+    for (let i=1; i<=320; i++) {
+        const a = strikeMotion((i-1)/160), b = strikeMotion(i/160);
+        const distance = Math.hypot(b.x-a.x,b.y-a.y);
+        const ratio = (b.turn-a.turn)*24*(a.scale+b.scale)/distance;
+        assert.ok(ratio >= .649 && ratio <= 1.001);
+        if (i>128) assert.ok(Math.abs(ratio-1)<.001);
+    }
+});
