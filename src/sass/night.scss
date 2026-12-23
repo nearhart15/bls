@@ -71,3 +71,28 @@ body .bb-frame-controls{justify-content:flex-end}
 body .bls-podium-places .bls-podium-team{display:block;font-size:.8rem;overflow-wrap:anywhere}
 
 .bls-appearance[open] .bls-theme-current{display:none}
+.night-gallery > div .night-play {
+    min-width: 5rem;
+    min-height: 44px;
+    margin-inline-start: .5rem;
+    padding: .5rem;
+    border-radius: 2rem;
+    background: var(--bs-secondary-bg);
+    font-weight: 600;
+    touch-action: manipulation;
+}
+.night-gallery i:has(span) {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+    overflow: hidden;
+}
+.night-gallery i span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+    transform-origin: left;
+    animation: highlight-progress linear forwards;
+}
+@keyframes highlight-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}

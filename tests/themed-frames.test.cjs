@@ -100,3 +100,30 @@ test('BinBin score-only nights remain selectable without inventing frames or cou
     assert.equal(container.querySelector('.night-plot button[aria-pressed="true"]').textContent,'192');
     assert.equal(container.querySelector('.bb-frame-heading').textContent,'Game 2');
 });
+
+test('season highlights advance on Play, cycle, pause and respect manual navigation', async t => {
+    const {Gallery} = load('src/pages/night.tsx');
+    t.mock.timers.enable({apis: ['setInterval']});
+    const cards = ['Best game', 'High series', 'Season average'].map(label =>
+        ({label, value: '200', caption: 'BinBin', go() {}}));
+    const container = await render(t, Gallery, {cards});
+    const selected = () => container.querySelector('[aria-pressed=true]').getAttribute('aria-label');
+    const play = container.querySelector('.night-play');
+    const tick = () => act(async () => { t.mock.timers.tick(5500); });
+    await tick();
+    assert.equal(selected(), 'Best game');
+    await act(async () => play.click());
+    assert.equal(selected(), 'High series');
+    assert.equal(play.textContent, 'Pause');
+    await tick();
+    assert.equal(selected(), 'Season average');
+    await act(async () => play.click());
+    await tick();
+    assert.equal(selected(), 'Season average');
+    await act(async () => play.click());
+    assert.equal(selected(), 'Best game');
+    await act(async () => container.querySelector('[aria-label="High series"]').click());
+    await tick();
+    assert.equal(play.textContent, 'Play');
+    assert.equal(selected(), 'High series');
+});

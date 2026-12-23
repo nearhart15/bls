@@ -22,13 +22,56 @@ export function Trend({scores,select,active}:{scores:number[];select?:(i:number)
  {xy.map(([x,y],i)=>select?<button key={i} style={{left:x+'%',top:y+'%'}} aria-label={'Game '+(i+1)+' · '+scores[i]} aria-pressed={active===i} onClick={()=>{ select(i); }}>{scores.length<=5?scores[i]:''}</button>:null)}</div>
 }
 interface Highlight {label:string;value:string;caption:string;go:()=>void}
-export function Gallery({cards}:{cards:Highlight[]}){
- const [index,set]=useState(0),[play,toggle]=useState(false),start=useRef(0)
- const i=index%cards.length,c=cards[i]
- useEffect(()=>{if(!play)return;const id=setInterval(()=>{ set(n=>(n+1)%cards.length); },5500);return ()=>{ clearInterval(id); }},[play,cards.length])
- function move(n:number){toggle(false);set((n+cards.length)%cards.length)}
- return <section className="night-gallery" tabIndex={0} aria-label="Your season at a glance" onKeyDown={e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowRight'?1:-1))}}}
- onTouchStart={e=>start.current=e.touches[0].clientX} onTouchEnd={e=>{const d=start.current-e.changedTouches[0].clientX;if(Math.abs(d)>45)move(i+Math.sign(d))}}>
- <button className="night-slide" data-page={i} onClick={c.go} aria-live={play?'off':'polite'}><span key={c.label}>{c.label}<strong>{c.value}</strong>{c.caption}</span></button>
- <div>{cards.map((card,n)=><button key={card.label} aria-label={card.label} aria-pressed={i===n} onClick={()=>{ move(n); }}><i/></button>)}<button onClick={()=>{ toggle(!play); }}>{play?'Pause':'Play'}</button></div></section>
+const intervalMs = 5500;
+
+export function Gallery({cards}: {cards: Highlight[]}) {
+    const [index, setIndex] = useState(0);
+    const [playing, setPlaying] = useState(false);
+    const start = useRef(0);
+    const count = cards.length;
+    const current = index % count;
+    const card = cards[current];
+
+    useEffect(() => {
+        if (!playing || count < 2) return;
+        const timer = setInterval(() => { setIndex(n => (n + 1) % count); }, intervalMs);
+        return () => { clearInterval(timer); };
+    }, [playing, count]);
+
+    if (!card) return null;
+
+    function move(n: number) {
+        setPlaying(false);
+        setIndex((n + count) % count);
+    }
+
+    function togglePlayback() {
+        // Show the first change on the tap itself, then allow time to read each highlight.
+        if (!playing) setIndex(n => (n + 1) % count);
+        setPlaying(!playing);
+    }
+
+    return <section className="night-gallery" tabIndex={0} aria-label="Your season at a glance"
+        onKeyDown={e => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            move(current + (e.key === "ArrowRight" ? 1 : -1));
+        }}
+        onTouchStart={e => { start.current = e.touches[0].clientX; }}
+        onTouchEnd={e => {
+            const distance = start.current - e.changedTouches[0].clientX;
+            if (Math.abs(distance) > 45) move(current + Math.sign(distance));
+        }}>
+        <button type="button" className="night-slide" data-page={current}
+            onClick={() => { setPlaying(false); card.go(); }} aria-live={playing ? "off" : "polite"}>
+            <span key={card.label}>{card.label}<strong>{card.value}</strong>{card.caption}</span>
+        </button>
+        {count > 1 && <div>
+            {cards.map((item, n) => <button type="button" key={item.label} aria-label={item.label}
+                aria-pressed={current === n} onClick={() => { move(n); }}>
+                <i>{playing && current === n && <span aria-hidden="true" style={{animationDuration: intervalMs + "ms"}}/>}</i>
+            </button>)}
+            <button type="button" className="night-play" onClick={togglePlayback}>{playing ? "Pause" : "Play"}</button>
+        </div>}
+    </section>;
 }
