@@ -9,6 +9,7 @@ import { Link,Navigate,useParams,useSearchParams } from "react-router";
 
 import Loader from "./components/loader";
 import ErrorDisplay from "./components/error-display";
+import "../sass/directory-width.scss";
 import PlayerList from "./components/player/player-list";
 import { useDataSource } from "./components/data-source";
 import {tabModules} from "./tab-modules";
@@ -85,12 +86,12 @@ const Player: FC = () => {
     if ((playerId==="leaderboard"?compareSource:source) === "api") {
         if (playerId === "leaderboard") return <ApiPlayerLeaderboard />;
         if (playerId) return <ApiPlayerDetailBridge key={playerId} playerId={playerId} />;
-        return <div className="container-md">{myStats}<ApiPlayerList /></div>;
+        return <div className="player-list-page">{myStats}<ApiPlayerList /></div>;
     }
 
     if (playerId === "leaderboard") return <PlayerLeaderboard />;
     if (playerId) return <PlayerDetailPage key={playerId} playerId={playerId} />;
-    return <div className="container-md bls-player-directory">{myStats}<PlayerList /></div>;
+    return <div className="player-list-page bls-player-directory">{myStats}<PlayerList /></div>;
 };
 
 export default Player;

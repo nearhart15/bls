@@ -1,0 +1,22 @@
+// Match the full-bleed introduction without making the document wider than
+// the available layout viewport (which excludes the vertical scrollbar).
+html[data-design] .bls-shell:has(> .bls-main > .player-list-page) {
+    max-width: none;
+    padding-inline: 0;
+
+    > .bls-nav, > .bls-footer {
+        max-width: 1136px;
+        margin-inline: auto;
+    }
+    .player-list-page {
+        width: 100%;
+        min-width: 0;
+        > .btn { margin-inline: 1rem; }
+        .card > .directory-search { padding-inline: 1rem; }
+    }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+    .bls-player-profile-main .row > .col-lg-6:has(.table-responsive, .bls-appear-scroll) { width: 100%; }
+    .player-list-page :is(input, select) { font-size: 1rem; min-height: 44px; }
+}

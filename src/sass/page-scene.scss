@@ -240,3 +240,21 @@
         }
     }
 }
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+    html[data-motion="System"] .bls-main .page-scene {
+        --size: 36vw;
+        &[data-short=true] { --size: 27vw; }
+        .scene-art {
+            width: 38%;
+            right: 4%;
+            .motion-rings { width: min(106%, var(--size)); }
+            :is(.motion-rings, .story-orb, .story-rival, .story-chart) {
+                inset: 50% auto auto 50%;
+                translate: -50% -50%;
+            }
+        }
+        .scene-caption { width: 54%; }
+        .scene-caption strong { font-size: 5vw; text-wrap: balance; }
+    }
+}

@@ -72,7 +72,7 @@ html[data-motion="System"] .story-home {
         left: 74%;
         --travel-x: -48cqw;
         top: 45%;
-        width: min(41%,55svh);
+        width: min(36%,48svh);
         aspect-ratio: 1;
         transform: translate(calc(-50% + var(--travel-x) * var(--side)),-50%) scale(var(--zoom));
         &::before, &::after { content: ""; position: absolute; }
@@ -273,7 +273,7 @@ html[data-motion="System"] .story-home {
         .division-focus { display: grid; grid-template-columns: auto 1fr; }
         .division-focus .pin-rack { grid-column: 1 / -1; }
         .season-stage { height: 70svh; top: 10svh; }
-        .season-orbit { top: 28%; width: min(61%,32svh); left: 54%; --travel-x: -8cqw; }
+        .season-orbit { top: 29%; width: min(61%,28svh); left: 50%; --travel-x: 0cqw; }
         .season-chapter, .season-chapter:nth-child(2) {
             span, p { font-size: min(1rem, 3svh); }
             left: 4%; width: 92%; top: 51%; bottom: 13%;
@@ -313,5 +313,24 @@ html[data-motion="System"] .story-home {
             circle + circle { animation: score-trace .76s var(--beat, 0s) ease-out backwards; }
         }
         .bb-home-trend button[aria-pressed=true] strong { animation: score-flip .46s var(--bls-ease); }
+    }
+}
+
+// Use the tall screen for a centered ball above the bowler's stats.
+@media (prefers-reduced-motion: no-preference) and (orientation: portrait) and (min-width: 701px) and (max-width: 1100px) {
+    html[data-motion="System"] .story-home {
+        .season-orbit { top: 31%; left: 50%; width: min(47vw, 32svh); --travel-x: 0cqw; }
+        .season-chapter, .season-chapter:nth-child(2) {
+            left: 5%;
+            width: 90%;
+            top: 61%;
+            bottom: 12%;
+            align-items: center;
+            text-align: center;
+            strong { font-size: 10svh; }
+            span, p { font-size: clamp(1.2rem, 2.6vw, 1.7rem); }
+        }
+        .season-chapter:first-child strong { font-size: 10vw; }
+        .season-chapter:first-child .wide-name { font-size: 6vw; }
     }
 }

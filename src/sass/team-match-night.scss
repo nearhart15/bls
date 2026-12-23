@@ -389,3 +389,9 @@ html[data-design] .bls-app .bls-main:has(.bls-match-night) {
         }
     }
 }
+
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+    .bls-match-night .bls-match-night-heading { grid-template-columns: minmax(0, 1fr) 30%; }
+    .bls-match-night .bb-team-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bls-match-night .bb-team-stats > div + div { padding-left: .5rem; }
+}
