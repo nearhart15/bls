@@ -1,3 +1,4 @@
+import {useDataSource} from "./data-source";
 import "../../sass/feedback.scss";
 import {useEffect, useLayoutEffect, useRef} from "react";
 import {warmTabs} from "../tab-modules";
@@ -14,7 +15,8 @@ const quickLinks = [
 
 export default function QuickLinks({onNavigate}: {onNavigate: () => void}) {
     const location = useLocation();
-    useEffect(warmTabs, []);
+    const {source} = useDataSource();
+    useEffect(() => warmTabs(source), [source]);
     const destination = useRef<string | null>(null);
     // A lazy route can leave the outgoing page visible until its code arrives.
     useLayoutEffect(() => {

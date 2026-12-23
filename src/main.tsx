@@ -31,18 +31,19 @@ import {ThemeProvider} from "./pages/components/theme";
 import {DataSourceProvider} from "./pages/components/data-source";
 
 import Layout from "./pages/layout";
-import {tabModules} from "./pages/tab-modules";
+import {readStorage} from "./pages/components/safe-storage";
+import {tabModules, warmEntry} from "./pages/tab-modules";
 const Settings = lazy(tabModules.settings);
 const Home = lazy(tabModules.home);
 const League = lazy(tabModules.league);
-const Studio = lazy(() => import("./pages/studio/studio"));
+const Studio = lazy(tabModules.studio);
 const Player = lazy(tabModules.player);
-const TeamCompare = lazy(() => import("./pages/team-compare"));
+const TeamCompare = lazy(tabModules.teamCompare);
 const NoPage = lazy(() => import("./pages/nopage"));
-const ScoreUtils = lazy(() => import("./pages/score-utils"));
+const ScoreUtils = lazy(tabModules.scores);
 const BeerLeague = lazy(tabModules.standings);
-const Practice = lazy(() => import("./pages/practice"));
-const PinfallInput = lazy(() => import("./pages/pinfall-input"));
+const Practice = lazy(tabModules.practice);
+const PinfallInput = lazy(tabModules.pinfall);
 
 export default function App() {
     return (
@@ -65,6 +66,7 @@ export default function App() {
 }
 
 async function start() {
+    warmEntry(readStorage("bls-data-source") === "api" ? "api" : "frame");
     if (import.meta.env.ACCOUNTS) {
         let timer: ReturnType<typeof setTimeout> | undefined;
         try {
