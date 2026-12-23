@@ -1,5 +1,6 @@
 import {followScroll} from "../follow-scroll";
 import {TeamLogo} from "../team-logo";
+import MotionRings from "../motion-rings";
 import {useEffect, useRef} from "react";
 import {ArrowDown, ChevronDown} from "react-bootstrap-icons";
 import {seasonBall} from "./season-ball";
@@ -56,7 +57,8 @@ export default function SeasonStory({name, team, average, games, highGame, highS
             stage.style.setProperty("--progress", String(progress));
             panels.forEach((panel,i) => {
                 panel.style.opacity = String(opacity[i]);
-                panel.style.transform = "translateY(" + (1-opacity[i])*22 + "px)";
+                const distance = 1 - opacity[i];
+                panel.style.transform = "perspective(800px) translateY(" + distance*46 + "px) rotateX(" + distance*28 + "deg)";
             });
             if (!attempted) {
                 attempted = true;
@@ -79,6 +81,7 @@ export default function SeasonStory({name, team, average, games, highGame, highS
     return <div className="season-track" ref={track}>
         <div className="season-stage">
             <div className="season-orbit" aria-hidden="true">
+                <MotionRings/>
                 <div className="season-resin"><canvas ref={canvas} width="720" height="720"/></div>
             </div>
             <div className="season-copy" aria-hidden="true">

@@ -22,3 +22,16 @@ test('chapter shortcuts preserve the bowler or league being viewed', () => {
     assert.equal(chapterFor('/beer-league')[4],'/team/compare?source=api');
     assert.equal(chapterFor('/league')[4],'/team/compare?source=frame');
 });
+
+test('only the animated strike scene adds a ball and a staggered collision to the ten pins', () => {
+    const React = require('react');
+    const {renderToStaticMarkup} = require('react-dom/server');
+    const PinRack = load('src/pages/components/pin-rack.tsx').default;
+    const rack = strike => renderToStaticMarkup(React.createElement(PinRack, {strike}));
+    const scene = rack(true);
+    assert.equal(scene.match(/<ellipse/g).length, 10);
+    assert.match(scene, /strike-ball/);
+    assert.match(scene, /strike-wave/);
+    assert.match(scene, /var\(--travel, 0\) - 0.31/);
+    assert.doesNotMatch(rack(false), /strike-ball|strike-wave|--travel/);
+});

@@ -1,0 +1,80 @@
+.motion-rings { display: none; }
+
+@keyframes dial-open {
+    from { opacity: 0; scale: .45; rotate: -110deg; }
+    68% { opacity: 1; scale: 1.07; }
+    to { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes dial-sweep {
+    from { stroke-dashoffset: 240; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes light-pass {
+    from { translate: -160% 0; }
+    to { translate: 460% 0; }
+}
+@keyframes title-lift {
+    from { opacity: .15; translate: 0 .55em; clip-path: inset(0 0 80% 0); }
+    to { opacity: 1; translate: 0; clip-path: inset(-10%); }
+}
+@keyframes ball-roll {
+    from { translate: 90% 8%; rotate: 110deg; scale: .6; }
+    70% { translate: -5% 0; rotate: -6deg; scale: 1.03; }
+    to { translate: 0; rotate: 0deg; scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-motion="System"] {
+        .motion-rings {
+            display: block;
+            position: absolute;
+            pointer-events: none;
+            color: var(--scene-light);
+            animation: dial-open 1.05s var(--bls-ease) both;
+            --spin: var(--travel, var(--progress, 0));
+            g { transform-box: fill-box; transform-origin: center; }
+            .ring-dial { transform: rotate(calc(190deg * var(--spin))); }
+            .ring-trail { transform: rotate(calc(-320deg * var(--spin))); }
+            circle { animation: dial-sweep 1.3s ease-out; }
+        }
+        .scene-art .motion-rings {
+            width: min(115%, var(--size) * 1.18);
+            color: color-mix(in srgb, var(--scene-light) 70%, transparent);
+            z-index: -1;
+        }
+        .season-orbit .motion-rings { inset: -21%; width: 142%; }
+        .season-resin, .story-orb { animation: ball-roll .95s var(--bls-ease) both; }
+        .season-stage, .scene-intro {
+            &::before {
+                content: "";
+                position: absolute;
+                pointer-events: none;
+                inset: -40% auto -40% 0;
+                width: 38%;
+                background: linear-gradient(105deg, transparent 33%, var(--scene-light) 48%, transparent 49% 54%, var(--scene-light) 55%, transparent 75%);
+                opacity: .15;
+                animation: light-pass 1.2s var(--bls-ease) both;
+            }
+        }
+        .season-stage::after {
+            content: "";
+            pointer-events: none;
+            position: absolute;
+            z-index: -1;
+            inset: 52% -35% -40%;
+            background: repeating-linear-gradient(90deg, var(--scene-light) 0 1px, transparent 1px 7.69%),
+                repeating-linear-gradient(0deg, var(--scene-light) 0 1px, transparent 1px 15%);
+            mask-image: linear-gradient(transparent, black 48%, transparent 80%);
+            opacity: .22;
+            transform: perspective(26rem) rotateX(66deg) translateY(calc(30% * var(--progress)));
+        }
+        .scene-caption > strong, .season-chapter:first-child strong {
+            animation: title-lift .74s var(--bls-ease) both;
+        }
+        .scene-caption > span, .season-chapter:first-child > span {
+            display: inline-block;
+            animation: title-lift .55s var(--bls-ease) both;
+        }
+        .season-chapter:first-child p { animation: title-lift .65s .16s var(--bls-ease) both; }
+    }
+}

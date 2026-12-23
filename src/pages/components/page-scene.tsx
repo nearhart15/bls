@@ -4,6 +4,7 @@ import {ArrowRight} from "react-bootstrap-icons";
 import {followScroll} from "./follow-scroll";
 import {seasonBall} from "./home/season-ball";
 import PinRack from "./pin-rack";
+import MotionRings from "./motion-rings";
 import "../../sass/page-scene.scss";
 
 type Art = "ball" | "rack" | "duel" | "graph" | "cup" | "palette";
@@ -60,7 +61,7 @@ function Trophy() {
 }
 
 function ArtPanel({art}:{art:Art}) {
-    if (art === "rack") return <PinRack/>;
+    if (art === "rack") return <PinRack strike/>;
     if (art === "cup") return <Trophy/>;
     if (art === "palette") return <div className="story-palette">{["#2997ff","#66caff","#d76955","#199878","#ddfb44","#af2339","#ff862f"].map(color=>
         <span key={color} style={{backgroundColor:color}}/>)}</div>;
@@ -114,7 +115,7 @@ export default function PageScene({path}:{path:string}) {
                 <strong>{title}</strong>
                 <Link to={href} className="scene-action">{action} <ArrowRight aria-hidden="true"/></Link>
             </div>
-            <div className="scene-art" aria-hidden="true"><ArtPanel art={art}/></div>
+            <div className="scene-art" aria-hidden="true"><MotionRings/><ArtPanel art={art}/></div>
         </div>
     </div>;
 }

@@ -51,8 +51,8 @@ export function SeriesRecap({series, absent}: {absent?:string; series: PlayedSer
             </header>
             <p>{latest.week ? `Week ${latest.week} · ` : ""}Scratch scores{!position && absent && <> · Absent {shortDate.format(new Date(absent))}</>}</p>
             <dl className="bb-home-values" aria-live="polite" aria-atomic="true">
-                {latest.scores.map((score, i) => <div key={i}><dt>Game {i + 1}</dt><dd>{score}</dd><svg className="score-ring" aria-hidden="true" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50"/><circle cx="55" cy="55" r="50" pathLength="300" strokeDasharray={score+" 300"} style={{strokeDashoffset:"calc("+score+" * (1 - var(--in, 1)))"}}/></svg></div>)}
-                <div className="bb-home-total"><dt>Series</dt><dd>{total(latest)}</dd></div>
+                {latest.scores.map((score, i) => <div key={latest.date + i}><dt>Game {i + 1}</dt><dd>{score}</dd><svg className="score-ring" aria-hidden="true" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50"/><circle cx="55" cy="55" r="50" pathLength="300" strokeDasharray={score+" 300"} style={{strokeDashoffset:"calc("+score+" * (1 - var(--in, 1)))", "--score": score} as React.CSSProperties}/></svg></div>)}
+                <div key={latest.date} className="bb-home-total"><dt>Series</dt><dd>{total(latest)}</dd></div>
             </dl>
         </section>
         {comparable.length > 1 && <section className="bb-home-card bb-home-trend">

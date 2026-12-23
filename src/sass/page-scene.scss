@@ -184,3 +184,75 @@
         }
     }
 }
+
+@keyframes pin-set {
+    from { translate: 0 -115%; opacity: 0; }
+    68% { translate: 0 2%; opacity: 1; }
+    84% { translate: 0 -4%; }
+    to { translate: 0; opacity: 1; }
+}
+@keyframes cup-win {
+    from { translate: 0 85%; scale: .4; rotate: -25deg; }
+    65% { translate: 0 -8%; scale: 1.08; rotate: 8deg; }
+    to { translate: 0; scale: 1; rotate: 0deg; }
+}
+@keyframes draw-chart { from { stroke-dashoffset: 1; } }
+@keyframes fan-open { from { scale: .25 .08; rotate: -30deg; } }
+@keyframes rival-roll { from { translate: -80% 0; rotate: -110deg; } }
+@keyframes scoreboard-rise {
+    from { opacity: .4; translate: 0 20px; }
+    to { opacity: 1; translate: 0; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+    html[data-motion="System"] {
+        .scene-art {
+            // Reserve the approach below the deck in wide, shallow headers.
+            @media (min-width: 621px) {
+                .pin-rack { height: 55%; translate: 0 -18%; }
+            }
+            .pin-rack > g:not(.strike-ball) {
+                animation: pin-set .64s var(--bls-ease) backwards;
+                @for $i from 1 through 10 {
+                    &:nth-of-type(#{$i}) { animation-delay: $i * 32ms; }
+                }
+            }
+            .strike-wave {
+                --wave: clamp(0, (var(--travel) - .31) * 5, 1);
+                transform-box: fill-box;
+                transform-origin: center;
+                transform: scale(calc(.15 + 2.1 * var(--wave)));
+                opacity: calc(clamp(0, (var(--travel) - .31) * 32, 1) * (1 - var(--wave)));
+            }
+            .strike-ball {
+                --approach: clamp(0, var(--travel) / .31, 1);
+                --follow: clamp(0, (var(--travel) - .31) * 2.5, 1);
+                transform: translate(calc(274px - 78px * var(--approach) - 36px * var(--follow)),
+                    calc(306px - 120px * var(--approach) - 140px * var(--follow)))
+                    scale(calc(1.55 - .55 * var(--approach) - .6 * var(--follow)))
+                    rotate(calc(-520deg * var(--travel)));
+            }
+            .story-cup { animation: cup-win .95s var(--bls-ease) both; }
+            .story-rival { animation: rival-roll .9s var(--bls-ease) both; }
+            .story-chart path[pathLength] {
+                animation: draw-chart 1.1s var(--bls-ease) backwards;
+                &:last-child { animation-delay: .16s; }
+            }
+            .story-palette span {
+                animation: fan-open .7s var(--bls-ease) backwards;
+                transform-origin: center bottom;
+                @for $i from 1 through 7 {
+                    &:nth-child(#{$i}) { animation-delay: $i * 62ms; }
+                }
+            }
+        }
+        .scene-action svg { transition: translate .28s var(--bls-ease); }
+        .scene-action:is(:hover,:focus-visible) svg { translate: .4rem 0; }
+        .bls-podium-places > li, .bls-beer-league .tab-pane.active .accordion > .accordion-item:nth-child(-n+8) {
+            animation: scoreboard-rise .5s var(--bls-ease) backwards;
+            @for $i from 1 through 8 {
+                &:nth-child(#{$i}) { animation-delay: ($i - 1) * 45ms; }
+            }
+        }
+    }
+}

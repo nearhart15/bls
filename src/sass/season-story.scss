@@ -291,3 +291,27 @@ html[data-motion="System"] .story-home {
     }
 }
 }
+
+@keyframes score-flip {
+    from { opacity: .2; transform: perspective(14rem) rotateX(-80deg) translateY(.4em); }
+    70% { opacity: 1; transform: perspective(14rem) rotateX(12deg) translateY(-.06em); }
+    to { transform: perspective(14rem) rotateX(0deg); }
+}
+@keyframes score-trace { from { stroke-dashoffset: var(--score); } }
+@keyframes explore-cue {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html[data-motion="System"] .story-home {
+        .season-controls span svg { animation: explore-cue .9s ease-in-out 4; }
+        .bb-home-latest .bb-home-values > div {
+            @for $i from 1 through 5 {
+                &:nth-child(#{$i}) { --beat: #{($i - 1) * 65ms}; }
+            }
+            dd { animation: score-flip .52s var(--beat, 0s) var(--bls-ease) backwards; }
+            circle + circle { animation: score-trace .76s var(--beat, 0s) ease-out backwards; }
+        }
+        .bb-home-trend button[aria-pressed=true] strong { animation: score-flip .46s var(--bls-ease); }
+    }
+}

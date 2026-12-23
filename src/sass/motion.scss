@@ -113,3 +113,28 @@ html[data-motion]:not([data-motion="System"]) {
   from { opacity: .25; transform: scale(.72); }
   to { opacity: 1; transform: scale(1); }
 }
+
+@keyframes tab-spring {
+  from { scale: .72; rotate: -20deg; }
+  46% { scale: 1.24; rotate: 8deg; translate: 0 -3px; }
+  74% { scale: .96; rotate: -3deg; }
+  to { scale: 1; rotate: 0deg; translate: 0; }
+}
+@keyframes team-spin {
+  from { rotate: -90deg; scale: .55; }
+  65% { rotate: 10deg; scale: 1.15; }
+  to { rotate: 0deg; scale: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="System"] {
+    .bls-quick-links .active svg { animation: tab-spring .55s var(--bls-ease); }
+    .bb-division-table .bb-selected .team-logo, .accordion-button[aria-expanded=true] .team-logo {
+      animation: team-spin .56s var(--bls-ease);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .team-logo { transition: rotate .32s var(--bls-ease), scale .32s var(--bls-ease); }
+      :is(button, a):hover .team-logo { rotate: -12deg; scale: 1.12; }
+      .navbar-brand:hover .bls-mascot { animation: tab-spring .64s var(--bls-ease); }
+    }
+  }
+}
