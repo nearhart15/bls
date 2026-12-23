@@ -9,7 +9,9 @@ export function useMobileZoom() {
         const root = app.current;
         if (!root || !viewport) return;
 
+        let previous = "";
         function reset() {
+            previous = "";
             if (!root?.hasAttribute("data-zoomed")) return;
             root.removeAttribute("data-zoomed");
             for (const key of ["scale", "x", "top", "bottom", "height"]) {
@@ -22,10 +24,14 @@ export function useMobileZoom() {
                 return;
             }
             const {offsetLeft, offsetTop, width, height, scale} = viewport;
+            // Pinching can deliver both resize and scroll for the same position.
+            const position = [offsetLeft, offsetTop, width, height, scale, window.innerWidth, window.innerHeight].join(",");
+            if (position === previous) return;
+            previous = position;
             const layout = document.documentElement;
             const x = offsetLeft + (width - layout.clientWidth) / 2;
             const bottom = offsetTop + height - layout.clientHeight;
-            root.setAttribute("data-zoomed", "");
+            if (!root.hasAttribute("data-zoomed")) root.setAttribute("data-zoomed", "");
             root.style.setProperty("--zoom-scale", String(1 / scale));
             root.style.setProperty("--zoom-x", x + "px");
             root.style.setProperty("--zoom-top", offsetTop + "px");

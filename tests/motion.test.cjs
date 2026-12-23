@@ -123,3 +123,57 @@ test('pair bars share a scale, reverse, distinguish ties, and never fill unknown
     assert.match(render(0, 0), /Tie/);
     assert.doesNotMatch(render(null, 0), /scaleX/);
 });
+
+test('scroll artwork eases in both directions, settles and skips offscreen work', t => {
+    fixture(t);
+    const {followScroll} = load('src/pages/components/follow-scroll.ts');
+    const original = {};
+    let callback;
+    for (const [key, value] of Object.entries({
+        ResizeObserver: class { observe() {} disconnect() {} },
+        requestAnimationFrame: fn => { callback = fn; return 1; },
+        cancelAnimationFrame: () => { callback = undefined; }
+    })) {
+        original[key] = Object.getOwnPropertyDescriptor(global, key);
+        global[key] = value;
+    }
+    t.after(() => {
+        for (const [key, descriptor] of Object.entries(original)) {
+            if (descriptor) Object.defineProperty(global, key, descriptor);
+            else delete global[key];
+        }
+    });
+    document.documentElement.dataset.motion = 'System';
+    let target = 0, reads = 0, time = 0;
+    const frames = [];
+    const stop = followScroll(document.body, () => { reads++; return target; }, p => frames.push(p));
+    function tick() {
+        const fn = callback;
+        callback = undefined;
+        fn(time += 16);
+    }
+    function scroll(to) {
+        target = to;
+        window.dispatchEvent(new window.Event('scroll'));
+        tick();
+    }
+    tick();
+    assert.deepEqual(frames, [0]);
+    scroll(1);
+    assert.ok(frames[1] > 0 && frames[1] < 1);
+    tick();
+    assert.equal(reads, 2);
+    scroll(0);
+    assert.ok(frames[3] < frames[2]);
+    for (let i = 0; callback && i < 30; i++) tick();
+    assert.equal(frames.at(-1), 0);
+    assert.equal(callback, undefined);
+    scroll(null);
+    scroll(.8);
+    assert.equal(frames.at(-1), .8);
+    document.documentElement.dataset.motion = 'Reduced';
+    scroll(.3);
+    assert.equal(frames.at(-1), .8);
+    stop();
+    assert.equal(callback, undefined);
+});

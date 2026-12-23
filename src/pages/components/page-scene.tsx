@@ -1,6 +1,7 @@
 import {useEffect, useId, useRef} from "react";
 import {Link} from "react-router";
 import {ArrowRight} from "react-bootstrap-icons";
+import {followScroll} from "./follow-scroll";
 import {seasonBall} from "./home/season-ball";
 import PinRack from "./pin-rack";
 import "../../sass/page-scene.scss";
@@ -80,32 +81,22 @@ function useSceneMotion(path:string) {
         if (!scene || typeof ResizeObserver === "undefined") return;
         const canvas = scene.querySelector("canvas");
         let ball:ReturnType<typeof seasonBall>;
-        let attempted = false, frame = 0, previous = -1;
-        const render = () => {
-            frame = 0;
-            const {top,height} = scene.getBoundingClientRect();
-            if (!height || top + height < 0 || top > window.innerHeight) return;
-            const p = Math.max(0,Math.min(1,(Math.min(115,window.innerHeight*.18)-top)/(height+Math.min(115,window.innerHeight*.18))));
-            if (previous === p) return;
-            previous = p;
+        let attempted = false;
+        const stop = followScroll(scene, () => {
+            const {top, height} = scene.getBoundingClientRect();
+            if (!height || top + height < 0 || top > window.innerHeight) return null;
+            const start = Math.min(115, window.innerHeight * .18);
+            return Math.max(0, Math.min(1, (start - top) / (height + start)));
+        }, p => {
             scene.style.setProperty("--travel",String(p));
             if (canvas && !attempted) {
                 attempted = true;
                 ball = seasonBall(canvas);
             }
             ball?.paint(-p*3.2);
-        };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
-        const observer = new ResizeObserver(schedule);
-        observer.observe(scene);
-        window.addEventListener("scroll",schedule,{passive:true});
-        window.addEventListener("resize",schedule);
-        schedule();
-        return ()=>{
-            observer.disconnect();
-            window.removeEventListener("scroll",schedule);
-            window.removeEventListener("resize",schedule);
-            cancelAnimationFrame(frame);
+        });
+        return () => {
+            stop();
             ball?.dispose();
         };
     },[path]);

@@ -57,6 +57,7 @@ html[data-motion="System"] .story-home {
         --zoom: 1;
         --progress: 0;
         height: 76svh;
+        container-type: inline-size;
         position: sticky;
         top: 9svh;
         isolation: isolate;
@@ -68,11 +69,12 @@ html[data-motion="System"] .story-home {
     .season-orbit {
         filter: hue-rotate(var(--scene-hue));
         position: absolute;
-        left: calc(74% - 48% * var(--side));
+        left: 74%;
+        --travel-x: -48cqw;
         top: 45%;
         width: min(41%,55svh);
         aspect-ratio: 1;
-        transform: translate(-50%,-50%) scale(var(--zoom));
+        transform: translate(calc(-50% + var(--travel-x) * var(--side)),-50%) scale(var(--zoom));
         &::before, &::after { content: ""; position: absolute; }
         &::before { inset: -24%; background: radial-gradient(#084cbe99 0%,transparent 69%); }
         &::after { inset: 100% 3% -14%; background: radial-gradient(ellipse,#247dff88,transparent 66%); filter: blur(10px); }
@@ -134,7 +136,7 @@ html[data-motion="System"] .story-home {
         font-weight: 600;
         color: #c2d0e3;
         i { flex: 1; height: 3px; border-radius: 8px; background: #ffffff26; }
-        i::before { content: ""; display: block; height: 100%; width: calc(4% + 96% * var(--progress)); background: var(--scene-light); }
+        i::before { content: ""; display: block; height: 100%; transform-origin: left; transform: scaleX(calc(.04 + .96 * var(--progress))); background: var(--scene-light); }
         button { min-height:44px; color:white; background:none; border:0; }
         button:hover { text-decoration: underline; }
     }
@@ -197,7 +199,7 @@ html[data-motion="System"] .story-home {
     .bb-home-card header, .bb-home-record h2, .bls-shoutouts .card-header > span,
     .bls-news-item .rounded-3 > div, .home-leagues > *, .bls-profile-card .card-body {
         opacity: calc(.25 + .75 * var(--in));
-        transform: translateY(calc(34px - 34px * var(--in)));
+        transform: translateY(calc(24px - 24px * var(--in)));
     }
     .bb-home-card header:focus-within, .home-leagues:focus-within > * { opacity: 1; transform: none; }
     .bb-home-latest .bb-home-values {
@@ -246,8 +248,8 @@ html[data-motion="System"] .story-home {
     .bb-home-card table { font-size: clamp(.9rem,1.65vw,1.45rem); }
     .bb-home-card tbody :is(td,th) {
         padding-block: 1rem;
-        opacity: calc(.15 + .85 * var(--in));
-        transform: translateX(calc(40px - 40px * var(--in)));
+        opacity: calc(.35 + .65 * var(--in));
+        transform: translateX(calc(24px - 24px * var(--in)));
     }
     .bb-home-record {
         text-align:center;
@@ -271,7 +273,7 @@ html[data-motion="System"] .story-home {
         .division-focus { display: grid; grid-template-columns: auto 1fr; }
         .division-focus .pin-rack { grid-column: 1 / -1; }
         .season-stage { height: 70svh; top: 10svh; }
-        .season-orbit { top: 28%; width: min(61%,32svh); left: calc(54% - 8% * var(--side)); }
+        .season-orbit { top: 28%; width: min(61%,32svh); left: 54%; --travel-x: -8cqw; }
         .season-chapter, .season-chapter:nth-child(2) {
             span, p { font-size: min(1rem, 3svh); }
             left: 4%; width: 92%; top: 51%; bottom: 13%;

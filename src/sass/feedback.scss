@@ -50,7 +50,7 @@ html[data-motion="System"] {
   .bls-header-refresh:active svg { transform: rotate(90deg); }
   .bls-quick-links a:active svg, .bls-bowler-choice:active > span { transform: scale(.96); }
   .bls-rivalry-swap:active svg { transform: rotate(180deg); }
-  .bls-nav .dropdown-menu.show { animation: menu-in 140ms ease-out; }
+  .bls-nav .dropdown-menu.show { animation: menu-in var(--bls-state) var(--bls-ease); }
   .bls-nav .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon { transform: rotate(90deg); }
   .bls-appearance:has(input:focus) .bls-design-choice svg { animation: frame-stamp 140ms ease-out; }
   .bb-confirm.is-playing { animation: entry-ok 260ms ease-out; }
@@ -63,7 +63,7 @@ html[data-motion="System"] {
     animation: edge-flash 260ms ease-out;
   }
   .bls-app :is(.nav-tabs .nav-link, [role="tab"], .bb-game-picker button, .bls-bowler-choice, .bls-pinfall-pin, .bls-fifa-pcard) {
-    transition: border-color 160ms, background-color 160ms, box-shadow 160ms;
+    transition: border-color var(--bls-state), background-color var(--bls-state), box-shadow var(--bls-state), color var(--bls-state);
   }
   .bls-app :is(.nav-tabs .nav-link.active, [role="tab"][aria-selected="true"], .bls-bowler-choice[aria-pressed="true"]):focus {
     box-shadow: inset 0 -3px currentColor;
@@ -79,7 +79,7 @@ html[data-motion="System"] {
   to { box-shadow: inset 0 0 0 2px transparent; }
 }
 @keyframes entry-ok { from { opacity: 1; } to { opacity: 0; } }
-@keyframes menu-in { from { opacity: .95; } to { opacity: 1; } }
+@keyframes menu-in { from { opacity: .65; translate: 0 -.2rem; } to { opacity: 1; translate: 0; } }
 @keyframes badge-rise { from { transform: translateY(.25rem); opacity: .2; } to { transform: none; opacity: 1; } }
 .bb-pin-map {
   vertical-align: top;

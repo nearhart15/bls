@@ -1,6 +1,7 @@
 html[data-motion] {
   --bls-press: 120ms;
-  --bls-state: 170ms;
+  --bls-state: 210ms;
+  --bls-ease: cubic-bezier(.22, .68, .25, 1);
   --bls-accent-time: 250ms;
 }
 
@@ -48,6 +49,13 @@ html[data-motion]:not([data-motion="System"]) {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="System"] {
+    .bls-quick-links a, .bls-nav .nav-link, .bls-header-sources button, .night-picker button {
+      transition: color var(--bls-state) var(--bls-ease), background-color var(--bls-state) var(--bls-ease),
+        border-color var(--bls-state) var(--bls-ease), opacity var(--bls-state) var(--bls-ease);
+    }
+    .bls-nav .collapsing, .bls-beer-league .collapsing {
+      transition: height 300ms var(--bls-ease);
+    }
     .bls-lane-light.is-playing { animation: lane-light var(--bls-accent-time) ease-out both; }
     .bls-landing.is-playing { animation: lane-stripe var(--bls-accent-time) ease-out; }
     .bb-frame-accent.is-playing {

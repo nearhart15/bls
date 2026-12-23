@@ -1,3 +1,4 @@
+import {followScroll} from "../follow-scroll";
 import {TeamLogo} from "../team-logo";
 import {useEffect, useRef} from "react";
 import {ArrowDown, ChevronDown} from "react-bootstrap-icons";
@@ -17,8 +18,8 @@ export function storyFrame(progress: number) {
         side,
         zoom: 1 + .38 * Math.sin(Math.PI*side) - .14*first + .2*second,
         turn: -3.7*first + 4.8*second - .55*progress,
-        opacity: [1-ease((progress-.06)/.18),
-            ease((progress-.23)/.19)*(1-ease((progress-.55)/.18)), ease((progress-.73)/.19)]
+        opacity: [1-ease((progress-.06)/.23),
+            ease((progress-.20)/.23)*(1-ease((progress-.55)/.23)), ease((progress-.69)/.23)]
     };
 }
 
@@ -40,16 +41,14 @@ export default function SeasonStory({name, team, average, games, highGame, highS
         const stage = root.querySelector<HTMLElement>(".season-stage")!;
         const panels = root.querySelectorAll<HTMLElement>(".season-chapter");
         let ball: ReturnType<typeof seasonBall>;
-        let attempted = false, frame = 0, last = -1;
-        function draw() {
-            frame = 0;
-            if (!root || !surface || !root.offsetHeight) return;
+        let attempted = false;
+        if (typeof ResizeObserver === "undefined") return;
+        const stop = followScroll(root, () => {
             const rect = root.getBoundingClientRect();
-            if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+            if (!rect.height || rect.bottom < 0 || rect.top > window.innerHeight) return null;
             const top = parseFloat(getComputedStyle(stage).top) || 0;
-            const progress = Math.min(1,Math.max(0,(top-rect.top)/Math.max(1,rect.height-stage.offsetHeight)));
-            if (last === progress) return;
-            last = progress;
+            return Math.min(1, Math.max(0, (top - rect.top) / Math.max(1, rect.height - stage.offsetHeight)));
+        }, progress => {
             const {side,zoom,turn,opacity} = storyFrame(progress);
             stage.style.setProperty("--side", String(side));
             stage.style.setProperty("--zoom", String(zoom));
@@ -57,28 +56,16 @@ export default function SeasonStory({name, team, average, games, highGame, highS
             stage.style.setProperty("--progress", String(progress));
             panels.forEach((panel,i) => {
                 panel.style.opacity = String(opacity[i]);
-                panel.style.transform = "translateY(" + (1-opacity[i])*32 + "px)";
+                panel.style.transform = "translateY(" + (1-opacity[i])*22 + "px)";
             });
             if (!attempted) {
                 attempted = true;
                 ball = seasonBall(surface);
             }
             ball?.paint(turn);
-        }
-        function queue() {
-            if (!frame) frame = requestAnimationFrame(draw);
-        }
-        if (typeof ResizeObserver === "undefined") return;
-        const observer = new ResizeObserver(queue);
-        observer.observe(root);
-        window.addEventListener("scroll",queue,{passive:true});
-        window.addEventListener("resize",queue);
-        queue();
+        });
         return () => {
-            observer.disconnect();
-            window.removeEventListener("scroll",queue);
-            window.removeEventListener("resize",queue);
-            cancelAnimationFrame(frame);
+            stop();
             ball?.dispose();
         };
     },[]);

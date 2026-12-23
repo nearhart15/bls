@@ -18,16 +18,16 @@ export function useHomeScroll(page: RefObject<HTMLDivElement | null>) {
             frame = 0;
             if (!motionEnabled()) return;
             const height = window.innerHeight;
+            const positions = targets.map(node => node.getBoundingClientRect().top);
             const bounds = root?.getBoundingClientRect();
             if (bounds && root) {
                 const progress = Math.max(0,Math.min(1,-bounds.top / Math.max(1,bounds.height-height)));
                 root.style.setProperty("--read", String(progress));
                 root.classList.toggle("past-top",bounds.top < -50);
             }
-            const positions = targets.map(node => node.getBoundingClientRect().top);
             targets.forEach((node, i) => {
                 const progress = Math.min(1, Math.max(0, (height*.97 - positions[i]) / (height*.42)));
-                const value = (1 - (1-progress)**2).toFixed(3);
+                const value = (progress * progress * (3 - 2 * progress)).toFixed(4);
                 if (node.style.getPropertyValue("--in") !== value) node.style.setProperty("--in",value);
             });
         }

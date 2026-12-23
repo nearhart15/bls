@@ -2,15 +2,15 @@
 .page-scene { display:none; }
 
 @keyframes scene-arrive {
-    from { opacity: .35; translate: 0 18px; }
+    from { opacity: .6; translate: 0 12px; }
     to { opacity: 1; translate: 0; }
 }
 @keyframes scene-rise {
-    from { opacity: .45; translate: 0 26px; }
+    from { opacity: .6; translate: 0 18px; }
     to { opacity: 1; translate: 0; }
 }
-@keyframes scene-ink { from { opacity:.55; } to { opacity:1; } }
-@keyframes scene-expand { from { scale: .82; } to { scale: 1; } }
+@keyframes scene-ink { from { opacity:.68; } to { opacity:1; } }
+@keyframes scene-expand { from { scale: .9; } to { scale: 1; } }
 @keyframes scene-pan { from { scale: 1.12; } to { scale: 1; } }
 @keyframes scene-progress { from { scale: 0 1; } to { scale: 1 1; } }
 
@@ -43,7 +43,7 @@
             position:relative;
             min-height:var(--size);
             padding:1.35rem 5%;
-            animation:scene-arrive .5s ease-out both;
+            animation:scene-arrive .48s cubic-bezier(.22,.68,.25,1) both;
         }
         .scene-caption {
             width:57%;
@@ -157,19 +157,19 @@
                 .bls-settings-page .bls-swatch,.card-header > span,.bls-score-advanced small,
                 .bls-league-list-compact .badge,.bls-fifa-col-title,.bls-profile-card-head,
                 .bls-chase-explanation,.bls-hdcp-hero-sub,.bb-review-stage,.bls-practice-page .h6):not(:has(a,button,input,select)) {
-                animation:scene-rise linear both;
+                animation:scene-rise ease-in-out both;
                 animation-timeline:view();
                 animation-range:entry 0% cover 24%;
             }
             :is(.bls-beer-league,.bls-player-directory,.bls-podium-results,.bls-compare,.bls-match-night,.bls-player-profile,.studio,.container-md) tbody tr,
             .bls-player-card, .bls-league-list-compact .list-group-item {
-                animation:scene-ink linear both;
+                animation:scene-ink ease-in-out both;
                 animation-timeline:view();
                 animation-range:entry 0% cover 17%;
-                &:focus-within, &:hover { animation:none; }
+                &:focus-within { animation:none; }
             }
             :is(.bb-sheet-art,.bb-match-art) {
-                animation:scene-pan linear both;
+                animation:scene-pan ease-in-out both;
                 animation-timeline:view();
                 animation-range:entry 0% cover 65%;
             }
@@ -177,7 +177,7 @@
                 .studio article > svg,.studio .panels figure,.bls-fifa-panel .display-6,
                 .bls-kpi-big,.bls-kpi-mini-val,.bls-hdcp-hero-num,.bls-allstats-val,
                 .bls-chase-number,.bls-chase-finish strong,.bls-player-card-meta,.bls-design-choice .bls-swatch,.bb-team-stats strong) {
-                animation:scene-expand linear both;
+                animation:scene-expand ease-in-out both;
                 animation-timeline:view();
                 animation-range:entry 0% cover 30%;
             }
