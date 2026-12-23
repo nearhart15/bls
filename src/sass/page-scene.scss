@@ -152,7 +152,7 @@
                 animation-timeline:scroll(root block);
             }
             :is(h1,h2,h3,h4,.card-title,.bls-section-title,.bls-news-date,.bls-hero-kicker,
-                .bb-team-stats dd,.bls-player-scorecard-games dd,.bb-frame-total,
+                .bb-team-stats dd,.bls-player-scorecard-games dd,
                 .bls-podium-value,.bls-settings-page legend,.bb-margin strong,.studio .kpis strong,
                 .bls-settings-page .bls-swatch,.card-header > span,.bls-score-advanced small,
                 .bls-league-list-compact .badge,.bls-fifa-col-title,.bls-profile-card-head,
@@ -161,6 +161,8 @@
                 animation-timeline:view();
                 animation-range:entry 0% cover 24%;
             }
+            // Running totals share the frame's bottom padding throughout the reveal.
+            .bb-frame-total,
             :is(.bls-beer-league,.bls-player-directory,.bls-podium-results,.bls-compare,.bls-match-night,.bls-player-profile,.studio,.container-md) tbody tr,
             .bls-player-card, .bls-league-list-compact .list-group-item {
                 animation:scene-ink ease-in-out both;
