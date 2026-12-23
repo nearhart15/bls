@@ -1,0 +1,95 @@
+// Keep the score grids, pickers and floating menus on their own surfaces.
+html[data-design] .bls-app .bls-main {
+    --section-space: clamp(1.6rem, 4vw, 3.5rem);
+    --section-rule: linear-gradient(90deg, var(--bb-accent) 2.75rem, var(--bb-line) 2.75rem, transparent 95%);
+
+    :is(.bb-home-card, .bb-home-hero, .bls-surface-card, .bb-sheet-roster, .bls-score-advanced, .bls-standing-team,
+        .bls-standing-chart, .bls-chase-inputs, .bls-chase-result, .bls-chase-finish li, .bls-stat-tile, .bls-practice-session,
+        .bls-settings-page .bls-appearance, .card:not(.dropdown-menu *)) {
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: transparent;
+    }
+
+    .bb-home-hero {
+        padding-inline: .25rem;
+        &::before {
+            mask-image: radial-gradient(ellipse at 65% 50%, black 16%, transparent 70%);
+        }
+    }
+
+    .bb-home-card, .bls-practice-session, .bls-standing-team, .bb-sheet-roster,
+    .bls-chase-inputs, .bls-chase-result, .bls-score-advanced {
+        padding: calc(var(--section-space) * .65) .25rem .5rem;
+        background: var(--section-rule) top left / 100% 2px no-repeat !important;
+    }
+
+    .card {
+        --bs-card-spacer-x: .3rem;
+        --bs-card-cap-bg: transparent;
+        --bs-card-color: var(--bls-text);
+        > .card-header {
+            background: var(--section-rule) top left / 100% 2px no-repeat !important;
+            color: var(--bls-text) !important;
+            padding: 1.25rem .3rem .6rem;
+            border: 0;
+            border-radius: 0;
+            font-weight: 700;
+        }
+        > .card-body { padding-inline: .3rem; }
+        .card > .card-header { background: transparent !important; }
+    }
+
+    .bls-news-item .rounded-3, .bls-score-utils .card-body.border,
+    .bls-score-utils .card-title.bg-secondary {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding-inline: .3rem !important;
+        margin-inline: 0 !important;
+    }
+
+    .bls-stat-tile {
+        padding: .65rem .3rem;
+        .bls-stat-value {
+            font-size: clamp(1.5rem, 3vw, 2.25rem);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.035em;
+        }
+    }
+
+    .bls-league-list-compact .list-group-item,
+    .accordion-item {
+        border: 0;
+        border-bottom: 1px solid var(--bb-line);
+        border-radius: 0 !important;
+        background: transparent;
+    }
+
+    .accordion-button.collapsed {
+        background: transparent;
+        color: var(--bls-text);
+        padding-inline: .4rem;
+    }
+
+    .nav-tabs .nav-link {
+        background: transparent;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        color: var(--bls-text);
+        &:hover { background: var(--bb-tint); }
+        &.active { color: var(--bb-accent); border-bottom-color: currentColor; font-weight: 700; }
+    }
+}
+
+// Let the animated introductions span the page while keeping their content centered.
+html[data-motion="System"] .bls-app :is(.page-scene, .story-home .season-stage) {
+    border-radius: 0;
+    margin-inline: min(0px, calc(50% - 50vw));
+}
+html[data-motion="System"] .bls-app .page-scene .scene-intro {
+    max-width: 75rem;
+    margin-inline: auto;
+}
