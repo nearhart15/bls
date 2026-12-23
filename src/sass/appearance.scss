@@ -326,6 +326,22 @@ html[data-design] {
     scroll-padding-bottom: var(--quick-links-space);
     .bls-shell { padding-bottom: var(--quick-links-space); }
     .bls-nav.navbar { padding-inline: .3rem; }
+    .bls-app[data-zoomed] {
+      overflow-x: clip;
+      .bls-nav.navbar {
+        position: sticky;
+        top: 0;
+        z-index: 99;
+        transform-origin: top center;
+        transform: translate(var(--zoom-x), var(--zoom-top)) scale(var(--zoom-scale));
+        max-height: calc(var(--zoom-height) - var(--quick-links-space));
+        overflow-y: auto;
+      }
+      .bls-quick-links {
+        transform-origin: bottom center;
+        transform: translate(var(--zoom-x), var(--zoom-bottom)) scale(var(--zoom-scale));
+      }
+    }
     .bls-header-sources {
       padding-block: .18rem;
       button { padding-inline: clamp(.3rem,1.5vw,.75rem); font-size: .76rem; }

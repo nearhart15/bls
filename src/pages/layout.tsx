@@ -16,6 +16,7 @@ import "../sass/motion.scss";
 import {useMotion} from "./components/motion";
 import {type DataSource, useDataSource} from "./components/data-source";
 import {DataSourceStatus} from "./components/data-source-status";
+import {useMobileZoom} from "./components/use-mobile-zoom";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
@@ -24,6 +25,7 @@ const DataQualityNotice = lazy(() => import("./components/data-quality-notice"))
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
 const Layout :FC = () => {
+    const app = useMobileZoom();
     const motion = useMotion();
     const {source, setSource} = useDataSource();
     const [navigationExpanded, setNavigationExpanded] = useState(false);
@@ -61,7 +63,7 @@ const Layout :FC = () => {
     };
 
     return (
-        <div className="bls-app">
+        <div className="bls-app" ref={app}>
             <div className="bls-shell">
                 <Navbar expand="lg" expanded={navigationExpanded} onToggle={setNavigationExpanded} collapseOnSelect className="bls-nav" aria-label="Main navigation">
                     <div className="bls-masthead">
