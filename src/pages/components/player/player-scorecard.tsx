@@ -1,11 +1,11 @@
-import { useId,type FC } from "react";
+import { useId,type FC,type ReactNode } from "react";
 import { Link } from "react-router";
 import "../../../sass/player-scorecard.scss";
 
 interface PlayerScorecardProps {
     name: string;
     source: string;
-    context: string;
+    context: ReactNode;
     rivalryPath: string;
     recordsLabel: string;
     records: {label: string; value: string}[];

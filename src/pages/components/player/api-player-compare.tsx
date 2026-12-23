@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {SheetNights} from "./comparison-nights";
 import RivalryStudio, {useRivalryMatchup} from "../comparison/rivalry-studio";
 import {availableSeasons} from "../../../data/player/season-scope";
@@ -57,7 +58,7 @@ const CompareBar: FC<{metric: Metric; playerA: PlayerListEntry; playerB: PlayerL
 };
 const PlayerCard: FC<{side: "a" | "b"; player: PlayerListEntry}> = ({side, player}) => (
     <ComparisonCard side={side} badge={<>{display(player.average)}</>} name={player.name}
-        metadata={<><span>{teamName(player)}</span><span>{integerFormat.format(player.games)} season games</span></>}>{null}</ComparisonCard>
+        metadata={<><span><TeamLogo name={teamName(player)} compact/>{teamName(player)}</span><span>{integerFormat.format(player.games)} season games</span></>}>{null}</ComparisonCard>
 );
 
 const ApiPlayerCompare: FC = () => {

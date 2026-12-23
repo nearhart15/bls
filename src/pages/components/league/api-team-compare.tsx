@@ -70,7 +70,7 @@ const TeamRosterCard: FC<{side: "a" | "b"; team: ApiStanding; players: ApiRoster
         <CardBody className="p-0">
             <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap p-3 border-bottom">
                 <div>
-                    <div className="fw-semibold" style={{color}}>{team.name}</div>
+                    <div className="fw-semibold" style={{color}}><TeamLogo name={team.name}/>{team.name}</div>
                     <div className="small text-body-secondary">{sortedPlayers.length} active bowler{sortedPlayers.length === 1 ? "" : "s"} · normal lineup order · lower-handicap edge highlighted</div>
                 </div>
                 <Badge pill style={{background: color, color: "#fff"}}>Roster</Badge>

@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {SortHeader} from "../sort-header";
 /*
  * Player detail tables © 2026
@@ -211,7 +212,7 @@ const AppearancesPanel: FC<AppearancesProps> = ({appearances}) => {
                                         {a.leagueName}
                                     </button>
                                 </td>
-                                <td><Link className="bls-link" to={`/league/${a.leagueId}/${a.teamId}`}>{a.teamName}</Link></td>
+                                <td><Link className="bls-link" to={`/league/${a.leagueId}/${a.teamId}`}><TeamLogo name={a.teamName} compact/>{a.teamName}</Link></td>
                                 <td><Badge bg={a.status === "REGULAR" ? "primary" : "secondary"}>{a.status === "REGULAR" ? "Regular" : "Sub"}</Badge></td>
                                 <td className="text-end tabular-nums">{a.stats?.gameStats.count ?? "\u2014"}</td>
                                 <td className="text-end tabular-nums">{a.stats ? numberFormat.format(a.stats.gameStats.average) : "\u2014"}</td>
@@ -230,7 +231,7 @@ const AppearancesPanel: FC<AppearancesProps> = ({appearances}) => {
                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                             <div>
                                 <div className="fw-semibold">{a.leagueName}</div>
-                                <div className="text-body-secondary fs-sm">{a.season} \u00b7 {a.teamName}</div>
+                                <div className="text-body-secondary fs-sm">{a.season} \u00b7 <TeamLogo name={a.teamName} compact/>{a.teamName}</div>
                             </div>
                             <Link className="bls-link fs-sm" to={`/league/${a.leagueId}/${a.teamId}`}>Open league page</Link>
                         </div>

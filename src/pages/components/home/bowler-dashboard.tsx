@@ -124,7 +124,7 @@ function DivisionPreview({teams}: {teams: string[]}) {
                 <Link to="/beer-league">View all <ArrowUpRight aria-hidden="true"/></Link>
             </header>
             <p>{[division, "A.B.C.", week && `Week ${week}`].filter(Boolean).join(" · ")}</p>
-            {selected && <div className="division-focus"><strong>#{selected.place}</strong><div>{selected.name}<small>{selected.won} won · {selected.lost} lost</small></div><PinRack/></div>}
+            {selected && <div className="division-focus"><strong>#{selected.place}</strong><div><TeamLogo name={selected.name}/>{selected.name}<small>{selected.won} won · {selected.lost} lost</small></div><PinRack/></div>}
             <table>
                 <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Won</th><th scope="col">Lost</th></tr></thead>
                 <tbody>{preview.map(row => <tr key={row.number} className={row === selected ? "is-selected" : undefined}>
@@ -153,7 +153,7 @@ export default function BowlerDashboard({player, season, source}: DashboardProps
                 highGame={stats.highGame} highSeries={stats.highSeries}/>}
         <div className="bb-home-hero" tabIndex={-1} aria-live="polite" aria-atomic="true">
             <div className="bb-home-identity">
-                <p>{teams.join(" · ") || "Season snapshot"}</p>
+                <p>{teams.length ? teams.map((team, i) => <span key={team}>{i > 0 && " · "}<TeamLogo name={team} compact/>{team}</span>) : "Season snapshot"}</p>
                 <h1 id="launchpad-title">{player.name}</h1>
             </div>
             <Link to={`/player/${encodeURIComponent(player.id)}`} className="bb-home-action">

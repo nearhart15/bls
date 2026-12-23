@@ -79,15 +79,17 @@ const aliases = new Map([
     ["gr8ballsoffir", "gr8ballsoffire"],
 ]);
 
-export function TeamLogo({name}: {name?: string | null}) {
+const placeholders = new Set(["substitute", "substitutes", "team", "vacantteam", "opponenttbd", "opponenttobedetermined", "absentteam"]);
+
+export function TeamLogo({name, compact = false}: {name?: string | null; compact?: boolean}) {
     if (!name) return null;
     const key = normalizedTeamName(name);
-    if (!key || key === "substitute" || key === "substitutes") return null;
+    if (!key || placeholders.has(key) || /^(absent team|team name unavailable) \(/i.test(name)) return null;
     const id = aliases.get(key) ?? key;
     const mark = marks.get(id);
     const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
     const [color, icon] = mark ?? [blue, initials];
-    return <span className="team-logo" aria-hidden="true" data-team={mark ? id : undefined}
+    return <span className={compact ? "team-logo team-logo-small" : "team-logo"} aria-hidden="true" data-team={mark ? id : undefined}
         data-letters={typeof icon === "string" ? icon : undefined} style={{backgroundColor: color}}>
         {typeof icon !== "string" && <svg viewBox="0 0 48 48" fill={cream} stroke={ink} strokeWidth="3"
             strokeLinejoin="round" strokeLinecap="round">{icon}</svg>}

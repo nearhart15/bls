@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {type FC, useEffect, useState} from "react";
 import {Badge, Card, CardBody, Col, Row} from "react-bootstrap";
 import {GeoAltFill} from "react-bootstrap-icons";
@@ -121,8 +122,8 @@ const TodaysLanes: FC = () => {
                             >
                                 <div className="rounded border p-3 h-100 d-flex justify-content-between align-items-center gap-3">
                                     <div>
-                                        <div className="fw-bold fs-5">{assignment.team}</div>
-                                        <div className="text-body-secondary small">Week {assignment.week} vs. {assignment.opponent}</div>
+                                        <div className="fw-bold fs-5"><TeamLogo name={assignment.team}/>{assignment.team}</div>
+                                        <div className="text-body-secondary small">Week {assignment.week} vs. <TeamLogo name={assignment.opponent} compact/>{assignment.opponent}</div>
                                     </div>
                                     <div className="text-end flex-shrink-0">
                                         <div className="small text-body-secondary">LANES</div>

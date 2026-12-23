@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {useReplay} from "../replay";
 import {jumpToScoreboard} from "./jump-to-scoreboard";
 import {type FC, type ReactNode, useEffect, useId, useState} from "react";
@@ -157,7 +158,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
         <header tabIndex={-1} id="team-record" className="bls-match-night-heading">
             <div>
                 <p className="bls-match-night-kicker">{custom ? [`Team ${team.number}`, standing?.division, snapshot?.leagueName ?? league?.name].filter(Boolean).join("  /  ") : `Team briefing · #${team.number}`}</p>
-                <h2 id={titleId}>{team.name ?? "Your team"}</h2>
+                <h2 id={titleId}><TeamLogo name={team.name}/>{team.name ?? "Your team"}</h2>
                 {!custom && <p className="bls-match-night-context">{[league?.season, league?.name, league?.center].filter(Boolean).join(" · ")}</p>}
             </div>
             {custom ? <>
@@ -202,7 +203,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
                     <div className="bls-match-night-pairing">
                         <div className="bls-match-night-opponent">
                             <span>Against {opponent.number != null ? "#" + opponent.number : ""}</span>
-                            <strong>{opponent.name}</strong>
+                            <strong><TeamLogo name={opponent.name}/>{opponent.name}</strong>
                         </div>
                         <div className="bls-match-night-lanes">
                             <span>{lanes.length === 1 ? "Lane" : "Lanes"}</span>
@@ -219,7 +220,7 @@ function TeamBriefing({team, league, children, custom, snapshot}: BriefingProps)
                 <h3>{custom ? "Latest BinBin result" : "Last recorded result"}</h3>
                 {lastMatchup ? <>
                     <p className="bls-match-night-result-date">{lastDate?.format("MMM D, YYYY")} · {league?.bowlingDays?.durationUnit === "WK" ? "Week " : "Matchup "}{lastMatchup.week}</p>
-                    <p className="bls-match-night-result-opponent">vs {lastOpponent.name}</p>
+                    <p className="bls-match-night-result-opponent">vs <TeamLogo name={lastOpponent.name} compact/>{lastOpponent.name}</p>
                     {hasLastScores ? (
                         <div className="bls-match-night-points">
                             {hasLastPoints ? <><strong>{statValue(lastMatchup.pointsWonLost[0])}<span> / </span>{statValue(lastMatchup.pointsWonLost[1])}</strong><span>Points won / lost</span></> : <p>Points not yet available</p>}

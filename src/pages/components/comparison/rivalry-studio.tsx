@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {useMyPlayer} from "../my-player";
 import "../../../sass/rivalry-studio.scss";
 import {useId, useMemo, useRef, useState} from "react";
@@ -72,7 +73,7 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             <div className="bls-rivalry-options">{suggestions.map(rival => <button type="button" key={rival.id} aria-label={"Compare " + a.name + " with " + rival.name}
                 aria-pressed={b?.id === rival.id} className="bls-rivalry-option" onClick={() => { choose("b", rival.id); }}>
                 <span className="bls-rivalry-rival-name">{rival.name}<ArrowRight aria-hidden="true"/></span>
-                <span className="bls-rivalry-team">{rival.teamName || "League bowler"}</span>
+                <span className="bls-rivalry-team"><TeamLogo name={rival.teamName} compact/>{rival.teamName || "League bowler"}</span>
                 <strong>{numberFormat.format(rival.average!)}<small> average</small></strong>
                 <span className="bls-rivalry-gap">{numberFormat.format(rival.gap)} pins apart <span>· {rival.games} games</span></span>
             </button>)}</div>

@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {competitionRanks} from "../../../data/player/ranking";
 import {type CSSProperties, type ReactNode, useId, useState} from "react";
 import {Link} from "react-router";
@@ -68,7 +69,7 @@ export function LeaderboardPodium({entries, minimum, metric, scope, formatValue,
             {matches.map(row=><button className="btn d-block text-start" key={row.id} onClick={()=>{
                 setSearch("");
                 window.requestAnimationFrame(()=>{const target=document.getElementById(resultsId+row.id);target?.focus({preventScroll:true});target?.scrollIntoView({block:"center"});});
-            }}>#{row.rank} · {row.name} · {row.team} · {formatValue(row.value)}</button>)}</div>}
+            }}>#{row.rank} · {row.name} · <TeamLogo name={row.team} compact/>{row.team} · {formatValue(row.value)}</button>)}</div>}
         </div>}
         <section className="bls-podium-results" aria-labelledby={resultsId}>
             <div className="bls-podium-results-header">
@@ -81,7 +82,7 @@ export function LeaderboardPodium({entries, minimum, metric, scope, formatValue,
                     {ranked.map(entry => <tr key={entry.id} tabIndex={-1} id={resultsId+entry.id}>
                         <td>{entry.rank}</td>
                         <th scope="row"><Link to={"/player/" + entry.id}>{entry.name}</Link>
-                            {entry.team && <span className="bls-podium-team">{entry.team}</span>}
+                            {entry.team && <span className="bls-podium-team"><TeamLogo name={entry.team} compact/>{entry.team}</span>}
                         </th>
                         <td>{entry.games<9 && "Provisional · "}{entry.games.toLocaleString()}</td>
                         <td>{formatValue(entry.value)}</td>

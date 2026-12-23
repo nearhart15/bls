@@ -156,7 +156,7 @@ export default function LeagueStandings({selectedTeam,selectedDivision,onTeam,st
             <header className="bb-division-controls">
                 {controls}
                 <h2 id={id + "-title"} aria-live="polite" aria-atomic="true">
-                    <strong>{selected.name} · #{selected.place}</strong> {gapText} · {points.format(selected.won)} points
+                    <strong><TeamLogo name={selected.name} compact/>{selected.name} · #{selected.place}</strong> {gapText} · {points.format(selected.won)} points
                 </h2>
                 <div className="bb-points-track" aria-hidden="true">
                     <span style={{transform: "scaleX(" + Math.max(0, selected.won / maxPoints) + ")"}}/>
@@ -178,7 +178,7 @@ export default function LeagueStandings({selectedTeam,selectedDivision,onTeam,st
             <div className="bls-standing-team">
                 <div aria-live="polite" aria-atomic="true">
                     <div className="bls-standing-rank"><span>#{selected.place}</span><span>{divisionName(division.name)}</span></div>
-                    <h3>{selected.name}</h3>
+                    <h3><TeamLogo name={selected.name}/>{selected.name}</h3>
                     <p className="bls-standing-gap">{gapText}</p>
                 </div>
                 <dl className="bls-standing-metrics">

@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {useEffect, useRef} from "react";
 import {ArrowDown, ChevronDown} from "react-bootstrap-icons";
 import {seasonBall} from "./season-ball";
@@ -95,7 +96,7 @@ export default function SeasonStory({name, team, average, games, highGame, highS
             </div>
             <div className="season-copy" aria-hidden="true">
                 <div className="season-chapter">
-                    <span>{team || "Season highlights"}</span>
+                    <span><TeamLogo name={team} compact/>{team || "Season highlights"}</span>
                     <strong className={name.length>12?"wide-name":""}>{name}</strong>
                     <p><b>{average}</b> average across {games} {games===1?"game":"games"}</p>
                 </div>

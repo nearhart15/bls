@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import { normalizeResultsDate } from "../../../data/utils/source-freshness";
 import { canonicalPlayerId } from "../../../data/player/api-identity";
 import PlayerScorecard from "./player-scorecard";
@@ -257,7 +258,7 @@ export const ApiPlayerDetail: FC<{ playerId: string }> = ({ playerId }) => {
       <PlayerScorecard
         name={p.name}
         source={"A.B.C. Data · " + (sheetDate ?? "current sheet")}
-        context={(a?.teamName ?? "Substitute") + " · " + (a?.leagueName ?? "Beer League")}
+        context={<><TeamLogo name={a?.teamName} compact/>{a?.teamName ?? "Substitute"} · {a?.leagueName ?? "Beer League"}</>}
         rivalryPath={buildRivalryPath("api", p.id)}
         recordsLabel="Season records · current sheet"
         records={[

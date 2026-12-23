@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {useCallback, useMemo} from "react";
 import {Alert, Card, Spinner, Table} from "react-bootstrap";
 import {Link} from "react-router";
@@ -31,7 +32,7 @@ export function SandbaggerLeaderboard({players, current}: {players: SandbaggerPl
                     return <tr key={p.apiPlayerId}>
                         <td>{rank}</td>
                         <th scope="row"><Link className="text-decoration-none" to={"/player/" + (p.framePlayer?.id ?? p.apiPlayerId)}>{p.name}</Link>
-                            <small className="d-block text-body-secondary fw-normal">{p.teamName} · {p.games} games</small>
+                            <small className="d-block text-body-secondary fw-normal"><TeamLogo name={p.teamName} compact/>{p.teamName} · {p.games} games</small>
                         </th>
                         <td className="text-end text-nowrap"><small className="d-block text-body-secondary">First 6: {average(row.firstAverage)}</small>
                             <small className="d-block">Rest: {average(row.laterAverage)}</small></td>

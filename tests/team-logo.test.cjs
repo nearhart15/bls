@@ -22,5 +22,8 @@ test('team marks recognize historical aliases and handle unfamiliar names', () =
     assert.equal(logo('Hookers & Bowl'), logo('Hookers Bowl'));
     assert.equal(logo('Gr8 Balls of Fir'), logo('Gr8 Balls of Fire'));
     assert.match(logo('New Team'), /data-letters="NT"/);
-    assert.equal(logo('Substitute'), '');
+    for (const label of ['Substitute', 'Vacant team', 'Absent team (7)', 'Opponent TBD',
+        'Team name unavailable (123)', 'Opponent to be determined']) {
+        assert.equal(logo(label), '');
+    }
 });

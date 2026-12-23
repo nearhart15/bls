@@ -1,6 +1,7 @@
 /*
  * News / shout-outs from last-game notes © 2026
  */
+import {TeamLogo} from "../team-logo";
 import {type FC, useCallback, useMemo} from "react";
 import {Link} from "react-router";
 import moment from "moment";
@@ -65,7 +66,7 @@ const LastGameNotesShoutOuts: FC = () => {
                     <CardTitle as="h6" className="mb-0"><Link className="bls-link" to={`/league/${item.leagueId}/${item.teamId}`}>{item.leagueName}</Link></CardTitle>
                     <Badge bg="secondary" pill>Week {item.week}</Badge>
                 </div>
-                <div className="fs-sm text-body-secondary mb-3">{item.teamName}{item.opponentName?` vs ${item.opponentName}`:""}</div>
+                <div className="fs-sm text-body-secondary mb-3"><TeamLogo name={item.teamName} compact/>{item.teamName}{item.opponentName && <> vs <TeamLogo name={item.opponentName} compact/>{item.opponentName}</>}</div>
                 <div className="d-grid gap-2">{item.notes.map((note,i)=><NoteBlock note={note} key={`${idx}-${i}`}/>)}</div>
             </div>
         </div>

@@ -1,3 +1,4 @@
+import {TeamLogo} from "../team-logo";
 import {type FC, useId, useLayoutEffect, useRef, useState} from "react";
 import moment from "moment";
 import {Badge, Card, CardBody, CardHeader, Stack, Table} from "react-bootstrap";
@@ -23,7 +24,7 @@ const MatchupTypeConversion = new Map<MatchupType, string>([
 
 interface TeamNameInfoProps { teamNumber?: number; name?: string; enteringPosition?: string; }
 const TeamNameInfo: FC<TeamNameInfoProps> = ({teamNumber, name, enteringPosition}) => <>
-    <span>{teamNumber != null && teamNumber > 0 && <>#{teamNumber} </>}{name}&nbsp;{isNonEmptyString(enteringPosition) && <small> [ {enteringPosition} ]</small>}</span>
+    <span><TeamLogo name={name} compact/>{teamNumber != null && teamNumber > 0 && <>#{teamNumber} </>}{name}&nbsp;{isNonEmptyString(enteringPosition) && <small> [ {enteringPosition} ]</small>}</span>
 </>;
 
 interface GameSummaryAndPointsProps { teamNumber?: number; teamScore?: TeamScore; isBlindOrAbsent?: boolean; matchupGames?: number; currentBreakpoint?: Breakpoint; }

@@ -16,6 +16,12 @@
         color: #151829;
     }
     &[data-letters="100"]::before { font-size: .73rem; }
+    &.team-logo-small {
+        width: 1.35rem;
+        height: 1.35rem;
+        margin-inline-end: .25rem;
+        &[data-letters]::before { font-size: .62rem; }
+    }
 }
 
 .bb-division-table tbody button:has(.team-logo) {
