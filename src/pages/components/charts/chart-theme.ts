@@ -260,3 +260,10 @@ export function datetimeAxis(theme: ThemeMode, design?: Design): ApexOptions["xa
             },
         };
 }
+
+/** Keep SVG and CSS series identical, with extra contrast for small labels. */
+export function comparisonColors(theme: ThemeMode, design: Design) {
+    if (design === "classic") return theme === "dark" ? ["#8dbfff", "#84d9ae"] : ["#205eaa", "#12654a"];
+    if (design === "cardinal" && theme === "dark") return ["#ff9299", "#bccbe1"];
+    return chartPalette(theme, design).series.slice(0, 2);
+}

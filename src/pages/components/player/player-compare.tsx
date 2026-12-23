@@ -31,7 +31,7 @@ import {useCachedFetcher} from "../cache/data-loader";
 import Loader from "../loader";
 import ErrorDisplay from "../error-display";
 import {useTheme} from "../theme";
-import {chartPalette} from "../charts/chart-theme";
+import {chartPalette, comparisonColors} from "../charts/chart-theme";
 
 const numberFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 1});
 const intFormat = Intl.NumberFormat("en-US", {style: "decimal", maximumFractionDigits: 0});
@@ -150,7 +150,7 @@ const DualRadar: FC<{bagA: StatBag; bagB: StatBag; nameA: string; nameB: string}
         chart: {type: "radar", background: "transparent", toolbar: {show: false}, fontFamily: "Inter, sans-serif"},
         theme: {mode: theme},
         // Match the two player labels in the comparison cards.
-        colors: design === "classic" ? [COLOR_A, COLOR_B] : palette.isDark ? ["#ff6488", "#00d4ff"] : ["#c91843", "#00788c"],
+        colors: comparisonColors(theme, design),
         fill: {opacity: 0.18},
         stroke: {width: 2},
         markers: {size: 3, strokeWidth: 0},
@@ -182,8 +182,8 @@ const CareerPair: FC<{idA: string; idB: string; children: (a: StatBag | null, b:
 );
 
 const PlayerCard: FC<{side: "a" | "b"; name: string; bag: StatBag}> = ({side, name, bag}) => (
-    <ComparisonCard side={side} badge={<>{bag.average != null ? numberFormat.format(bag.average) : "—"}</>} name={name}
-        metadata={<><span>{bag.games != null ? intFormat.format(bag.games) + " games" : "—"}</span><span>{bag.highGame != null ? "HG " + intFormat.format(bag.highGame) : ""}</span></>}>{null}</ComparisonCard>
+    <ComparisonCard side={side} badge={side.toUpperCase()} name={name}
+        metadata={<><span>{bag.games != null ? intFormat.format(bag.games) + " games" : "—"}</span></>}>{null}</ComparisonCard>
 );
 
 const StatColumn: FC<{title: string; stats: StatDef[]; bagA: StatBag; bagB: StatBag}> = ({title, stats, bagA, bagB}) => (
@@ -261,9 +261,10 @@ const PlayerCompare: FC = () => {
         }
         return (
             <>
-                <div className="bls-fifa-heads mb-3">
+
+<div className="bls-fifa-heads mb-3">
                     <PlayerCard side="a" name={nameA} bag={bagA}/>
-                    <div className="bls-fifa-vs"><span>VS</span><Badge pill style={{background: scoreA >= scoreB ? COLOR_A : COLOR_B, color: "#fff"}}>{scoreA}–{scoreB}</Badge></div>
+                    <div className="bls-fifa-vs"><span>VS</span><Badge pill bg="" style={{backgroundColor: scoreA >= scoreB ? COLOR_A : COLOR_B, color: "var(--bls-compare-ink)"}}>{scoreA}–{scoreB}</Badge></div>
                     <PlayerCard side="b" name={nameB} bag={bagB}/>
                 </div>
                 <ComparisonTabs<TabId> active={tab} onChange={setTab} tabs={[["scoring","Scoring"],["conversion","Conversion"],["volume","Volume"]]}/>
@@ -271,9 +272,9 @@ const PlayerCompare: FC = () => {
                     <Col lg={8}>
                         <Card className="bls-profile-card bls-fifa-panel">
                             <CardBody>
-                                {tab === "scoring" && <StatColumn title="Match scoring" stats={SCORING} bagA={bagA} bagB={bagB} />}
+                                {tab === "scoring" && <StatColumn title="Match scoring" stats={SCORING.filter(metric=>metric.key!=="average")} bagA={bagA} bagB={bagB} />}
                                 {tab === "conversion" && <StatColumn title="Conversion & spare game" stats={CONVERSION} bagA={bagA} bagB={bagB} />}
-                                {tab === "volume" && <StatColumn title="Workload & honor scores" stats={VOLUME} bagA={bagA} bagB={bagB} />}
+                                {tab === "volume" && <StatColumn title="Workload & honor scores" stats={VOLUME.filter(metric=>metric.key!=="games")} bagA={bagA} bagB={bagB} />}
                             </CardBody>
                         </Card>
                     </Col>

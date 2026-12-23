@@ -123,7 +123,7 @@ const Layout :FC = () => {
                     <PageErrorBoundary page={location.key + displayedSource}>
                         {/* Reveal the route and its animated header in the same paint. */}
                         <Suspense fallback={<Loader/>}>
-                            {location.pathname !== "/" && <PageScene path={location.pathname}/>}
+                            {location.pathname === "/player/handicap" && <PageScene path={location.pathname}/>}
                             <Suspense fallback={null}><DataQualityNotice/></Suspense>
                             <BowlerSelectionContext.Provider value={id=>{selectBowler({id,source,entry:location.key});}}>
                                 <Outlet context={motion}/>

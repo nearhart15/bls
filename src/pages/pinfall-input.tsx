@@ -1,3 +1,4 @@
+import '../sass/night.scss';
 import { useMyPlayer } from "./components/my-player";
 import "../sass/pinfall.scss";
 import { useEffect,useMemo,useRef,useState,type ChangeEvent,type PointerEvent,type SyntheticEvent } from "react";
@@ -298,7 +299,7 @@ export default function PinfallInput() {
         <Card className="bls-profile-card"><CardBody>
             <h2 className="h5">Scorekeepers</h2>
             <p>Review games on this device, then download a file for the league owner. No sign-in is required.</p>
-            {availability&&<><p role="status">{availability}</p><p>Entry opens when a qualifying league publishes scores for a tracked team.</p>
+            {availability&&<><div className="night-stage compact" role="status"><h2>{availability}</h2></div><p>Entry opens when a qualifying league publishes scores for a tracked team.</p>
             <Button className="me-2" variant="outline-secondary" disabled={availability.startsWith("Checking")} onClick={()=>{status("Checking league availability…");retry(n=>n+1);}}>Check again</Button></>}<Button onClick={() => { setPassword(""); setExportOnly(true); }} disabled={checking||Boolean(availability)}>Enter scores</Button>
             <details className="mt-4"><summary>Repository owner · review and publish</summary>
             <p className="mt-2">Use your own GitHub token only. Never share it with scorekeepers.</p>

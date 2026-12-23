@@ -48,7 +48,8 @@ test('studio starts with saved bowler and nearest rival; suggestions, pickers an
  const suggestion=view.container.querySelector('[aria-label="Compare Nick with Zara"]');
  await view.click(suggestion);
  assert.equal(view.board(),'Nick vs Zara');
- assert.equal(suggestion.getAttribute('aria-pressed'),'true');
+ assert.equal(view.container.querySelector('[aria-label="Compare Nick with Zara"]'),null);
+ assert.ok(view.container.querySelector('[aria-label="Compare Nick with Amy"]'));
  await view.change('Your bowler','lee');
  assert.equal(view.board(),'Lee vs Amy');
  await view.change('The challenger','zara');

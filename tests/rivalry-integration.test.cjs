@@ -41,10 +41,10 @@ test('frame comparison immediately uses latest season and excludes prior-season-
  const view=await fixture(t,'/player/compare');
  assert.equal(view.container.querySelector('#rivalry-season').value,current);
  assert.deepEqual([...view.container.querySelectorAll('.bls-fifa-pcard-name')].map(el=>el.textContent),['Nick','Amy']);
- assert.equal(view.container.querySelector('.bls-fifa-pcard-a .bls-fifa-pcard-badge').textContent,'200');
+ assert.equal(view.container.querySelector('.bls-average-row strong').textContent,'200');
  assert.equal(view.container.querySelector('[aria-label="Compare Nick with Lee"]'),null);
  await view.change('rivalry-season',old);
- assert.equal(view.container.querySelector('.bls-fifa-pcard-a .bls-fifa-pcard-badge').textContent,'100');
+ assert.equal(view.container.querySelector('.bls-average-row strong').textContent,'100');
  assert.ok(view.container.querySelector('[aria-label="Compare Nick with Lee"]'));
  assert.equal(new URLSearchParams(view.container.querySelector('#location').textContent).get('season'),old);
 });
@@ -52,7 +52,7 @@ test('frame shared links restore player order and exact historical season',async
  const view=await fixture(t,'/player/compare?source=frame&a=amy&b=nick&mode=season&season=2025+-+26');
  assert.equal(view.container.querySelector('#rivalry-season').value,old);
  assert.deepEqual([...view.container.querySelectorAll('.bls-fifa-pcard-name')].map(el=>el.textContent),['Amy','Nick']);
- assert.equal(view.container.querySelector('.bls-fifa-pcard-a .bls-fifa-pcard-badge').textContent,'220');
+ assert.equal(view.container.querySelector('.bls-average-row strong').textContent,'220');
 });
 test('shared API matchup chooses API view even when saved global source is frame',async t=>{
  const view=await fixture(t,'/player/compare?source=api&a=api-kim&b=api-jo',true);

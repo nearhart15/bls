@@ -62,9 +62,9 @@ test('the player scorecard switches sessions and games without filling in unavai
     const select = container.querySelector('select');
     assert.equal(select.options.length, 2);
     assert.match(select.options[0].text, /Sep 20, 2026 · Sunday · Week 3 · Team A/);
-    assert.equal(container.querySelectorAll('.bb-frame-cell').length, 30);
+    assert.equal(container.querySelectorAll('.bb-frame-cell').length, 10);
     assert.match(container.querySelector('.bb-frame-summary').textContent, /Series 548/);
-    const buttons = () => container.querySelectorAll('.bb-game-picker button');
+    const buttons = () => container.querySelectorAll('.bb-game-picker button, .night-plot button');
     await act(async () => container.querySelector('.bb-frame-controls button').click());
     assert.equal(buttons()[1].getAttribute('aria-pressed'), 'true');
     await act(async () => buttons()[2].click());
@@ -97,5 +97,6 @@ test('BinBin score-only nights remain selectable without inventing frames or cou
     assert.match(container.querySelector('.bb-frame-summary').textContent, /Frame details unavailable.*Series 579/);
     assert.equal(container.querySelectorAll('.bb-frame-cell').length, 0);
     await act(async () => container.querySelector('.bb-frame-controls button').click());
-    assert.match(container.querySelector('.bb-frame-controls').textContent, /Game 2 of 3 · 192/);
+    assert.equal(container.querySelector('.night-plot button[aria-pressed="true"]').textContent,'192');
+    assert.equal(container.querySelector('.bb-frame-heading').textContent,'Game 2');
 });

@@ -30,7 +30,7 @@ export default function ThemeSelector({motion, chooseMotion}: ReturnType<typeof 
                             <input className="visually-hidden" type="radio" name="bls-design" value={id}
                                 checked={design === id} onChange={() => { chooseDesign(id); }}/>
                             <span className={"bls-swatch bls-swatch-" + id} aria-hidden="true"/>
-                            {designs[id]}
+                            <span className="night-mini" data-skin={id} aria-hidden="true"><i/><i/><i/></span>{designs[id]}
                             {design === id && <Check2 size={18} aria-hidden="true"/>}
                         </label>
                     ))}

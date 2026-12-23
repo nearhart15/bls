@@ -108,7 +108,7 @@ test("Stat Lab starts on the latest season, keeps career available and omits gam
     ),
   );
   const average = () =>
-    document.querySelectorAll(".kpis strong")[1].textContent;
+    document.querySelector(".night-stage strong").textContent;
   assert.equal(document.querySelector('[aria-label="Season"]').value, "2026");
   assert.equal(average(), "200.0");
   assert.doesNotMatch(document.body.textContent, /replay|open game/i);

@@ -81,7 +81,7 @@ const LeagueTeamDetails : FC<LeagueTeamDetailsProps> = ({leagueOngoing, leagueDe
     return <>
         {leagueDetailsLoading && <Loader/>}
         {teamDetails && <>
-            {ended && <p className="small text-body-secondary">A.B.C. finished this season in Week {sheet?.league?.week}. BinBin frame results may still be pending.</p>}
+            {ended && <p className="small text-body-secondary">A.B.C. finished this season in Week {sheet?.league?.week}. </p>}
             <TeamMatchNight key={teamDetails.id} team={teamDetails} league={leagueDetails} leagueOngoing={leagueOngoing}>
                 <TeamStatGraph teamPosScores={buildTeamPositionScoreData(teamDetails)}/>
             </TeamMatchNight>

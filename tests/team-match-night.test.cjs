@@ -42,7 +42,7 @@ test('team briefing shows recorded points without displaying pin totals', t => {
     dom = render(props);
     try {
         const result = dom.window.document.querySelector('.bls-match-night-result');
-        assert.match(result.textContent, /0 \/ 0Points won \/ lost/);
+        assert.equal(dom.window.document.querySelector('.night-versus strong').textContent, '0–0');
         assert.doesNotMatch(result.textContent, /Points not yet available/);
         assert.doesNotMatch(result.textContent, /Credited scratch|With handicap/);
     } finally { dom.window.close(); }

@@ -1,3 +1,4 @@
+import {comparisonColors} from "./charts/chart-theme";
 import {createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FC, type PropsWithChildren} from "react";
 import {readStorage, writeStorage} from "./safe-storage";
 
@@ -59,6 +60,10 @@ export const ThemeProvider: FC<PropsWithChildren> = ({children}) => {
         root.dataset.design = design;
         root.dataset.bsTheme = theme;
         root.style.colorScheme = theme;
+        const [a, b] = comparisonColors(theme, design);
+        root.style.setProperty("--bls-compare-a", a);
+        root.style.setProperty("--bls-compare-b", b);
+        root.style.setProperty("--bls-compare-ink", theme === "dark" ? "#101215" : "#fff");
         const background = window.getComputedStyle(root).getPropertyValue("--bls-page-bg").trim();
         if (background) document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
             meta.setAttribute("content", background);

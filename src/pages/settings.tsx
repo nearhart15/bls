@@ -1,3 +1,4 @@
+import '../sass/night.scss';
 import {useOutletContext} from "react-router";
 import {useDataSource} from "./components/data-source";
 import {PanelSettings} from "./components/home/home-layout";

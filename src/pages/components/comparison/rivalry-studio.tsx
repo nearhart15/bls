@@ -59,7 +59,7 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
         <header className="bls-rivalry-header">
             <div><span className="bls-rivalry-kicker"><LightningChargeFill aria-hidden="true"/> Head to head, without the guesswork</span>
                 <h1 id={fieldId + "-title"}>Rivalry Studio<span aria-hidden="true">.</span></h1>
-                <p>Pick a bowler. Find a rival. Let the numbers talk.</p></div>
+</div>
             <span className="bls-rivalry-source">{source === "api" ? "A.B.C. Data" : "BinBin Data"}<small>{scopeLabel}</small></span>
         </header>
         <div className="bls-rivalry-pickers">
@@ -68,9 +68,8 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
             {picker("b")}
         </div>
         {matchup.selectionAdjusted && <p className="bls-rivalry-method" role="status">Some linked bowlers are unavailable in this scope. Showing an available matchup.</p>}
-        {a && suggestions.length > 0 ? <div className="bls-rivalry-suggestions">
-            <div className="bls-rivalry-section-heading"><h2>Close averages. Good company.</h2><p>Suggested rivals for {a.name}, using the same scope.</p></div>
-            <div className="bls-rivalry-options">{suggestions.map(rival => <button type="button" key={rival.id} aria-label={"Compare " + a.name + " with " + rival.name}
+        {a && suggestions.length>0 && suggestions.every(r=>r.id===b?.id) ? null : a && suggestions.length > 0 ? <details className="bls-rivalry-suggestions clean-detail"><summary>Other close rivals</summary>
+            <div className="bls-rivalry-options">{suggestions.filter(rival=>rival.id!==b?.id).map(rival => <button type="button" key={rival.id} aria-label={"Compare " + a.name + " with " + rival.name}
                 aria-pressed={b?.id === rival.id} className="bls-rivalry-option" onClick={() => { choose("b", rival.id); }}>
                 <span className="bls-rivalry-rival-name">{rival.name}<ArrowRight aria-hidden="true"/></span>
                 <span className="bls-rivalry-team"><TeamLogo name={rival.teamName} compact/>{rival.teamName || "League bowler"}</span>
@@ -78,10 +77,10 @@ export default function RivalryStudio({source, scopeLabel, rows, matchup}: {
                 <span className="bls-rivalry-gap">{numberFormat.format(rival.gap)} pins apart <span>· {rival.games} games</span></span>
             </button>)}</div>
             <p className="bls-rivalry-method">Based on recorded averages, not a prediction. Game counts show the sample behind each number.</p>
-        </div> : <p className="bls-rivalry-method" role="status">{a ? rows.filter(row => row.games > 0).length < 2 ? "A comparison needs two bowlers with recorded games in this scope." : "Not enough recorded averages to suggest a rival in this scope. You can still choose another bowler." : source === "api" ? "The current league sheet has no bowlers with recorded games yet." : "No recorded games in this scope yet. Choose another season or league below."}</p>}
+        </details> : <p className="bls-rivalry-method" role="status">{a ? rows.filter(row => row.games > 0).length < 2 ? "A comparison needs two bowlers with recorded games in this scope." : "Not enough recorded averages to suggest a rival in this scope. You can still choose another bowler." : source === "api" ? "The current league sheet has no bowlers with recorded games yet." : "No recorded games in this scope yet. Choose another season or league below."}</p>}
         {a && b && <AverageComparison a={a} b={b}/>}
         {a && b && <div className="bls-rivalry-share">
-            <p><strong>{a.name} <span>vs.</span> {b.name}</strong><small>Your detailed comparison is ready below.</small></p>
+
             <button type="button" onClick={() => { void copyLink(); }}>{currentCopy === "copied" ? <Check2 aria-hidden="true"/> : <Copy aria-hidden="true"/>}{currentCopy === "copied" ? "Link copied" : "Copy matchup link"}</button>
             {currentCopy === "manual" && <div className="bls-rivalry-manual-link"><label htmlFor={fieldId + "-link"}>Select and copy the matchup link below.</label><input ref={linkInput} id={fieldId + "-link"} aria-label="Matchup link" readOnly value={shareUrl} onFocus={() => { linkInput.current?.select(); }}/></div>}
             <span className="visually-hidden" role="status">{currentCopy === "copied" ? "Link copied" : currentCopy === "manual" ? "Select and copy the matchup link below." : ""}</span>

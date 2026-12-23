@@ -329,6 +329,8 @@ export const ApiPlayerDetail: FC<{ playerId: string }> = ({ playerId }) => {
           bowlers.
         </details>
       )}
+      <details className="clean-detail" open={timeframe!=="this-season" && !!historical}>
+      <summary>Detailed statistics and league benchmarks</summary>
       <Row className="g-3 mb-3">
         {detailMetrics.map((metric) => {
           const raw = scopedMetricValue(p, metric, timeframe, historicalSummary);
@@ -384,7 +386,7 @@ export const ApiPlayerDetail: FC<{ playerId: string }> = ({ playerId }) => {
             </Col>
           );
         })}
-      </Row>
+      </Row></details>
     </div>
   );
 };

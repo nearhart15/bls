@@ -57,7 +57,7 @@ const CompareBar: FC<{metric: Metric; playerA: PlayerListEntry; playerB: PlayerL
     return <ComparisonBar label={metric.label} valueA={metric.get(playerA)} valueB={metric.get(playerB)} lowerIsBetter={metric.lowerIsBetter} format={value=>display(value,metric.integer)}/>;
 };
 const PlayerCard: FC<{side: "a" | "b"; player: PlayerListEntry}> = ({side, player}) => (
-    <ComparisonCard side={side} badge={<>{display(player.average)}</>} name={player.name}
+    <ComparisonCard side={side} badge={side.toUpperCase()} name={player.name}
         metadata={<><span><TeamLogo name={teamName(player)} compact/>{teamName(player)}</span><span>{integerFormat.format(player.games)} season games</span></>}>{null}</ComparisonCard>
 );
 
@@ -96,7 +96,7 @@ const ApiPlayerCompare: FC = () => {
                                     const info = apiStats(p);
                                     return <div key={p.id} className="small mb-1">{p.name} · {info?.verifiedGames ?? 0} of {p.games} games verified</div>;
                                 })}
-                                {activeMetrics.map(metric => <CompareBar key={metric.key} metric={metric} playerA={playerA} playerB={playerB} />)}
+                                {activeMetrics.filter(metric=>metric.key!=="games"&&metric.key!=="average").map(metric => <CompareBar key={metric.key} metric={metric} playerA={playerA} playerB={playerB} />)}
                             </div>
                         </CardBody>
                     </Card>}

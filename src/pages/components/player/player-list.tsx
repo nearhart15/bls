@@ -359,8 +359,6 @@ const PlayerList: FC<PlayerListProps> = ({
                                     />}
                                 </div>
                                 <details><summary>Avg {p.average!=null?numberFormat.format(p.average):"—"} · {p.games} games · Details</summary><div className="bls-player-card-grid">
-                                    <div className="bls-player-card-stat"><strong>{p.average != null ? numberFormat.format(p.average) : "—"}</strong><span>Avg</span></div>
-                                    <div className="bls-player-card-stat"><strong>{p.games || "—"}</strong><span>Games</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.pinfall || "—"}</strong><span>Pins</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.highGame || "—"}</strong><span>High gm</span></div>
                                     <div className="bls-player-card-stat"><strong>{p.highSeries || "—"}</strong><span>High ser</span></div>

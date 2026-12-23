@@ -1,6 +1,7 @@
+import {PairBars} from "../components/comparison/comparison-ui"
 import { type Game, avg, sd, fmt, series, sum, unique } from "./model";
 
-import { type Data, colors } from "./chart-data";
+import { type Data } from "./chart-data";
 
 export function Duel({ a, b, rival }: Data) {
   const dates = unique(a.map((g) => g.date)).filter((d) => b.some((g) => g.date === d));
@@ -23,19 +24,10 @@ export function Duel({ a, b, rival }: Data) {
         {a[0].name} vs {rival} · {dates.length} shared dates
       </p>
       {["Average", "High game", "High series", "Spread σ", "Shared avg", "Pinfall"].map((m, i) => {
-        const w = (v: number) =>
-          Number.isFinite(v) ? (100 * v) / Math.max(1, ...[l[i], r[i]].filter(Number.isFinite)) + "%" : "0%";
         return (
-          <div key={m} className="duel">
-            <strong>{fmt(l[i])}</strong>
-            <div className="track">
-              <i style={{ width: w(l[i]), marginLeft: "auto" }} />
-            </div>
-            {m}
-            <div className="track">
-              <i style={{ width: w(r[i]), background: colors[1] }} />
-            </div>
-            <strong>{fmt(r[i])}</strong>
+ <div key={m} className="py-2">
+ <div className="d-flex justify-content-between"><strong>A {fmt(l[i])}</strong>{m} · pins<strong>B {fmt(r[i])}</strong></div>
+ <PairBars a={l[i]} b={r[i]} lower={i===3}/>
           </div>
         );
       })}

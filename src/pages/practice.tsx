@@ -1,3 +1,4 @@
+import '../sass/night.scss';
 import {canonicalPlayerId} from "../data/player/api-identity";
 import {useDataSource} from "./components/data-source";
 import {useMyPlayer} from "./components/my-player";
@@ -40,7 +41,7 @@ export default function Practice() {
     const [date, setDate] = useState(today);
     const [playerQuery,searchPlayers]=useState("");
     const [method, setMethod] = useState<"frames" | "photo">("frames");
-    const [frameMarks, setFrameMarks] = useState(() => Array<string>(10).fill(""));
+    const [focusFrame,focus]=useState(0); const [frameMarks, setFrameMarks] = useState(() => Array<string>(10).fill(""));
     const [photo, setPhoto] = useState<File | null>(null);
     const previewRef = useRef<HTMLCanvasElement>(null);
     const bitmapRef = useRef<ImageBitmap | null>(null);
@@ -193,7 +194,7 @@ export default function Practice() {
                 </div>}
                 <div className="mt-3">
                     <p className="small text-body-secondary mb-2">{method === "photo" ? "Review and correct every frame read from the photo before saving. " : ""}Use X for a strike, / for a spare, - for a miss, and digits for pins. Example: X, 9/, 72. Enter bonus balls in frame 10.</p>
-                    <div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} className="position-relative" controlId={`practice-frame-${index}`}><Form.Label>Frame <span>{index + 1}</span></Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} value={mark}
+                    <div className="night-nav"><b>Frame {focusFrame+1}</b>{['X','9/','8/','--',''].map(v=><button type="button" key={v} onClick={()=>{setFrameMarks(prev=>prev.map((m,i)=>i===focusFrame?v:m));setCommitted(prev=>Object.assign([...prev],{[focusFrame]:''}));document.getElementById('practice-frame-'+focusFrame)?.focus()}}>{v||'Clear'}</button>)}</div><div className="bls-practice-frames">{frameMarks.map((mark, index) => <Form.Group key={index} className="position-relative" controlId={`practice-frame-${index}`}><Form.Label>Frame <span>{index + 1}</span></Form.Label><Form.Control type="text" autoCapitalize="characters" autoComplete="off" maxLength={index === 9 ? 6 : 4} onFocus={()=>{ focus(index); }} value={mark}
                         onBlur={event => { commitFrame(index, event.currentTarget); }}
                         isValid={Boolean(mark && committed[index] === mark)} isInvalid={committed[index] === "invalid"}
                         onChange={event => {
@@ -209,7 +210,7 @@ export default function Practice() {
                 {message && <Alert variant={message.startsWith("Practice game saved") ? "success" : message.startsWith("Review all") ? "info" : "danger"} className="mt-3" role="status">{message.startsWith("Practice game saved") && <span aria-hidden="true">✓ </span>}{message}</Alert>}
                 <div className="d-flex flex-wrap align-items-center gap-3 mt-3"><small>Saved only in this browser.</small>
                 {(!selectedPlayer||playerId.startsWith("api-unresolved-"))&&<span role="status">Choose a uniquely identified player.</span>}
-                {!frameResult&&<button type="button" className="btn btn-link" onClick={()=>{document.getElementById("practice-frame-"+(preview.settled+preview.pending))?.focus();}}>Check frame {preview.settled+preview.pending+1} · {10-preview.settled-preview.pending} remaining</button>}
+                {!frameResult&&<button type="button" className="btn btn-link" onClick={()=>{document.getElementById("practice-frame-"+(preview.settled+preview.pending))?.focus();}}>Go to first unfinished frame</button>}
                 <Button type="submit" disabled={saving || reading || isLoading||!selectedPlayer||!frameResult||playerId.startsWith("api-unresolved-")}>{saving ? "Saving…" : "Save game"}</Button>{selectedPlayer && <button type="button" className="btn btn-link" onClick={() => { document.getElementById("practice-history")?.scrollIntoView(); }}>View {selectedPlayer.name}&apos;s practice history</button>}</div>
             </Form>
         </CardBody></Card>

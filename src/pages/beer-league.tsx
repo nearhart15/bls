@@ -94,7 +94,7 @@ const BeerLeague:FC=()=>{
  return <div className="bls-beer-league">
   <header className="bb-sheet-heading">
    <div>
-    <p>{data.league?.name ?? "Beer League"}{data.league?.week != null && <> <span aria-hidden="true"> / </span> Week {data.league.week}{data.league.totalWeeks ? ` of ${data.league.totalWeeks}` : ""}</>}</p>
+    <p>{data.league?.name ?? "Beer League"} · {data.standings.length} teams{data.league?.week != null && <> <span aria-hidden="true"> / </span> Week {data.league.week}{data.league.totalWeeks ? ` of ${data.league.totalWeeks}` : ""}</>}</p>
     <h1>{activeTab === "overview" ? "Division standings" : activeTab === "teams" ? "Team rosters" : activeTab === "players" ? "League players" : "League leaders"}</h1>
     <div className="bb-sheet-source">
      {sourcePdf ? <a href={sourcePdf} target="_blank" rel="noopener noreferrer">A.B.C. league sheet <span aria-hidden="true">↗</span></a> : "A.B.C. league sheet"}

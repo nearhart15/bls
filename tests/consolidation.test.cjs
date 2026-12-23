@@ -68,11 +68,11 @@ test('comparison bars handle lower-is-better, zero, ties and missing values cons
     const {ComparisonBar} = load('src/pages/components/comparison/comparison-ui.tsx');
     const render = props => renderToStaticMarkup(React.createElement(ComparisonBar, {label:'Score',format:value=>String(value),...props}));
     const low = render({valueA:20,valueB:80,lowerIsBetter:true});
-    assert.match(low,/width:80%/);
+    assert.match(low,/scaleX\(0\.25\)/);
     assert.match(low,/bls-fifa-val is-lead/);
-    assert.match(render({valueA:0,valueB:20,lowerIsBetter:true}),/width:100%/);
-    assert.match(render({valueA:null,valueB:20}),/width:50%/);
-    assert.match(render({valueA:20,valueB:20}),/width:50%/);
+    assert.match(render({valueA:0,valueB:20,lowerIsBetter:true}),/scaleX\(0\).*scaleX\(1\)/);
+    assert.match(render({valueA:null,valueB:20}),/Comparison unavailable/);
+    assert.match(render({valueA:20,valueB:20}),/scaleX\(1\).*scaleX\(1\).*Tie/);
 });
 
 

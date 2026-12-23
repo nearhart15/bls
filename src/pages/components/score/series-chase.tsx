@@ -30,12 +30,10 @@ export default function SeriesChase() {
         <header className="bls-chase-header">
             <span className="bls-chase-kicker"><LightningChargeFill aria-hidden="true"/> A plan for league night</span>
             <h1 id={id + "-title"}>Series Chase<span>.</span></h1>
-            <p>Three games. One target. Make the next game count.</p>
             <span className="bls-chase-scope">3-game scratch series</span>
         </header>
         <div className="bls-chase-workspace">
             <div className="bls-chase-inputs">
-                {result && isPace && <strong className="sticky-top bg-body py-2 d-block" aria-live="polite">{result.remaining===1?"Game 3 needs "+mainValue+" · "+result.total+" recorded":mainValue+" per game · "+result.pinsNeeded+" pins left"}</strong>}
                 <fieldset className="bls-chase-targets">
                     <legend>What are you chasing?</legend>
                     <div className="bls-chase-presets">{TARGETS.map(value => <button key={value} type="button" aria-pressed={target === String(value)} onClick={() => { setTarget(String(value)); }}>{value}</button>)}</div>
@@ -60,7 +58,7 @@ export default function SeriesChase() {
                 <button className="bls-chase-reset" type="button" onClick={() => { setGames(["", "", ""]); }}><ArrowClockwise aria-hidden="true"/> Reset scores</button>
             </div>
             <aside className="bls-chase-result" data-status={plan.status} aria-label="Series plan" aria-live="polite" aria-atomic="true">
-                <div className="bls-chase-result-top"><span><Bullseye aria-hidden="true"/> Your path to {result?.target ?? "the target"}</span><span>{result ? result.completed + " / 3 complete" : "3 games"}</span></div>
+                <div className="bls-chase-result-top"><span><Bullseye aria-hidden="true"/> Series progress</span><span>{result ? result.completed + " / 3 complete" : "3 games"}</span></div>
                 <div className="bls-chase-readout">
                     <span ref={accent} aria-hidden="true" className="bb-confirm"/>
                     <span className="bls-chase-status">{result?.status === "secured" && <Check2Circle aria-hidden="true"/>}{statusLabel}</span>
@@ -68,17 +66,16 @@ export default function SeriesChase() {
                     <span className="bls-chase-unit">{!result ? "Fix the highlighted inputs to continue." : isPace ? result.remaining === 1 ? "pins in Game 3" : result.completed === 0 ? "average per game" : "average per remaining game" : result.status === "out-of-reach" ? "maximum possible series" : "scratch pins recorded"}</span>
                 </div>
                 {result ? <>
-                    {(!isPace||result.remaining!==1)&&<p className="bls-chase-explanation">{result.status === "secured" ? "You reached at least " + result.target + ". " + (result.remaining ? "Every next pin builds on it." : "That target is in the books.")
+                    {(!isPace||result.completed===1)&&<p className="bls-chase-explanation">{result.status === "secured" ? "You reached at least " + result.target + ". " + (result.remaining ? "Every next pin builds on it." : "That target is in the books.")
                         : result.status === "missed" ? "You finished " + result.pinsNeeded + " pins short of " + result.target + ". Start a new chase whenever you’re ready."
                         : result.status === "out-of-reach" ? "The " + result.target + " target is beyond this series’ current maximum. There’s still a finish to chase."
-                        : result.pinsNeeded + " more pins across " + result.remaining + (result.remaining === 1 ? " game" : " games") + " to reach at least " + result.target + "."}</p>}
+                        : result.pinsNeeded + " more pins across the last two games."}</p>}
                     <div className="bls-chase-progress-label"><span>{result.total} recorded</span><span>{result.target} target</span></div>
                     <progress max={result.target} value={Math.min(result.total, result.target)} aria-label="Progress toward series target">{Math.round(result.progress)}%</progress>
-                    {isPace && result.remaining>1 && <div className="bls-chase-finish">
-                        <h2>One way to get there</h2>
+                    {isPace && result.remaining>1 && <details className="bls-chase-finish clean-detail">
+                        <summary>Example finish</summary>
                         <ol>{result.finish.map((score, index) => <li key={index}><span>Game {result.completed + index + 1}</span><strong>{score}</strong></li>)}</ol>
-                        <p>Any combination totaling at least {result.pinsNeeded} more pins works.</p>
-                    </div>}
+                    </details>}
                     <details><summary>Series ceiling and minimum next game</summary><dl className="bls-chase-facts">
                         <div><dt>Possible series ceiling</dt><dd>{result.ceiling}</dd></div>
                         {result.minNext != null && result.remaining > 1 ? <div><dt>Minimum next game to stay in reach</dt><dd>{result.minNext}</dd></div> : <div><dt>Games completed</dt><dd>{result.completed}<small> / 3</small></dd></div>}

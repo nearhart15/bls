@@ -1,3 +1,4 @@
+import '../sass/night.scss';
 /*
  * Copyright (c) 2025. Bindul Bhowmik
  *

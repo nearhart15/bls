@@ -1,3 +1,6 @@
+import '../../sass/night.scss';
+import {FrameStrip} from "../components/league/frame-data"
+import {Trend} from "../night";
 import { useStudioRange } from "./use-studio-range";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useTheme } from "../components/theme";
@@ -99,7 +102,7 @@ function Dashboard({
   const rivalMatches = people.filter(
     ([k, n]) => k !== id && n.toLowerCase().includes(rivalQuery.trim().toLowerCase()),
   );
-  const [against, compare] = useState(""),
+  const [dot,pick]=useState(-1); const [against, compare] = useState(""),
     [tab, view] = useState(tabs[0]);
   const {
     params,
@@ -139,7 +142,7 @@ function Dashboard({
   );
   return (
     <section className="studio" aria-label="Stat Lab" style={palette}>
-      <header>
+      <div className="night-nav"><b>{range}</b><select aria-label="Stat Lab view" value={tab} onChange={e=>{ go(e.target.value); }}>{tabs.filter(t=>t!=="Frames"||!archive).map(t=><option key={t}>{t}</option>)}</select></div>{tab==="Overview"&&a.length>0&&<div className="night-stage compact"><div className="night-kicker">Scoring trend</div><strong>{frames.length?stats.strike.toFixed(1)+'%':avg(a).toFixed(1)}</strong>{frames.length?' first-ball strikes':' average'}<Trend scores={a.slice(-15).map(g=>g.score)} select={pick} active={dot}/><small>Latest {Math.min(a.length,15)} in range · Select a score</small>{a.slice(-15)[dot]&&<div className="bg-body text-body p-2 rounded"><b>{a.slice(-15)[dot].date} · G{a.slice(-15)[dot].slot} · {a.slice(-15)[dot].score}</b>{a.slice(-15)[dot].frames.length?<FrameStrip frames={a.slice(-15)[dot].frames}/>:<p>Frame details unavailable</p>}</div>}</div>}<header>
         <div className="line">
           <div>
             <small>STAT LAB</small>
@@ -295,7 +298,7 @@ function Dashboard({
                   ["σ · Typical score variation", fmt(sd(a))],
                   ["First-ball strikes", pct(stats.strike)],
                   ["Clean frames", pct(stats.clean)],
-                ].map(([n, v]) => (
+                ].filter(([n])=>tab!=="Overview"||n!==(frames.length?"First-ball strikes":"Average")).map(([n, v]) => (
                   <div key={n}>
                     <small>{n}</small>
                     <strong>{v}</strong>
@@ -307,21 +310,7 @@ function Dashboard({
                 {a.filter((g) => g.decks).length} with pin positions {pinError && " · Pin file unavailable"}
               </p>
               <div id="studio-panels">
-                <nav className="tools" aria-label="Stat Lab views">
-                  {tabs
-                    .filter((t) => t !== "Frames" || !archive)
-                    .map((t) => (
-                      <button
-                        key={t}
-                        aria-pressed={tab === t}
-                        onClick={() => {
-                          view(t);
-                        }}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                </nav>
+
                 {archive && (
                   <p>
                     Frame details are unavailable in the score archive.{" "}
@@ -333,7 +322,7 @@ function Dashboard({
                 <div key={context + tab} className="grid panels">
                   {tab === "Overview" && (
                     <>
-                      <Timeline {...data} />
+                      <details className="clean-detail wide"><summary>Full timeline and moving averages</summary><Timeline {...data} /></details>
                       <div className="insights wide">
                         <button
                           onClick={() => {

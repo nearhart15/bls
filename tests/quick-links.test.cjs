@@ -29,5 +29,5 @@ test('a slow quick-link route keeps the old scroll position until its content is
     await React.act(async () => pending.resolve({default: () => h('div', null, 'Standings ready')}));
     assert.equal(scrolls.length, 1);
     assert.equal(scrolls[0][0], 0);
-    assert.match(scrolls[0][1], /League night.*Standings ready/);
+    assert.match(scrolls[0][1], /Standings ready/);
 });
