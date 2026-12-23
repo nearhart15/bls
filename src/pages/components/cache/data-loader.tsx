@@ -27,7 +27,11 @@ export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, ca
     const contextCache = useContextCache();
     // Returning to the same key after a switch starts a distinct load.
     const source = useMemo(() => ({category, key, contextCache, enabled}), [category, key, contextCache, enabled]);
-    const [result, setResult] = useState<{source: typeof source; value: CachedFetcherReturn<T>}>();
+    // Remounting a tab with fresh data should not paint a one-frame spinner.
+    const [result, setResult] = useState<{source: typeof source; value: CachedFetcherReturn<T>} | undefined>(() => {
+        const data = enabled ? contextCache?.peek(category, key) as T | null | undefined : null;
+        return data ? {source, value: {data, isLoading: false, error: null}} : undefined;
+    });
     const noticeId = useId();
     const fetcherRef = useRef(fetcher);
     useEffect(() => { fetcherRef.current = fetcher; }, [fetcher]);
@@ -52,7 +56,8 @@ export function useCachedFetcher<T extends object>(fetcher :() => Promise<T>, ca
             return data;
         }
         void load().then(data => {
-            if (!cancelled) setResult({source, value: {data, isLoading: false, error: null}});
+            if (!cancelled) setResult(previous => previous?.source === source && previous.value.data === data
+                ? previous : {source, value: {data, isLoading: false, error: null}});
         }).catch((error: unknown) => {
             if (cancelled) return;
             console.error(error);

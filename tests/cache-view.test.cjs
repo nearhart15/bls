@@ -48,6 +48,10 @@ test('changing players hides stale results, ignores late loads and clears partia
         await show('A', cached);
         assert.deepEqual(seen.slice(start), ['pending','A']);
         assert.deepEqual(getDataQuality(), []);
+        await act(async () => root.render(null));
+        const remount = seen.length;
+        await show('A', cached);
+        assert.deepEqual(seen.slice(remount), ['A']);
     } finally {
         await act(async () => root.unmount());
         restoreDom();

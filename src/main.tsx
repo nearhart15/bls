@@ -31,15 +31,16 @@ import {ThemeProvider} from "./pages/components/theme";
 import {DataSourceProvider} from "./pages/components/data-source";
 
 import Layout from "./pages/layout";
-const Settings = lazy(() => import("./pages/settings"));
-const Home = lazy(() => import("./pages/home"));
-const League = lazy(() => import("./pages/league"));
+import {tabModules} from "./pages/tab-modules";
+const Settings = lazy(tabModules.settings);
+const Home = lazy(tabModules.home);
+const League = lazy(tabModules.league);
 const Studio = lazy(() => import("./pages/studio/studio"));
-const Player = lazy(() => import("./pages/player"));
+const Player = lazy(tabModules.player);
 const TeamCompare = lazy(() => import("./pages/team-compare"));
 const NoPage = lazy(() => import("./pages/nopage"));
 const ScoreUtils = lazy(() => import("./pages/score-utils"));
-const BeerLeague = lazy(() => import("./pages/beer-league"));
+const BeerLeague = lazy(tabModules.standings);
 const Practice = lazy(() => import("./pages/practice"));
 const PinfallInput = lazy(() => import("./pages/pinfall-input"));
 

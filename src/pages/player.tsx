@@ -11,6 +11,7 @@ import Loader from "./components/loader";
 import ErrorDisplay from "./components/error-display";
 import PlayerList from "./components/player/player-list";
 import { useDataSource } from "./components/data-source";
+import {tabModules} from "./tab-modules";
 import { useCachedFetcher } from "./components/cache/data-loader";
 import {
     aggregatePlayerData,
@@ -25,7 +26,7 @@ const PlayerLeaderboard = lazy(() => import("./components/player/player-leaderbo
 const ApiPlayerCompare = lazy(() => import("./components/player/api-player-compare"));
 const ApiPlayerDetail = lazy(async () => ({default: (await import("./components/player/api-player-detail")).ApiPlayerDetail}));
 const ApiPlayerLeaderboard = lazy(async () => ({default: (await import("./components/player/api-player-leaderboard")).ApiPlayerLeaderboard}));
-const ApiPlayerList = lazy(async () => ({default: (await import("./components/player/api-player-list")).ApiPlayerList}));
+const ApiPlayerList = lazy(async () => ({default: (await tabModules.apiList()).ApiPlayerList}));
 
 const PlayerDetailPage: FC<{playerId: string}> = ({playerId}) => {
     const fetcher = useCallback(() => aggregatePlayerData(playerId), [playerId]);

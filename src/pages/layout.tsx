@@ -20,7 +20,8 @@ import {useMobileZoom} from "./components/use-mobile-zoom";
 import Loader from "./components/loader";
 import PageErrorBoundary from "./components/page-error-boundary";
 
-const PageScene = lazy(() => import("./components/page-scene"));
+import {tabModules} from "./tab-modules";
+const PageScene = lazy(tabModules.scene);
 const DataQualityNotice = lazy(() => import("./components/data-quality-notice"));
 const QuickLinks = lazy(() => import("./components/quick-links"));
 
@@ -120,16 +121,18 @@ const Layout :FC = () => {
                     {isTeamLeagueData && <h1 className="visually-hidden">Team League Data</h1>}
                     {pageTitle && <header className="bls-page-header"><h1>{pageTitle}</h1></header>}
                     <PageErrorBoundary page={location.key + displayedSource}>
-                        {location.pathname !== "/" && <Suspense fallback={null}><PageScene path={location.pathname}/></Suspense>}
-                        <Suspense fallback={null}><DataQualityNotice/></Suspense>
-                        <Suspense fallback={<Loader/>}><BowlerSelectionContext.Provider value={id=>{selectBowler({id,source,entry:location.key});}}><Outlet context={motion}/></BowlerSelectionContext.Provider></Suspense>
+                        {/* Reveal the route and its animated header in the same paint. */}
+                        <Suspense fallback={<Loader/>}>
+                            {location.pathname !== "/" && <PageScene path={location.pathname}/>}
+                            <Suspense fallback={null}><DataQualityNotice/></Suspense>
+                            <BowlerSelectionContext.Provider value={id=>{selectBowler({id,source,entry:location.key});}}>
+                                <Outlet context={motion}/>
+                            </BowlerSelectionContext.Provider>
+                        </Suspense>
                     </PageErrorBoundary>
                 </main>
                 <Suspense fallback={null}>
-                    <QuickLinks onNavigate={() => {
-                        setNavigationExpanded(false);
-                        window.scrollTo({top: 0, behavior: "instant"});
-                    }}/>
+                    <QuickLinks onNavigate={() => { setNavigationExpanded(false); }}/>
                 </Suspense>
                 <footer className="bls-footer">
                     <p className="mb-1">Contains fun data, empowers bragging rights, enables the nerds, and justifies adult money (well) spent at the Pro Shop.</p>

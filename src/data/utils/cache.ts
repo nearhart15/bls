@@ -40,6 +40,12 @@ export class Cache {
     cache = new Map<string, Map<string, CacheEntry>>();
     private inFlight = new Map<string, Map<string, Promise<object>>>();
 
+    // Rendering a cached route should never mutate the cache.
+    peek(category: string, key: string = SINGLE_ENTRY_CATEGORY_KEY) {
+        const entries = this.cache.get(category);
+        return entries ? this.getEntryWithExpiryCheck(key, entries, false)?.data ?? null : null;
+    }
+
     get (category: string, key: string = SINGLE_ENTRY_CATEGORY_KEY ) : unknown {
         const categoryCache = this.getCategoryCache(category, false);
         if (categoryCache) {
@@ -107,13 +113,13 @@ export class Cache {
         return categoryCache;
     }
 
-    private getEntryWithExpiryCheck (key: string, categoryCache: Map<string, CacheEntry>) {
+    private getEntryWithExpiryCheck (key: string, categoryCache: Map<string, CacheEntry>, prune = true) {
         const val = categoryCache.get(key);
         if (val != null) {
             const now = Date.now();
             if (now < (val.lastFetched + val.ttl)) {
                 return val;
-            } else {
+            } else if (prune) {
                 // expired cache / remove
                 categoryCache.delete(key);
             }
