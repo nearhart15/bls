@@ -167,3 +167,119 @@ html[data-design] .bls-app .bls-main:has(.bls-match-night) {
         }
     }
 }
+
+// Content sections share the page surface, including lazy-loaded tools.
+// Keep floating UI, alerts, form inputs, and individual bowling frames distinct.
+html[data-design] .bls-app .bls-main {
+    :is(section, article, fieldset, .card, .card-body, .bls-profile-card,
+        .bls-source-status, .bls-chase-scope, .bb-sheet-heading, .bls-standing-full > summary,
+        .bls-standing-roster summary, .bls-standing-compare, .bls-standing-chart-title,
+        .bls-player-scorecard, .bls-player-scorecard-board, .bls-player-scorecard-games,
+        .bls-kpi-mini, .bls-radar-callouts > div, .bls-allstats-cell, .bls-hdcp-hero,
+        .bls-player-card, .bls-player-card-stat, .bls-attr-guide-row, .bb-frame-game,
+        .bls-fifa-pcard, .bls-fifa-pcard-badge, .bls-rivalry-source, .bls-rivalry-studio,
+        .bls-podium-filters, .bls-podium-stage, .bls-podium-results,
+        .studio, .studio header, .studio .kpis > div, .bls-mode-options,
+        .bls-practice-frame-history > div, .bls-profile-card .rounded.border,
+        .bls-news-item .rounded-3, .bls-settings-page .list-group-item):not(.page-scene, .modal *, .dropdown-menu *, .alert) {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background-color: transparent !important;
+    }
+
+    :is(.bls-rivalry-studio, .bls-podium-stage, .studio header, .bls-player-scorecard,
+        .bls-player-scorecard-board, .bls-fifa-pcard, .bls-hdcp-hero, .bb-sheet-heading) {
+        background-image: none;
+    }
+
+    :is(.bls-podium-filters, .bls-podium-stage, .bls-rivalry-studio, .bls-rivalry-source,
+        .bls-player-scorecard-board, .bls-player-scorecard-records, .bls-source-status,
+        .studio, .studio header, .studio article, .studio .kpis > div, .bb-frame-game) {
+        padding-inline: .25rem;
+    }
+
+    .card-footer { background: transparent; }
+    .rank-search, .directory-search, .bls-chase-inputs .sticky-top {
+        background: var(--bb-bg) !important;
+    }
+    .bls-player-scorecard-records {
+        background: transparent;
+        border-top: 1px solid var(--bb-line);
+    }
+    .studio header, .studio header :is(h1, small) { color: var(--bb-text); }
+    .studio header a[aria-current] { color: var(--bb-on-accent); background: var(--bb-accent); }
+    .studio .panels { gap: var(--section-space); }
+    .studio article, .bls-podium-results, .bls-standing-full > summary {
+        background: var(--section-rule) top left / 100% 2px no-repeat;
+        padding-top: 1.25rem;
+    }
+    .bls-standing-full > summary, .bls-standing-roster summary, .bls-standing-chart-title {
+        color: var(--bb-text);
+    }
+
+    .bls-podium-places a, .bls-rivalry-option, .studio .insights button {
+        background: transparent;
+        border: 0;
+        border-top: 2px solid var(--place-border, var(--bb-line));
+        border-radius: 0;
+        box-shadow: none;
+        padding-inline: .5rem;
+        &:hover, &:focus-visible { background: var(--bb-tint); }
+        &[aria-pressed=true] { border-color: var(--bb-accent); color: var(--bb-accent); }
+    }
+    .bls-podium-places a { min-height: 0; }
+    .bls-podium-name { text-decoration: underline; text-underline-offset: .2em; }
+    .bls-fifa-pcard { padding-inline: .3rem; }
+    .bls-fifa-pcard-badge { font-weight: 800; }
+
+    :is(.bls-fifa-tab, .bls-scope-pill, .studio nav button, .studio .filters button) {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--bb-text);
+        box-shadow: none;
+        &:hover { background: var(--bb-tint); }
+        &.is-active, &[aria-pressed=true] {
+            color: var(--bb-accent);
+            border-color: currentColor;
+            font-weight: 700;
+        }
+    }
+
+    // These designs previously set white text on solid team-color panels.
+    :is(.bb-home-hero, .bb-sheet-heading, .bls-match-night-heading, .bb-division-highlight,
+        .bls-scope-pill.is-active, .bls-fifa-tab.is-active, .nav-tabs .nav-link.active) {
+        --bb-accent: inherit;
+        --bb-muted: inherit;
+        --bb-line: inherit;
+        --bb-on-accent: inherit;
+        --bls-accent: inherit;
+        --bls-text-muted: inherit;
+        --night-accent: inherit;
+        --night-muted: inherit;
+        color: var(--bb-text);
+    }
+    :is(.bls-scope-pill, .bls-fifa-tab).is-active, .nav-tabs .nav-link.active {
+        color: var(--bb-accent);
+        background: transparent;
+    }
+}
+
+// Single-source pages render this line outside main, directly under the navigation.
+.bls-shell > .bls-source-status {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding-inline: .25rem;
+}
+
+.bls-app .bls-main .alert-info {
+    background: transparent;
+    border: 0;
+    border-inline-start: 3px solid var(--bb-accent);
+    border-radius: 0;
+    color: var(--bb-text);
+    padding-block: .4rem;
+}
