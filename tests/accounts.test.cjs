@@ -245,3 +245,63 @@ test("a stale tab only submits changed settings, including explicit clears", asy
     await new Promise(resolve=>setImmediate(resolve));
     assert.deepEqual(changes,[[["bls-data-source","api"]],[["bls-theme",undefined]]]);
 });
+
+test("primary bowling ball syncs with the account, survives reload and clears without affecting other settings", async t => {
+    browser(t);
+    let saved = {"bls-design":"scoreboard"};
+    mockFirebase(t, {async preferences() {
+        return {saved, async save(values, keys) {
+            for (const key of keys) {
+                if (Object.hasOwn(values, key)) saved[key] = values[key];
+                else delete saved[key];
+            }
+        }};
+    }});
+    const first = boot();
+    await first.store.initialize();
+    first.storage.writeStorage("bls-primary-ball", "Storm Ion Max");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(saved["bls-primary-ball"], "Storm Ion Max");
+    assert.equal(localStorage.getItem("bls-primary-ball"), null);
+    const second = boot();
+    await second.store.initialize();
+    assert.equal(second.storage.readStorage("bls-primary-ball"), "Storm Ion Max");
+    second.storage.writeStorage("bls-primary-ball", null);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(saved, {"bls-design":"scoreboard"});
+    const third = boot();
+    await third.store.initialize();
+    assert.equal(third.storage.readStorage("bls-primary-ball"), null);
+});
+
+test("guest can enter any primary ball, edit it, and clear it in Settings", async t => {
+    browser(t);
+    mockFirebase(t, {async currentUser() { return null; }});
+    const {store, storage} = boot();
+    await store.initialize();
+    const {createTestDom} = require("./dom-fixture.cjs");
+    const {dom, restoreDom} = createTestDom({pretendToBeVisual:true});
+    const React = require("react");
+    const {act} = React;
+    const {createRoot} = require("react-dom/client");
+    const PrimaryBallSettings = load("src/pages/components/primary-ball-settings.tsx").default;
+    const root = createRoot(document.getElementById("root"));
+    t.after(async () => { await act(async () => root.unmount()); restoreDom(); });
+    await act(async () => root.render(React.createElement(PrimaryBallSettings)));
+    const input = document.querySelector("#primary-ball");
+    const summary = document.querySelector("summary");
+    assert.match(summary.textContent, /Not set/);
+    async function submit(value) {
+        input.value = value;
+        await act(async () => document.querySelector("form").dispatchEvent(new dom.window.Event("submit", {bubbles:true,cancelable:true})));
+    }
+    await submit("  Hammer Black Widow 3.0  ");
+    assert.equal(storage.readStorage("bls-primary-ball"), "Hammer Black Widow 3.0");
+    assert.match(summary.textContent, /Hammer Black Widow 3.0/);
+    await submit("Custom ball");
+    assert.equal(storage.readStorage("bls-primary-ball"), "Custom ball");
+    await act(async () => [...document.querySelectorAll("button")].find(button => button.textContent === "Clear ball").click());
+    assert.equal(storage.readStorage("bls-primary-ball"), null);
+    assert.equal(input.value, "");
+    assert.match(summary.textContent, /Not set/);
+});
