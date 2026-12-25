@@ -98,6 +98,14 @@ html[data-motion="System"] .story-home {
         }
         canvas { width: 100%; height: 100%; position: relative; }
     }
+    .season-orbit.has-primary-ball {
+        filter: none;
+        .season-resin {
+            box-shadow: 0 0 2rem #349cff33;
+            &::before { display: none; }
+            .primary-ball-artwork { transform: rotate(calc(-.35 * var(--turn, 0rad))); }
+        }
+    }
     .season-chapter {
         position: absolute;
         top: 0;
@@ -178,6 +186,7 @@ html[data-motion="System"] .story-home {
         grid-template-columns: 1fr auto;
         align-items: center;
         &::before { display:none; }
+        .bb-home-ball-art { display: none; }
         .bb-home-values {
             position: absolute;
             width: 1px;

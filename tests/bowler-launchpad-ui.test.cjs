@@ -215,24 +215,51 @@ test("scroll chapters reverse cleanly and show one highlight at each stop", () =
     }
 });
 
-test('saved primary ball appears on compact Home immediately, persists on remount and clears', async t => {
+
+test('primary ball changes Home artwork, persists on remount, and restores default on clear', async t => {
     const PrimaryBallSettings = load('src/pages/components/primary-ball-settings.tsx').default;
-    const view = await fixture(t, () => ({data: [], isLoading: false, error: null}), React.createElement(PrimaryBallSettings), true);
+    const SeasonStory = load('src/pages/components/home/season-story.tsx').default;
+    const {usePrimaryBallArtwork} = load('src/pages/components/primary-ball.ts');
+    function Story() {
+        const artwork = usePrimaryBallArtwork();
+        return React.createElement(SeasonStory, {name:'Nick',team:'Pins Go Boom!',average:'190',games:6,highGame:240,highSeries:630,artwork});
+    }
+    const view = await fixture(t, () => ({data: [], isLoading: false, error: null}),
+        React.createElement(React.Fragment,null,React.createElement(PrimaryBallSettings),React.createElement(Story)), true);
     const find = selector => view.container.querySelector(selector);
-    const ball = () => find('.bb-home-primary-ball');
+    const ball = () => find('.bb-home-ball-art img');
+    const animatedBall = () => find('.season-resin img');
     async function save(value) {
         find('#primary-ball').value = value;
         await act(async () => find('#primary-ball').closest('form').dispatchEvent(new view.dom.window.Event('submit', {bubbles:true,cancelable:true})));
     }
     assert.equal(ball(), null);
+    assert.ok(find('.season-resin canvas'));
     await save('Storm Ion Max');
-    assert.match(ball().textContent, /Your primary ballStorm Ion Max/);
-    assert.equal(ball().querySelector('a').getAttribute('href'), '/settings');
+    assert.match(ball().getAttribute('src'), /balls\/storm-ion-max\.jpg$/);
+    assert.match(animatedBall().getAttribute('src'), /balls\/storm-ion-max\.jpg$/);
+    assert.equal(find('.season-resin canvas'), null);
+    assert.equal(find('.bb-home-primary-ball'), null);
     await view.unmount();
     await view.render();
-    assert.match(ball().textContent, /Storm Ion Max/);
+    assert.match(ball().getAttribute('src'), /storm-ion-max\.jpg$/);
     await save('Hammer Black Widow 3.0');
-    assert.match(ball().textContent, /Hammer Black Widow 3.0/);
+    assert.match(animatedBall().getAttribute('src'), /hammer-black-widow-3\.jpg$/);
     await view.click([...view.container.querySelectorAll('button')].find(button => button.textContent === 'Clear ball'));
     assert.equal(ball(), null);
+    assert.ok(find('.season-resin canvas'));
+});
+
+test('catalog names resolve only their matching ball and use bundled manufacturer images', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const {catalogBall, bowlingBalls} = load('src/pages/components/ball-catalog.ts');
+    assert.equal(catalogBall('  ion max  ').name,'Storm Ion Max');
+    assert.equal(catalogBall('Storm Phaze 2').name,'Storm Phaze II');
+    assert.equal(catalogBall('Black Widow 3.0').name,'Hammer Black Widow 3.0');
+    assert.equal(catalogBall('Black Widow 2.0'),undefined);
+    for (const model of bowlingBalls) {
+        const bytes = fs.readFileSync(path.join(__dirname,'../public/balls',model.file));
+        assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    }
 });

@@ -126,22 +126,6 @@
     details[open] summary { text-decoration: underline; text-underline-offset: .25em; }
 }
 
-.bb-home-primary-ball {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: .35rem .75rem;
-    padding: .65rem .85rem;
-    margin-bottom: .75rem;
-    border: 1px solid var(--bb-line, var(--bs-border-color));
-    border-radius: .65rem;
-    background: var(--bb-surface, var(--bs-body-bg));
-    font-size: .875rem;
-    min-width: 0;
-    > span { color: var(--bb-muted, var(--bs-secondary-color)); }
-    .bb-home-ball-name { color: var(--bb-accent, var(--bs-link-color)); font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
-}
-
 .bb-home-hero {
     display: grid;
     grid-template-columns: fit-content(37%) auto;
@@ -175,6 +159,20 @@
         margin: .5rem 0 0;
         overflow-wrap: anywhere;
     }
+}
+
+.bb-home-hero.has-primary-ball {
+    &::before { display: none; }
+    .bb-home-ball-art {
+        position: absolute;
+        z-index: -1;
+        right: 4%;
+        top: 50%;
+        width: min(33%, 13rem);
+        transform: translateY(-50%);
+        filter: drop-shadow(0 .35rem .8rem #0005);
+    }
+    .bb-home-action { max-width: 60%; }
 }
 
 .bb-home-identity {
@@ -297,6 +295,10 @@
             mask-composite: intersect;
         }
     }
+    .bb-home-hero.has-primary-ball {
+        .bb-home-ball-art { width: 4.8rem; top: .65rem; right: .75rem; transform: none; }
+        .bb-home-action { max-width: none; }
+    }
     .bb-home-values {
         > div + div { padding-inline-start: clamp(.45rem, 1.9vw, .85rem); }
         dt { font-size: clamp(.74rem, 2.8vw, .85rem); }
@@ -328,8 +330,7 @@
         display: contents !important;
     }
     > .bls-profile-card { order: var(--order-lanes); margin-bottom: 0 !important; }
-    .season-track, .bb-home-tools, .bb-home-primary-ball, .bb-home-hero { order: var(--order-bowler); }
-    .bb-home-primary-ball { margin-bottom: 0; }
+    .season-track, .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
     .bb-home-tools { margin-bottom: -1rem; z-index: 2; }
     .bb-home-latest { order: var(--order-latest); }
     .bb-home-division > :first-child { order: var(--order-standings); }

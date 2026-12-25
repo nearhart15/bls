@@ -5,6 +5,8 @@ import MotionRings from "../motion-rings";
 import {useEffect, useRef} from "react";
 import {ArrowDown, ChevronDown} from "react-bootstrap-icons";
 import {seasonBall} from "./season-ball";
+import type {BallArtwork} from "../ball-catalog";
+import PrimaryBallImage from "../primary-ball-image";
 import "../../../sass/season-story.scss";
 
 function ease(value: number) {
@@ -32,14 +34,16 @@ interface Props {
     games: number;
     highGame: number;
     highSeries: number;
+    artwork?: BallArtwork;
 }
 
-export default function SeasonStory({name, team, average, games, highGame, highSeries}:Props) {
+export default function SeasonStory({name, team, average, games, highGame, highSeries, artwork}:Props) {
     const track = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
+    const photo = artwork?.src;
     useEffect(() => {
         const root = track.current, surface = canvas.current;
-        if (!root || !surface) return;
+        if (!root) return;
         const stage = root.querySelector<HTMLElement>(".season-stage")!;
         const panels = root.querySelectorAll<HTMLElement>(".season-chapter");
         let ball: ReturnType<typeof seasonBall>;
@@ -61,7 +65,7 @@ export default function SeasonStory({name, team, average, games, highGame, highS
                 const distance = 1 - opacity[i];
                 panel.style.transform = "perspective(800px) translateY(" + distance*46 + "px) rotateX(" + distance*28 + "deg)";
             });
-            if (!attempted) {
+            if (!attempted && surface && !photo) {
                 attempted = true;
                 ball = seasonBall(surface);
             }
@@ -71,7 +75,7 @@ export default function SeasonStory({name, team, average, games, highGame, highS
             stop();
             ball?.dispose();
         };
-    },[]);
+    },[photo]);
     function skip() {
         const target = track.current?.nextElementSibling;
         if (target instanceof HTMLElement) {
@@ -81,9 +85,9 @@ export default function SeasonStory({name, team, average, games, highGame, highS
     }
     return <div className="season-track" ref={track}>
         <div className="season-stage">
-            <div className="season-orbit" aria-hidden="true">
+            <div className={"season-orbit" + (artwork ? " has-primary-ball" : "")} aria-hidden="true">
                 <MotionRings/>
-                <div className="season-resin"><canvas ref={canvas} width="720" height="720"/></div>
+                <div className="season-resin">{artwork ? <PrimaryBallImage artwork={artwork}/> : <canvas ref={canvas} width="720" height="720"/>}</div>
             </div>
             <div className="season-copy" aria-hidden="true">
                 <div className="season-chapter">

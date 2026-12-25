@@ -1,5 +1,9 @@
 const MAX_KEY_LENGTH = 80;
 const MAX_VALUE_LENGTH = 4096;
+const LOCAL_BALL_PHOTO_KEY = "bls-primary-ball-photo-local";
+function maxValueLength(key: string) {
+    return key === LOCAL_BALL_PHOTO_KEY ? 550000 : MAX_VALUE_LENGTH;
+}
 const SAFE_KEY = /^[A-Za-z0-9._-]+$/;
 
 function validKey(key: string): boolean {
@@ -21,14 +25,14 @@ export function readStorage(key: string): string | null {
     if (profile?.keys.has(key)) return profile.read(key);
     try {
         const value = localStorage.getItem(key);
-        return value != null && value.length <= MAX_VALUE_LENGTH ? value : null;
+        return value != null && value.length <= maxValueLength(key) ? value : null;
     } catch {
         return null;
     }
 }
 
 export function writeStorage(key: string, value: string | null): boolean {
-    if (!validKey(key) || (value !== null && value.length > MAX_VALUE_LENGTH)) return false;
+    if (!validKey(key) || (value !== null && value.length > maxValueLength(key))) return false;
     if (profile?.keys.has(key)) return profile.write(key, value);
     try {
         if (value === null) localStorage.removeItem(key);

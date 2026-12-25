@@ -10,22 +10,15 @@ import {type DataSource, useDataSource} from "../data-source";
 import {usePlayerIndexData} from "../player/use-player-index-data";
 import {readStorage, writeStorage} from "../safe-storage";
 import BowlerDashboard from "./bowler-dashboard";
-import {usePrimaryBall} from "../primary-ball";
+import {usePrimaryBallArtwork} from "../primary-ball";
+import PrimaryBallImage from "../primary-ball-image";
 import {bowlerSeasonPreview, bowlerTeamNames, currentBowlerSeason, findBowlers} from "./bowler-launchpad-data";
 
 const averageFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
-function PrimaryBallHome() {
-    const ball = usePrimaryBall();
-    if (!ball) return null;
-    return <div className="bb-home-primary-ball">
-        <span>Your primary ball</span>
-        <Link to="/settings" className="bb-home-ball-name" aria-label={`Your primary ball: ${ball}. Edit in Settings`}>{ball}</Link>
-    </div>;
-}
-
 function BowlerFinder({source, compact, preferred}: {source: DataSource; compact: boolean; preferred?: string}) {
     const {data, isLoading, error} = usePlayerIndexData(source);
+    const artwork = usePrimaryBallArtwork();
     const selectForLab=useContext(BowlerSelectionContext);
     const [query, setQuery] = useState("");
     const [selectedId, setSelectedId] = useState(() => preferred ?? readStorage(`bls-home-bowler-${source}`));
@@ -103,10 +96,10 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                         {finder}
                     </details>
                 </div>
-                <PrimaryBallHome/>
                 {selected && !error && !isLoading
-                    ? <BowlerDashboard key={selected.id} player={selected} season={season} source={source}/>
-                    : <div className="bb-home-hero" role="status">
+                    ? <BowlerDashboard key={selected.id} player={selected} season={season} source={source} artwork={artwork}/>
+                    : <div className={"bb-home-hero" + (artwork ? " has-primary-ball" : "")} role="status">
+                        {artwork && <div className="bb-home-ball-art"><PrimaryBallImage artwork={artwork}/></div>}
                         <div className="bb-home-identity">
                             <h1 id="launchpad-title">{isLoading ? "Loading scores…" : error ? "Scores unavailable" : "No bowlers yet"}</h1>
                         </div>
@@ -125,7 +118,6 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                 <h1 id="launchpad-title">Your game.<br/><span>Front and center.</span></h1>
                 <p className="bls-launchpad-copy">Every score tells a story. Find yours.</p>
 
-                <PrimaryBallHome/>
                 {finder}
             </div>
 
@@ -133,7 +125,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                 <div className="bls-bowler-pass-top"><span><Bullseye aria-hidden="true"/> Season snapshot</span><span className="bls-bowler-pass-mark" aria-hidden="true">BLS / 01</span></div>
                 {selected && stats && !isLoading && !error ? <>
                     <div className="bls-bowler-identity">
-                        <span className="bls-bowler-monogram" aria-hidden="true">{selected.name.trim().slice(0, 1)}</span>
+                        <span className="bls-bowler-monogram" aria-hidden="true">{artwork ? <PrimaryBallImage artwork={artwork}/> : selected.name.trim().slice(0, 1)}</span>
                         <span className="bls-bowler-scope">{source === "api" ? "Current league sheet" : "BinBin season"}{season ? ` · ${season}` : ""}</span>
                         <h2>{selected.name}</h2>
                         <p>{selectedTeams || "No team recorded this season"}</p>

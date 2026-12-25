@@ -1,5 +1,7 @@
 import {TeamLogo} from "../team-logo";
 import SeasonStory from "./season-story";
+import type {BallArtwork} from "../ball-catalog";
+import PrimaryBallImage from "../primary-ball-image";
 import PinRack from "../pin-rack";
 import {useRef, useState} from "react";
 import {apiStats} from "../../../data/player/api-player-data";
@@ -142,16 +144,18 @@ interface DashboardProps {
     player: PlayerListEntry;
     season?: string;
     source: DataSource;
+    artwork?: BallArtwork;
 }
 
-export default function BowlerDashboard({player, season, source}: DashboardProps) {
+export default function BowlerDashboard({player, season, source, artwork}: DashboardProps) {
     const stats = bowlerSeasonPreview(player, season);
     const teams = bowlerTeamNames(player, season);
     return <>
         {stats.games > 0 && stats.highGame > 0 && stats.highSeries > 0 && stats.average != null && Number.isFinite(stats.average) &&
             <SeasonStory name={player.name} team={teams[0]} games={stats.games} average={average.format(stats.average)}
-                highGame={stats.highGame} highSeries={stats.highSeries}/>}
-        <div className="bb-home-hero" tabIndex={-1} aria-live="polite" aria-atomic="true">
+                highGame={stats.highGame} highSeries={stats.highSeries} artwork={artwork}/>}
+        <div className={"bb-home-hero" + (artwork ? " has-primary-ball" : "")} tabIndex={-1} aria-live="polite" aria-atomic="true">
+            {artwork && <div className="bb-home-ball-art"><PrimaryBallImage artwork={artwork}/></div>}
             <div className="bb-home-identity">
                 <p>{teams.length ? teams.map((team, i) => <span key={team}>{i > 0 && " · "}<TeamLogo name={team} compact/>{team}</span>) : "Season snapshot"}</p>
                 <h1 id="launchpad-title">{player.name}</h1>
