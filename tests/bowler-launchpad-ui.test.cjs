@@ -11,7 +11,7 @@ function bowler(id, name, team) {
     return {id, name, appearanceSlices: [{...slice, teamName: team, teamId: team, leagueId: "league", leagueName: "League"}], seasonSlices: [slice]};
 }
 
-async function fixture(t, getResult, extra = null) {
+async function fixture(t, getResult, extra = null, compact = false) {
     const {dom, restoreDom} = createTestDom({url: 'https://example.test', pretendToBeVisual: true});
     const previousStorage = Object.getOwnPropertyDescriptor(global, 'localStorage');
     Object.defineProperty(global, 'localStorage', {configurable: true, value: dom.window.localStorage});
@@ -28,7 +28,7 @@ async function fixture(t, getResult, extra = null) {
             React.createElement('button', {id: 'use-api', onClick: () => setSource('api')}, 'Use API'),
             React.createElement('button', {id: 'use-frame', onClick: () => setSource('frame')}, 'Use frame'),
             React.createElement(load('src/pages/components/player-settings.tsx').default),
-            React.createElement(BowlerLaunchpad), extra);
+            React.createElement(BowlerLaunchpad, {compact}), extra);
     }
     const render = async () => act(async () => {
         root ??= createRoot(container);
@@ -213,4 +213,26 @@ test("scroll chapters reverse cleanly and show one highlight at each stop", () =
         assert.ok(opacity.every(value => value >= 0 && value <= 1));
         assert.ok(Number.isFinite(turn) && zoom > 0);
     }
+});
+
+test('saved primary ball appears on compact Home immediately, persists on remount and clears', async t => {
+    const PrimaryBallSettings = load('src/pages/components/primary-ball-settings.tsx').default;
+    const view = await fixture(t, () => ({data: [], isLoading: false, error: null}), React.createElement(PrimaryBallSettings), true);
+    const find = selector => view.container.querySelector(selector);
+    const ball = () => find('.bb-home-primary-ball');
+    async function save(value) {
+        find('#primary-ball').value = value;
+        await act(async () => find('#primary-ball').closest('form').dispatchEvent(new view.dom.window.Event('submit', {bubbles:true,cancelable:true})));
+    }
+    assert.equal(ball(), null);
+    await save('Storm Ion Max');
+    assert.match(ball().textContent, /Your primary ballStorm Ion Max/);
+    assert.equal(ball().querySelector('a').getAttribute('href'), '/settings');
+    await view.unmount();
+    await view.render();
+    assert.match(ball().textContent, /Storm Ion Max/);
+    await save('Hammer Black Widow 3.0');
+    assert.match(ball().textContent, /Hammer Black Widow 3.0/);
+    await view.click([...view.container.querySelectorAll('button')].find(button => button.textContent === 'Clear ball'));
+    assert.equal(ball(), null);
 });

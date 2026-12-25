@@ -126,6 +126,22 @@
     details[open] summary { text-decoration: underline; text-underline-offset: .25em; }
 }
 
+.bb-home-primary-ball {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .35rem .75rem;
+    padding: .65rem .85rem;
+    margin-bottom: .75rem;
+    border: 1px solid var(--bb-line, var(--bs-border-color));
+    border-radius: .65rem;
+    background: var(--bb-surface, var(--bs-body-bg));
+    font-size: .875rem;
+    min-width: 0;
+    > span { color: var(--bb-muted, var(--bs-secondary-color)); }
+    .bb-home-ball-name { color: var(--bb-accent, var(--bs-link-color)); font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+}
+
 .bb-home-hero {
     display: grid;
     grid-template-columns: fit-content(37%) auto;
@@ -312,7 +328,8 @@
         display: contents !important;
     }
     > .bls-profile-card { order: var(--order-lanes); margin-bottom: 0 !important; }
-    .season-track, .bb-home-tools, .bb-home-hero { order: var(--order-bowler); }
+    .season-track, .bb-home-tools, .bb-home-primary-ball, .bb-home-hero { order: var(--order-bowler); }
+    .bb-home-primary-ball { margin-bottom: 0; }
     .bb-home-tools { margin-bottom: -1rem; z-index: 2; }
     .bb-home-latest { order: var(--order-latest); }
     .bb-home-division > :first-child { order: var(--order-standings); }

@@ -10,9 +10,19 @@ import {type DataSource, useDataSource} from "../data-source";
 import {usePlayerIndexData} from "../player/use-player-index-data";
 import {readStorage, writeStorage} from "../safe-storage";
 import BowlerDashboard from "./bowler-dashboard";
+import {usePrimaryBall} from "../primary-ball";
 import {bowlerSeasonPreview, bowlerTeamNames, currentBowlerSeason, findBowlers} from "./bowler-launchpad-data";
 
 const averageFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+
+function PrimaryBallHome() {
+    const ball = usePrimaryBall();
+    if (!ball) return null;
+    return <div className="bb-home-primary-ball">
+        <span>Your primary ball</span>
+        <Link to="/settings" className="bb-home-ball-name" aria-label={`Your primary ball: ${ball}. Edit in Settings`}>{ball}</Link>
+    </div>;
+}
 
 function BowlerFinder({source, compact, preferred}: {source: DataSource; compact: boolean; preferred?: string}) {
     const {data, isLoading, error} = usePlayerIndexData(source);
@@ -93,6 +103,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                         {finder}
                     </details>
                 </div>
+                <PrimaryBallHome/>
                 {selected && !error && !isLoading
                     ? <BowlerDashboard key={selected.id} player={selected} season={season} source={source}/>
                     : <div className="bb-home-hero" role="status">
@@ -114,6 +125,7 @@ function BowlerFinder({source, compact, preferred}: {source: DataSource; compact
                 <h1 id="launchpad-title">Your game.<br/><span>Front and center.</span></h1>
                 <p className="bls-launchpad-copy">Every score tells a story. Find yours.</p>
 
+                <PrimaryBallHome/>
                 {finder}
             </div>
 

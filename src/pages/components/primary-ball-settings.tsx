@@ -1,24 +1,20 @@
 import {useRef, useState, useSyncExternalStore} from "react";
 import {ChevronDown} from "react-bootstrap-icons";
 import {getProfile, getStatus, loadFailed, subscribe} from "../../account-store";
-import {readStorage, writeStorage} from "./safe-storage";
-
-const key = "bls-primary-ball";
-const maxLength = 128;
+import {primaryBallMaxLength, savePrimaryBall, usePrimaryBall} from "./primary-ball";
 
 export default function PrimaryBallSettings() {
-    const [saved, setSaved] = useState(() => readStorage(key) ?? "");
+    const saved = usePrimaryBall();
     const [message, setMessage] = useState("");
     const input = useRef<HTMLInputElement>(null);
     const status = useSyncExternalStore(subscribe, getStatus);
 
     function save(value: string) {
-        const ball = value.trim().slice(0, maxLength);
-        if (!writeStorage(key, ball || null)) {
+        const ball = value.trim().slice(0, primaryBallMaxLength);
+        if (!savePrimaryBall(ball)) {
             setMessage("Couldn’t save this change on your device.");
             return;
         }
-        setSaved(ball);
         if (input.current) input.current.value = ball;
         setMessage(getProfile() === "Guest" || loadFailed()
             ? (ball ? "Saved on this device." : "Primary ball cleared.")
@@ -37,7 +33,7 @@ export default function PrimaryBallSettings() {
         }}>
             <label htmlFor="primary-ball">Brand and model</label>
             <input ref={input} id="primary-ball" type="text" className="form-control"
-                defaultValue={saved} maxLength={maxLength} placeholder="e.g. Storm Ion Max" autoComplete="off"/>
+                defaultValue={saved} maxLength={primaryBallMaxLength} placeholder="e.g. Storm Ion Max" autoComplete="off"/>
             <small className="text-body-secondary">{loadFailed() ? "Account unavailable. Changes apply to guest settings only."
                 : getProfile() === "Guest" ? "Guest choices are saved in this browser." : "Your ball syncs to your account."}</small>
             <div className="d-flex flex-wrap gap-2">
